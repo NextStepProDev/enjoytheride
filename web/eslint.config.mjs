@@ -5,6 +5,26 @@ import nextTs from 'eslint-config-next/typescript'
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // Polish typography: Payload's rich text must go through our wrapper, which
+    // glues one-letter words to the next word (src/components/RichText.tsx).
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/components/RichText.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@payloadcms/richtext-lexical/react',
+              importNames: ['RichText'],
+              message: "Use RichText from '@/components/RichText' — it applies Polish typography.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([
     '.next/**',
     'out/**',

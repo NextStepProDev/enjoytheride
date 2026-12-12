@@ -304,8 +304,11 @@ Carried over from `abcwspinania` (its rule number in brackets):
 - **Token read-only** (`contents: read`); `packages: write` only in the
   `docker` job. Form inputs go through `env:`, never `${{ }}` inside `run:`.
 - **Containers with `no-new-privileges`**.
-- **Build Dockerfile / lock changes locally (arm64) before pushing**, and
-  judge the image by RUNNING it, not by `ls node_modules`.
+- **Build Dockerfile / lock changes locally (arm64) before pushing — from a
+  CLEAN CLONE** (`git clone --no-local . /tmp/x`), and judge the image by
+  RUNNING it, not by `ls node_modules`. The working tree has what git does
+  not: the first CI run on main failed on a `public/` directory that existed
+  only locally (empty, so never committed) — 12.12.2026.
 - **Image cleanup before `pull`**, by image ID, `KEEP=2`.
 - **Deploy verifies the container's TAG**, then health, then the smoke test.
 - **`nginx.conf` is mounted** — Deploy runs `nginx -t` and `nginx -s reload`.

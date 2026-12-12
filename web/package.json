@@ -20,14 +20,14 @@
     "test:integration": "BREVO_API_KEY= NODE_OPTIONS=--no-deprecation payload run tests/integration/run.ts"
   },
   "dependencies": {
-    "@payloadcms/db-postgres": "3.94.2",
-    "@payloadcms/next": "3.94.2",
-    "@payloadcms/richtext-lexical": "3.94.2",
-    "@payloadcms/translations": "3.94.2",
-    "@payloadcms/ui": "3.94.2",
+    "@payloadcms/db-postgres": "3.95.0",
+    "@payloadcms/next": "3.95.0",
+    "@payloadcms/richtext-lexical": "3.95.0",
+    "@payloadcms/translations": "3.95.0",
+    "@payloadcms/ui": "3.95.0",
     "graphql": "^16.15.0",
     "next": "16.5.0",
-    "payload": "3.94.2",
+    "payload": "3.95.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "^0.35.5"

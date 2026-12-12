@@ -260,6 +260,13 @@ Carried over from `abcwspinania` (its rule number in brackets):
 25. **Dates of trips: decide the time zone once**, at stage 1, and write it
     here (ABC: "today" is the Polish day, `startOfPolishDay`, never
     `setUTCHours(0,0,0,0)` — the server runs on UTC). (31)
+26. **Polish typography is applied by the JSX runtime, not by hand** — no
+    one-letter word (a, i, o, u, w, z) at the end of a line. `tsconfig`
+    `jsxImportSource: "@/jsx"` runs every string child (elements and
+    components) through `fixOrphans()` (`lib/typography.ts`, the no-break
+    space as the `\u00A0` escape); rich text from the panel goes only through
+    `components/RichText.tsx` (ESLint blocks Payload's `RichText` elsewhere).
+    No justified text. (32)
 
 ## Emails *(ABC — read `abcwspinania/.claude/rules/broadcasts-and-emails.md`)*
 

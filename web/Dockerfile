@@ -12,6 +12,12 @@ FROM node:26-alpine AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# `public/` may not exist in a fresh clone: git does not keep empty
+# directories, and the site has no static files yet. The runner stage copies
+# it, and a missing source fails the build ("/app/public": not found — the
+# first CI run on main, 12.12.2026; locally the empty directory existed, so
+# the local build passed). Harmless once the directory has files.
+RUN mkdir -p public
 # The base address for the sitemap, robots and canonical links — CI passes the
 # real domain from the repository variable SITE_URL.
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000

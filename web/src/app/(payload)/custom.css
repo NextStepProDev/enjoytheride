@@ -1,0 +1,18 @@
+/*
+ * Overrides of Payload's panel. Kept to the minimum: the panel has its own
+ * consistent look, and every rule here is checked again at each Payload bump.
+ *
+ * layout.tsx in this directory imports THIS file. Payload's v3.90.1 template
+ * ships `custom.scss`; the import points to `.css` so that one stylesheet does
+ * not pull in a SCSS pipeline.
+ */
+
+/*
+ * Payload's own "Zapisy" menu link — replaced by "Zapisy na kursy" and
+ * "Zapisy na obozy" (`components/admin/BookingsNavLinks.tsx`). Hidden here,
+ * not through `admin.hidden`: that would also remove the list's routes.
+ * Payload names the link `nav-<slug>`; check it after every Payload bump.
+ */
+#nav-bookings {
+  display: none;
+}

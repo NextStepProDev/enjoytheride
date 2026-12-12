@@ -1,0 +1,24 @@
+import type { Dictionary } from './pl'
+
+/** English interface texts — must match the shape of `pl.ts` key for key. */
+const en: Dictionary = {
+  meta: {
+    title: 'Enjoy the Ride — cycling camps in Europe',
+    description: 'Cycling camps and trips across Europe. Book online.',
+  },
+  nav: {
+    home: 'Home',
+    switchLanguage: 'Polski',
+  },
+  home: {
+    heading: 'Enjoy the Ride',
+    lead: 'Cycling camps in Europe. Site under construction.',
+  },
+  notFound: {
+    heading: 'Page not found',
+    lead: 'The address may have changed or contain a typo.',
+    back: 'Back to the home page',
+  },
+}
+
+export default en

@@ -1,0 +1,42 @@
+# DEVELOPMENT environment — the database only.
+#
+# The application (Next.js with Payload inside) runs locally through
+# `npm run dev`. The container holds only what we do not want to install on
+# the machine: Postgres.
+#
+# THE POSTGRES MAJOR VERSION MUST MATCH PRODUCTION (deploy/docker-compose.prod.yml).
+# The major is blocked in .github/dependabot.yml — in BOTH compose entries.
+#
+# HOST PORT 5437 — the port registry of the Projects directory is in
+# abcwspinania/CLAUDE.md ("Development database port registry"); this project
+# took the next free one on 12.12.2026.
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: enjoytheride-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: enjoytheride
+      POSTGRES_USER: enjoytheride
+      # The development password — deliberately trivial and public. The database
+      # listens only on 127.0.0.1 and holds no client data. Production takes its
+      # password from deploy/.env.
+      POSTGRES_PASSWORD: enjoytheride
+    ports:
+      # Loopback only. Without "127.0.0.1:" Docker opens the port on ALL
+      # interfaces, bypassing the host firewall.
+      - "127.0.0.1:5437:5432"
+    volumes:
+      # ⚠️ The mount point is /var/lib/postgresql, NOT /var/lib/postgresql/data.
+      # postgres:18+ keeps data in /var/lib/postgresql/18/docker; with the old
+      # mount point the container does not start ("unused mount/volume").
+      - enjoytheride_pgdata_dev:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U enjoytheride -d enjoytheride"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  enjoytheride_pgdata_dev:

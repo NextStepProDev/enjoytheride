@@ -1,0 +1,383 @@
+# enjoytheride — project rules
+
+Website and booking system for **Enjoy the Ride** — cycling camps and trips
+across Europe. The owner who runs the site day to day is **Agata** (content,
+bookings, deposits); Mateusz builds and maintains it.
+
+This project **starts from the infrastructure of `abcwspinania`** (12.12.2026),
+the same stack, CI/CD and deploy, cut down to what is needed here. Every rule
+marked *(ABC)* below cost time there; its reason is written next to it. Before
+changing one, check whether the reason still applies. The full story of each
+lives in `abcwspinania/CLAUDE.md` and `abcwspinania/.claude/rules/` — **read
+it there when touching the same area** (emails, contracts, bookings, deploy).
+
+Private notes go to `pytania.md` (ignored by git). Commitments to the client
+are not in the repo.
+
+---
+
+## What the site does (scope)
+
+1. **Trips in two languages** — the whole site in Polish and English.
+2. **Booking without an account** — a form; the participant gets a
+   confirmation email, the owner gets a notification.
+3. **Booking management in the panel** — statuses, "deposit received",
+   notes, export.
+4. **Contracts** — a PDF generated from the booking, with the owner's
+   uploaded signature, sent by email.
+5. **Later, maybe: online payments** (Stripe — deposit through Checkout, the
+   status set by the webhook). Not now; nothing in the data model may block it.
+
+Design: **not started** — waiting for direction. The current pages are
+placeholders that prove routing, languages and the pipeline.
+
+## Plan — stages
+
+Each stage is its own branch and PR, with a `VERSION` bump.
+
+| Stage | What | Notes |
+|---|---|---|
+| **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | this commit |
+| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | needs Agata's material; design decides the pages |
+| **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export, our own unsubscribe page for transactional mail (see "Emails") | copy the shape from `abcwspinania` camp bookings |
+| **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
+| **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
+| **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | a decision of the client |
+
+Open questions (for Agata / Mateusz): the domain (SEOHOST), which mailbox
+(see "Emails"), currency (EUR? PLN? both?), who signs contracts (company
+details), whether participants are minors (PESEL, guardians — changes the
+form and the data protection scope a lot), the Oracle server (a separate
+instance or the other half of the free Ampere allowance).
+
+---
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Application | Next.js 16.5 — App Router, TypeScript, Tailwind 4, Turbopack |
+| CMS + panel | **Payload 3.94.2**, INSIDE the Next application |
+| Database | PostgreSQL 18 |
+| Email | Brevo HTTP API (own adapter, no nodemailer) |
+| Deployment | Docker Compose + nginx, image from GHCR, Oracle Cloud **Ampere A1 (arm64)**, behind Cloudflare |
+
+**One application, one process, one container**: site, panel (`/admin`) and
+API (`/api`) are the same Next server.
+
+### Collections and globals
+
+| Collection | Slug | Public read | What for |
+|---|---|---|---|
+| `Trips` | `trips` | published | the offer — FIRST SHAPE, completed in stage 1 |
+| `Media` | `media` | yes | photos; `alt` optional and localised |
+| `Users` | `users` | **no** | panel accounts — the ONLY `auth` collection |
+
+| Global | Slug | What for |
+|---|---|---|
+| `SiteConfig` | `site-config` | contact details, social profiles |
+
+⚠️ **A global's slug must not end in "s"** — Payload strips it to name the
+type (`site-settings` → `SiteSetting`). *(ABC)*
+
+---
+
+## ⚠️ Two languages — the rules
+
+Polish is the default, at the root (`/`, later `/wyjazdy/…`); English under
+`/en` (`/en/trips/…`). Every page lives in `app/(frontend)/[lang]/`; the
+visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
+`/pl/…` and 308-redirects an explicit `/pl/…` back.
+
+- **Interface texts** (buttons, headings, form labels, validation messages
+  shown to the visitor) live in `src/i18n/dictionaries/pl.ts` and `en.ts`.
+  `pl.ts` is the reference: its shape is the `Dictionary` type, so a missing
+  English key **does not compile**, and a test fails on an empty string.
+  Never hard-code visible text in a component.
+- **Content Agata edits** is in Payload with `localized: true`. The config has
+  **`fallback: false`** — deliberately: with a fallback a missing English text
+  silently shows the Polish one and nobody notices it was never translated.
+  Every query in `lib/content.ts` passes `locale` and `fallbackLocale: false`.
+- **Slugs are NOT localised** (one segment for both languages). **Route
+  names are** (`/wyjazdy` ↔ `/en/trips`): each page declares its
+  `LocalizedPaths` (`lib/seo.ts`), from which come `canonical`, the
+  `hreflang` alternates (with `x-default` = Polish) and the sitemap entry.
+  A new page = an entry in `PAGES` in `app/sitemap.ts`.
+- **The panel itself** is Polish by default, English selectable per account.
+  Labels and descriptions in collections are written in Polish (Agata reads
+  them).
+- **Emails go in the participant's language** — store `locale` on the booking
+  (stage 2) and pick the template by it.
+- **⚠️ The proxy rewrite passes through the proxy twice** (measured
+  12.12.2026, Next 16.5.0, standalone): the second pass sees `/pl/…`, and the
+  "drop /pl" redirect looped. The rewrite marks the request with
+  `x-locale-rewritten`. Covered by `tests/integration/routing.int.ts` — run it
+  after every Next upgrade.
+- **`dynamicParams = false` is NOT used on `[lang]`**: the image build strips
+  pages baked without a database (rule 2 below), and with `false` Next answers
+  404 for a stripped page instead of rendering it.
+- **Unknown addresses** get the site's 404 through `[lang]/[...rest]` — with no
+  `app/layout.tsx` a nested `not-found.tsx` never renders for unmatched URLs.
+- **404 in the right language**: `not-found.tsx` gets no `params`. The proxy
+  sets `x-site-locale` on every page request, and a `not-found.tsx` in a
+  DYNAMIC segment reads it (`[...rest]/not-found.tsx`; later the trip page's
+  own). ⚠️ Never read it in `[lang]/not-found.tsx`: that made every page under
+  `[lang]` dynamic (measured 12.12.2026) — that fallback stays Polish.
+- **`canonical`/`hreflang` per page, never in the layout** — a layout's
+  `alternates` is inherited by every page and each would call the home page
+  its canonical address.
+- `PageProps` / `LayoutProps` (Next's generated helpers) are NOT used: CI
+  type-checks before `next build`, when `.next/types` does not exist.
+
+### Code in English, content in Polish/English *(ABC)*
+
+Code, comments, test names, slugs, field names, `select` values, commit
+messages, workflows and this file — **English**. Panel labels and
+descriptions — Polish. Visible site text — in the dictionaries / panel, both
+languages.
+
+---
+
+## ⚠️ ARM architecture *(ABC)*
+
+Production is **Oracle Ampere A1 = aarch64**. The `docker` job runs on
+`ubuntu-24.04-arm` and builds `platforms: linux/arm64`. An amd64 image starts
+with `exec format error` — visible only on the server. Tools that pull the
+image default to amd64 (hence `TRIVY_PLATFORM: linux/arm64`).
+
+⚠️ **ARM runners and a private repository**: if GitHub refuses
+`ubuntu-24.04-arm` for this repo, go to `ubuntu-latest` +
+`docker/setup-qemu-action` (pinned to a SHA) + keep `platforms: linux/arm64`.
+Slower, works.
+
+Local check (native on Apple Silicon):
+
+```bash
+docker buildx build --platform linux/arm64 -t enjoytheride:local --load web
+```
+
+## ⚠️ PostgreSQL 18 — mount at `/var/lib/postgresql` *(ABC)*
+
+Not `/var/lib/postgresql/data` — postgres 18 keeps data in `18/docker` and
+with the old mount the container does not start. A major bump is a **data
+migration** (dump → new volume → restore; keep the old volume declaration),
+blocked in Dependabot in BOTH compose entries.
+
+## Schema migrations — Deploy runs them *(ABC)*
+
+1. Change a collection → 2. `npm run generate:types` (committed, CI checks)
+→ 3. `npm run migrate:create <name>` → 4. merge, CI builds the image →
+5. **Deploy**: `prepare` (pull) → `migrate` (SSH tunnel to the database on the
+server's loopback) → `release` (`up -d`). A failed migration leaves the old
+version running.
+
+- Migrations run from the runner through a tunnel because the standalone
+  image has no Payload CLI; a second image with tools would cost ~1 GB of
+  disk per version.
+- With an explicit version (rollback) migrations are skipped. Down
+  migrations never run by themselves.
+- **`push` mode (dev) blocks migrations**: `npm run dev` writes a `dev` row,
+  after which `payload migrate` asks an interactive question that **hangs
+  forever** without a terminal. Locally: `docker compose down -v && docker
+  compose up -d && npm run migrate`. In production the Migrate workflow stops
+  if it finds the row; `timeout 300` is the second line of defence.
+- **Do not trust a generated migration until it passes on a database from
+  `main`** (and `migrate:down` too): a new enum value used in the same
+  migration fails (`unsafe use of new value` — `ADD VALUE` goes into a
+  separate, earlier migration); removing a `select` value casts rows with old
+  values and fails in production (column → `text`, `UPDATE`, then the type).
+  Details and templates: `abcwspinania/CLAUDE.md`, "Schema migrations".
+
+## Library versions — what must NOT be bumped *(ABC)*
+
+- **TypeScript 6.x** — typescript-eslint does not support 7 yet.
+- **ESLint 9.x** — `eslint-plugin-react` uses an API removed in 10.
+- **All Payload packages in one exact version** (no `^`), one Dependabot
+  group. Manual bump with ERESOLVE: drop `node_modules/payload` and
+  `node_modules/@payloadcms/*` from the lock file, then `npm install`.
+- **Next 16, graphql 16** — Payload's peers; majors blocked.
+- **Node 26**: `FROM node:26-alpine` in `web/Dockerfile` AND `node-version: 26`
+  in `ci.yml` (three places: two CI jobs + `migrate.yml`). Major blocked in
+  Dependabot. Payload 3.94 wants **≥ 26.13.1** locally (`nvm install 26`).
+- **Audit gate** `web/scripts/audit-gate.mjs` (`npm run audit`): high/critical
+  in production dependencies, minus listed advisories, each with a reason.
+  Today: two `happy-dom` entries (unreachable, not in the image) — remove when
+  `npm ls happy-dom` shows ≥ 21.0.4. A fixed advisory fails as `STALE`.
+- **`dompurify` forced** through `overrides["monaco-editor"]` — remove when
+  `npm ls dompurify` under `monaco-editor` is ≥ 3.5.0 without it.
+- **On every Payload bump**: the two above, `curl -sI localhost:3000/ | grep -i
+  critical-ch` empty (and present on `/admin`), the boilerplate in
+  `app/(payload)/` vs the `templates/blank` of that version.
+
+---
+
+## Code rules
+
+Carried over from `abcwspinania` (its rule number in brackets):
+
+1. **All content goes through `src/lib/content.ts`** (Local API). (1)
+2. **The empty fallback is deliberate** — `next build` runs without a
+   database. The Dockerfile then **removes the pages baked that way**
+   (`scripts/drop-build-time-pages.mjs`), or the first visitor after every
+   deploy sees empty sections. The script fails the build if it finds nothing
+   to remove — fix it on a Next upgrade, do not delete the step. (2)
+3. **Every collection query gives `limit`** — Payload's default is 10. (3)
+4. **Pure helpers stay apart from `content.ts`** (it pulls in Payload, so
+   `node --test` cannot import it). (4)
+5. **Permissions in code — every collection declares ALL operations, never
+   `Boolean(req.user)`** (`src/lib/access.ts`). Payload's default for an
+   undeclared operation is "anyone logged in". `src/lib/access.test.ts` walks
+   `collections/index.ts` — **add new collections THERE**, never straight to
+   `payload.config.ts`. (5, 28)
+6. **Payload types are committed** and checked in CI. (6)
+7. **Metadata through `generateMetadata()`**. (7)
+8. **Collapsed content must be in the HTML** (`hidden`, not `{open && …}`). (9)
+9. **Fonts with `latin-ext`**. (10)
+10. **Exactly one `<h1>` per page**. (11)
+11. **Nothing uploaded through the panel gets `immutable`** — Payload does not
+    hash file names. (13)
+12. **`upload.limits.fileSize` = `client_max_body_size` in nginx** (25 MB). (14)
+13. **Uploads directory from `process.cwd()`** / `UPLOAD_DIR`. (15)
+14. **Validation on the server**, in pure functions (`lib/validation.ts`),
+    called from the server action. (16)
+15. **Server actions call Payload with `overrideAccess: false`**. (17)
+16. **GDPR consent saved as TEXT + version**, the same string under the
+    checkbox and in the database — in both languages. (18)
+17. **CSP set by the application (`next.config.ts`), never nginx**. (19)
+18. **`alt` optional; every image renders `alt={media.alt ?? ''}`**. (20)
+19. **A collection with uploads needs TWO more entries**: `images.localPatterns`
+    in `next.config.ts` (else `next/image` throws → 500) and a `location`
+    block in `deploy/nginx.conf` (cache). (23)
+20. **Large photos: the original through Next's optimiser; cards stay on
+    `medium`** (750 px). Payload stores the original's size WITHOUT EXIF
+    rotation — judge shape by `medium`. Don't pass `quality`. (24)
+21. **`importMap.js` is generated — not formatted**. (25)
+22. **Every cropped panel photo gets `objectPosition` from its focal point**;
+    crop tool off in `Media`. (26)
+23. **The site shows only PUBLISHED trips** — every query on a collection with
+    drafts filters `_status: published` itself. (29)
+24. **Only web image types in uploads** (`WEB_IMAGE_TYPES` — no HEIC). (30)
+25. **Dates of trips: decide the time zone once**, at stage 1, and write it
+    here (ABC: "today" is the Polish day, `startOfPolishDay`, never
+    `setUTCHours(0,0,0,0)` — the server runs on UTC). (31)
+
+## Emails *(ABC — read `abcwspinania/.claude/rules/broadcasts-and-emails.md`)*
+
+- **Sending goes through Brevo regardless of where the mailbox is.** A free
+  Gmail cannot send from the site's domain, and Google Workspace is paid and
+  limited for app sending (SMTP + app passwords). Brevo: free 300 emails a
+  day, SPF + DKIM on the domain. The mailbox for READING (Agata's inbox) can be
+  anywhere — SEOHOST, Workspace, even Gmail as `ADMIN_NOTIFY_EMAIL`.
+- Own HTTP adapter (`lib/email/brevo.ts`): the official nodemailer adapter
+  carried `high` advisories.
+- Every recipient gets `contactPixelTrackingConsent: false` (tracking
+  anonymised); say so in the privacy policy.
+- ⚠️ **Brevo adds its own `List-Unsubscribe` to transactional emails.** One
+  click in Gmail puts the address on Brevo's blocklist and from then on every
+  email to it is silently dropped — a contract, a deposit reminder. The adapter
+  takes `serviceUnsubscribeUrl`; **stage 2 must add the page** (GET shows "these
+  are booking emails", POST answers 200 and unsubscribes nobody) and pass it in
+  `payload.config.ts`.
+- Links in emails from `PUBLIC_URL`, never the request's Host header.
+- No key = emails to the console (local, CI). The integration tests empty the
+  key AND replace `sendEmail` with an in-memory outbox.
+- A form that sends email needs a rate limit — nginx (`site_actions` zone)
+  plus the application's own budget for actions posted to `/admin`
+  (`abcwspinania/web/src/lib/actionLimit.ts`).
+
+---
+
+## Deliberate gaps *(ABC)*
+
+- **No workflow guarding `VERSION` — bump by hand in every PR** that touches
+  CI paths (`web/**`, `ci.yml`): last digit for fixes, middle for features.
+  CI tags the image with it; two merges without a bump overwrite the tag.
+  A PR touching only docs / `CLAUDE.md` does NOT bump.
+- `version` in `web/package.json` is not synchronised and is not meant to be.
+- **Deploy is manual** (`workflow_dispatch`) — a deployment is a decision.
+- No second image with tools; no PR template.
+
+## Process *(ABC)*
+
+- **Actions pinned to a SHA** with the tag in a comment; a new action:
+  `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`.
+- **Token read-only** (`contents: read`); `packages: write` only in the
+  `docker` job. Form inputs go through `env:`, never `${{ }}` inside `run:`.
+- **Containers with `no-new-privileges`**.
+- **Build Dockerfile / lock changes locally (arm64) before pushing**, and
+  judge the image by RUNNING it, not by `ls node_modules`.
+- **Image cleanup before `pull`**, by image ID, `KEEP=2`.
+- **Deploy verifies the container's TAG**, then health, then the smoke test.
+- **`nginx.conf` is mounted** — Deploy runs `nginx -t` and `nginx -s reload`.
+- Commits and PRs in English, squash merge, a branch per change.
+
+## Local verification
+
+```bash
+docker compose up -d                  # database on 5437
+cd web
+cp .env.example .env                  # then: PAYLOAD_SECRET=$(openssl rand -hex 32)
+npm ci
+npm run migrate                       # schema from the migrations
+npm run dev                           # site :3000 (PL), :3000/en, panel :3000/admin
+
+npm run lint && npm run format:check && npx tsc --noEmit && npm test && npm run build
+npm run audit
+npm run test:integration              # with a server running (dev or standalone)
+npm run generate:types && git diff --exit-code src/payload-types.ts
+
+# nginx.conf (certs: any self-signed pair named origin.pem / origin.key)
+sed 's|server app:3000;|server 127.0.0.1:3000;|' ../deploy/nginx.conf > /tmp/n.conf
+docker run --rm -v /tmp/n.conf:/etc/nginx/conf.d/default.conf:ro \
+  -v /path/to/certs:/etc/nginx/certs:ro nginx:1.31-alpine nginx -t
+
+# Workflows
+docker run --rm -v "$PWD/..:/repo" -w /repo rhysd/actionlint:latest -color
+```
+
+`tsc` without `.next` — CI type-checks before the build (`rm -rf .next`).
+
+---
+
+## First-run checklist (First-run)
+
+**GitHub repository**
+
+- Secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`
+  (e.g. `/home/ubuntu/enjoytheride`), `GHCR_OWNER` (lowercase owner),
+  `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `PAYLOAD_SECRET` — the
+  same values as in the server's `deploy/.env`.
+- Variables: `SITE_URL` (target domain, baked into the image), optionally
+  `SMOKE_URL` (while the site runs on a temporary address).
+- Settings → Code security: **Dependabot alerts** and **Dependabot security
+  updates** ON (security patches outside the Monday schedule).
+- Squash merge only; merge commits off.
+- **The server pulls the image WITHOUT a token** — the GHCR package must be
+  public, or the server needs `docker login ghcr.io` with a read-only token
+  (and the deploy notes must say so).
+
+**Server (Oracle, Ubuntu 24.04, Ampere A1)**
+
+- Docker + compose plugin, the deploy user in the `docker` group, passwordless
+  `sudo` (Deploy calls `sudo -n` for swap, backups and the firewall).
+- Oracle Security List: 80 and 443 open (22 for SSH); Ubuntu's own iptables
+  rules allow them too.
+- `$DEPLOY_PATH/.env` from `deploy/.env.example`; `$DEPLOY_PATH/certs/` with
+  `origin.pem` + `origin.key` (Cloudflare Origin Certificate) **before** the
+  first Deploy.
+- Backups: `deploy/RESTORE.md`, section 0 (rclone + encrypted Drive,
+  healthchecks.io), then a restore drill (section 5).
+
+**Domain and email**
+
+- Domain at SEOHOST → nameservers to Cloudflare (proxied A record to the
+  server, SSL mode **Full (strict)**). Replace `enjoytheride.example` in
+  `deploy/nginx.conf`; `SITE_URL` in GitHub.
+- ⚠️ If the mailbox stays at SEOHOST, keep its MX/SPF records exact when
+  moving DNS (in ABC the mail records stayed at SEOHOST because of its
+  wildcard mail certificate — check before moving).
+- Brevo: authenticate the domain (SPF + DKIM + DMARC records), turn on
+  "Anonymous email tracking", create an API key → `BREVO_API_KEY`.
+
+**Development database port**: 5437 — add this project to the port registry
+in `abcwspinania/CLAUDE.md` when that repo is next edited.

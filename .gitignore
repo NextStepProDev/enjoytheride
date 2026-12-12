@@ -1,0 +1,18 @@
+node_modules/
+.DS_Store
+*.log
+
+# Private working notes — never go into the repository.
+pytania.md
+
+# Deploy artefacts that live only on the server
+deploy/.env
+deploy/certs/
+deploy/certbot-www/
+
+# Local environments
+.env
+.env.local
+
+# Claude Code local settings (may hold personal permissions)
+.claude/settings.local.json

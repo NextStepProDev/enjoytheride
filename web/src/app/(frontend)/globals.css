@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+/* Design tokens arrive with the design. Until then: the typeface variable
+   from the layout and neutral colours. */
+@theme {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+}

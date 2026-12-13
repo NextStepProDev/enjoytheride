@@ -20,6 +20,16 @@ const en: Dictionary = {
     reference: 'Reference number',
     retry: 'Try again',
   },
+  forms: {
+    tooManyAttempts: 'Too many attempts in a short time. Wait a minute and try again.',
+  },
+  serviceEmails: {
+    title: 'Booking emails',
+    heading: 'Emails about your booking',
+    lead: 'That email was about your trip booking — a confirmation, a status change, the deposit or the contract. These messages come only about the booking and only while it lasts, so there is nothing to unsubscribe from: nothing has changed.',
+    cancel: 'Want to cancel or change something? Reply to that email — it comes straight to us.',
+    back: 'Back to the home page',
+  },
   notFound: {
     heading: 'Page not found',
     lead: 'The address may have changed or contain a typo.',

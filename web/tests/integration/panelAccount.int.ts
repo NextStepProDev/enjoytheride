@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-import { email, makeAdmin, outbox, payload, test } from './harness'
+import { email, http, makeAdmin, outbox, payload, test } from './harness'
 
 /**
  * The owner of a panel account hears about every change of its password or
@@ -67,4 +67,17 @@ test('panel: a change of the name alone sends nothing', async () => {
     overrideAccess: true,
   })
   assert.equal(sentTo(owner.email).length, 0)
+})
+
+test('panel: the menu leads back to the dashboard ("Pulpit")', async () => {
+  // src/components/admin/DashboardNavLink.tsx, registered in payload.config.ts
+  // and in the generated importMap.js — a missing entry renders nothing.
+  const admin = await makeAdmin()
+  const response = await http('/admin/collections/trips', {
+    headers: { cookie: `payload-token=${admin.token}` },
+  })
+  assert.equal(response.status, 200)
+  const html = await response.text()
+  assert.match(html, /id="nav-dashboard"/)
+  assert.match(html, />Pulpit</)
 })

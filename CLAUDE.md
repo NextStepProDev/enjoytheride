@@ -39,7 +39,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 |---|---|---|
 | **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | this commit |
 | **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | needs Agata's material; design decides the pages |
-| **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export, our own unsubscribe page for transactional mail (see "Emails") | copy the shape from `abcwspinania` camp bookings |
+| **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | copy the shape from `abcwspinania` camp bookings |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | a decision of the client |
@@ -299,15 +299,22 @@ Carried over from `abcwspinania` (its rule number in brackets):
 - ⚠️ **Brevo adds its own `List-Unsubscribe` to transactional emails.** One
   click in Gmail puts the address on Brevo's blocklist and from then on every
   email to it is silently dropped — a contract, a deposit reminder. The adapter
-  takes `serviceUnsubscribeUrl`; **stage 2 must add the page** (GET shows "these
-  are booking emails", POST answers 200 and unsubscribes nobody) and pass it in
-  `payload.config.ts`.
+  takes `serviceUnsubscribeUrl` = `/o-mailach/wypisz` (`payload.config.ts`):
+  GET → 303 to the page explaining booking emails (`/o-mailach` ↔
+  `/en/about-emails`, noindex), POST (Gmail's one click) → 200, unsubscribes
+  nobody. An email in English sets its own `List-Unsubscribe` with
+  `/en/o-mailach/wypisz`. Covered by `tests/integration/serviceEmails.int.ts`.
 - Links in emails from `PUBLIC_URL`, never the request's Host header.
+- **Every email to a participant sets `replyTo`** to Agata's mailbox
+  (`ADMIN_NOTIFY_EMAIL`): `/o-mailach` tells people to cancel or change a
+  booking by replying, and the sender address may have no mailbox behind it.
 - No key = emails to the console (local, CI). The integration tests empty the
   key AND replace `sendEmail` with an in-memory outbox.
 - A form that sends email needs a rate limit — nginx (`site_actions` zone)
-  plus the application's own budget for actions posted to `/admin`
-  (`abcwspinania/web/src/lib/actionLimit.ts`).
+  plus the application's own budget, because an action posted to `/admin`
+  skips nginx's zone: **every server action that sends email calls
+  `actionAllowed()` (`lib/actionLimit.ts`) first** and on false answers with
+  the dictionary's `forms.tooManyAttempts`.
 
 ---
 

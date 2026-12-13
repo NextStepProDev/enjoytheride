@@ -13,6 +13,7 @@ import { Users } from './collections/Users'
 import { globals } from './globals'
 import { DEFAULT_LOCALE, LOCALE_LABEL, LOCALES } from './i18n/config'
 import { brevoAdapter } from './lib/email/brevo'
+import { publicUrl, SERVICE_EMAILS_UNSUBSCRIBE_PATH } from './lib/email/links'
 import { restorePublicMessage } from './lib/errorResponse'
 
 const filename = fileURLToPath(import.meta.url)
@@ -46,8 +47,9 @@ function emailAdapter() {
   return brevoAdapter({
     apiKey,
     sender: { email, name: process.env.EMAIL_FROM_NAME || 'Enjoy the Ride' },
-    // TODO(stage 2, with the first booking email): our own unsubscribe page
-    // for transactional emails — see "Emails" in CLAUDE.md for why it matters.
+    // Our own unsubscribe header on every email, in place of Brevo's, whose
+    // one click would blocklist the address (CLAUDE.md, "Emails").
+    serviceUnsubscribeUrl: `${publicUrl()}${SERVICE_EMAILS_UNSUBSCRIBE_PATH}`,
   })
 }
 
@@ -58,6 +60,11 @@ export default buildConfig({
     dateFormat: 'd.MM.yyyy, HH:mm',
     importMap: {
       baseDir: path.resolve(dirname),
+    },
+    // "Pulpit" in the menu: Payload's only way back to the dashboard is a
+    // small logo.
+    components: {
+      beforeNavLinks: ['/components/admin/DashboardNavLink#DashboardNavLink'],
     },
     meta: {
       titleSuffix: '— Enjoy the Ride',

@@ -14,6 +14,12 @@ const en: Dictionary = {
     heading: 'Enjoy the Ride',
     lead: 'Cycling camps in Europe. Site under construction.',
   },
+  error: {
+    heading: 'Something went wrong',
+    lead: 'The page could not be shown. Try again — if the error keeps coming back, let us know.',
+    reference: 'Reference number',
+    retry: 'Try again',
+  },
   notFound: {
     heading: 'Page not found',
     lead: 'The address may have changed or contain a typo.',

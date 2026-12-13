@@ -3,6 +3,7 @@
  * running server (`TEST_BASE_URL`, default http://localhost:3000).
  */
 import './access.int'
+import './panelAccount.int'
 import './routing.int'
 import { run } from './harness'
 

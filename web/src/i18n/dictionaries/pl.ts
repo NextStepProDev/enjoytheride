@@ -17,6 +17,12 @@ const pl = {
     heading: 'Enjoy the Ride',
     lead: 'Obozy kolarskie w Europie. Strona w budowie.',
   },
+  error: {
+    heading: 'Coś poszło nie tak',
+    lead: 'Strona nie mogła się wyświetlić. Spróbuj jeszcze raz — jeśli błąd wraca, daj nam znać.',
+    reference: 'Numer zgłoszenia',
+    retry: 'Spróbuj ponownie',
+  },
   notFound: {
     heading: 'Nie ma takiej strony',
     lead: 'Adres mógł się zmienić albo zawiera literówkę.',

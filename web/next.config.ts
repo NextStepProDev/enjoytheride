@@ -22,6 +22,14 @@ const dirname = path.dirname(filename)
  */
 const DEV = process.env.NODE_ENV !== 'production'
 
+// Files from public/ (the logo, fixed photos) Next serves with `max-age=0`, so
+// the browser would ask about every one on every visit. A week + a day of
+// serving the old copy while revalidating. Deliberately NO `immutable`: the
+// names carry no hash — a file replaced under the same name would stay
+// invisible for a week at least. Change a file, change its name.
+// Set HERE only (abcwspinania set it in nginx too): one source, one header.
+const STATIC_MEDIA_CACHE = 'public, max-age=604800, stale-while-revalidate=86400'
+
 const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${DEV ? " 'unsafe-eval'" : ''}`,
@@ -40,6 +48,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
+      { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: STATIC_MEDIA_CACHE }] },
+      { source: '/logo/:path*', headers: [{ key: 'Cache-Control', value: STATIC_MEDIA_CACHE }] },
       {
         // Everything EXCEPT the panel and the API.
         source: '/((?!admin|api/).*)',
@@ -58,9 +68,14 @@ const nextConfig: NextConfig = {
     // ⚠️ EVERY upload collection needs its entry here (Payload serves files at
     // /api/<slug>/file/**). An address outside this list makes `next/image`
     // THROW — the page returns 500, and only once a real file exists, so lint,
-    // tests and build all pass (abcwspinania, 23.09.2026). Add the matching
-    // nginx `location` block at the same time.
-    localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/images/**' }],
+    // tests and build all pass (abcwspinania, 23.09.2026). An upload
+    // collection also needs its nginx `location` block (cache); folders of
+    // public/ get theirs from STATIC_MEDIA_CACHE above instead.
+    localPatterns: [
+      { pathname: '/api/media/file/**' },
+      { pathname: '/images/**' },
+      { pathname: '/logo/**' },
+    ],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
 }

@@ -23,6 +23,17 @@ const pl = {
     reference: 'Numer zgłoszenia',
     retry: 'Spróbuj ponownie',
   },
+  forms: {
+    tooManyAttempts: 'Za dużo prób w krótkim czasie. Odczekaj minutę i spróbuj ponownie.',
+  },
+  serviceEmails: {
+    title: 'Maile o zapisie',
+    heading: 'Maile o Twoim zapisie',
+    lead: 'Ten mail dotyczył Twojego zapisu na wyjazd — potwierdzenia, zmiany statusu, zaliczki albo umowy. Takie wiadomości przychodzą tylko w tej sprawie i tylko dopóki trwa, więc nie ma z nich wypisania: nic się nie zmieniło.',
+    cancel:
+      'Chcesz zrezygnować z wyjazdu albo coś zmienić? Odpowiedz na tamten mail — trafi prosto do nas.',
+    back: 'Wróć na stronę główną',
+  },
   notFound: {
     heading: 'Nie ma takiej strony',
     lead: 'Adres mógł się zmienić albo zawiera literówkę.',

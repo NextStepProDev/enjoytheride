@@ -267,6 +267,23 @@ Carried over from `abcwspinania` (its rule number in brackets):
     space as the `\u00A0` escape); rich text from the panel goes only through
     `components/RichText.tsx` (ESLint blocks Payload's `RichText` elsewhere).
     No justified text. (32)
+27. **The OG image through an ordinary route `app/(frontend)/og/route.tsx`**,
+    not the `opengraph-image.tsx` convention — that one lost `og:image` on
+    some subpages. (8)
+28. **Unique SVG filter / gradient `id`s** — a duplicate `id` across
+    components makes one filter silently override another. (12)
+29. **Files in `public/` get their cache from `next.config.ts`**
+    (`STATIC_MEDIA_CACHE`, a week, no `immutable` — change a file, change its
+    name). Only `/images/` and `/logo/` are covered; a new folder needs an
+    entry there. Not in nginx: one source, one header. (13)
+30. **Pages have an error boundary** — `[lang]/error.tsx`, texts in the
+    dictionaries, the language from `useParams()`. Next 16.3+: the prop is
+    `retry`, not `reset`, and `error` is `unknown`. Never name the component
+    `Error` (it shadows the global — `lib/errorDigest.ts`).
+31. **The owner hears about every panel account change** — `Users.ts` hooks
+    email the old and new address after a password or address change (Payload
+    does not ask for the current password). Covered by
+    `tests/integration/panelAccount.int.ts`.
 
 ## Emails *(ABC — read `abcwspinania/.claude/rules/broadcasts-and-emails.md`)*
 

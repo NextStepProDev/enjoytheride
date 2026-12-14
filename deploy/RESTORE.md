@@ -21,9 +21,29 @@ Ręcznie robi się tylko to, co jest sekretem — dlatego nie ma tego w repo.
 
 ### 0.1 Google Drive + szyfrowanie (`rclone.conf`)
 
-Kopie lądują na Google Drive **zaszyfrowane przed wysłaniem** (remote typu `crypt`).
-Bez haseł z `rclone.conf` **nie odczyta ich nikt** — także przez przeglądarkę Drive.
-Sposób sprawdzony 06.10.2026: token i hasła ani razu nie pojawiają się na ekranie.
+Kopie lądują na **Dysku kopii abcwspinania** (to samo konto Google co abcwspinania i Mocny
+Grzbiet), we własnym folderze `enjoytheride-kopie`, **zaszyfrowane przed wysłaniem** (remote typu
+`crypt`) własnymi hasłami. Bez haseł z `rclone.conf` **nie odczyta ich nikt** — także przez
+przeglądarkę Drive. Token i hasła ani razu nie pojawiają się na ekranie.
+
+To konto prywatne (15 GB), więc Gmail i Zdjęcia biorą z tej samej puli. Zmierzone 14.12.2026
+przy dołączaniu Mocnego Grzbietu: wolne 13,9 GB, a najgorszy przypadek grzbietu to ok. 1,5 GB.
+Pełne konto = wysyłka pada, a monitor (0.2) zgłasza błąd.
+
+**Połączenie `gdrive` kopiujemy z serwera abcwspinania** (decyzja 14.12.2026, tak jak w Mocnym
+Grzbiecie): logowanie przez wspólną aplikację rclone kończyło się u Google błędem
+`403 rate_limit_exceeded`. Skutek: **jedna zgoda Google na kilka aplikacji** — cofnięcie dostępu
+rclone w ustawieniach konta zatrzymuje kopie wszystkich naraz (healthchecks zgłosi każdą).
+Zamiast kroków 1–2, **na Macu**:
+```bash
+ssh abcwspinania 'sudo awk "/^\[/{p=(\$0==\"[gdrive]\")} p" /root/.config/rclone/rclone.conf' \
+  | ssh enjoytheride 'sudo install -d -m 700 /root/.config/rclone \
+      && sudo install -m 600 /dev/null /root/.config/rclone/rclone.conf \
+      && sudo tee /root/.config/rclone/rclone.conf >/dev/null'
+```
+Potem od razu krok 3. Kroki 1–2 zostają na wypadek, gdyby ten serwer miał dostać **własną** zgodę
+(gdy limit minie albo z własnym klientem OAuth w Google Cloud) — wtedy w kroku 1 wybierz to samo
+konto, na którym leżą kopie abcwspinania.
 
 1. **Na Macu** — logowanie do Google (serwer nie ma przeglądarki). Otworzy się
    przeglądarka: wybierz konto, „Zezwól”, poczekaj na „Success”.
@@ -120,7 +140,7 @@ W healthchecks.io check powinien zrobić się zielony. Potem **sekcja 5 — ćwi
   (`FILES_DATE` w komendach niżej) — brak nowszego znaczy dokładnie tyle, że pliki od tamtej
   pory się nie zmieniły. Skasowanie pliku stanu wymusza archiwum przy najbliższym przebiegu.
 - 40 dni, nie 90 — ustalone 09.10.2026 dla wszystkich czterech projektów z tym samym
-  schematem kopii. Polityka prywatności mówi „do 40 dni” — zmiana tej liczby to też
+  schematem kopii. Polityka prywatności (etap 4) ma mówić „do 40 dni” — zmiana tej liczby to też
   zmiana polityki.
 - Format zrzutu: **plain SQL** (`pg_dump` bez `-F c`) w gzipie → odtwarza `psql`, nie `pg_restore`.
 - Kontenery: `enjoytheride-postgres-prod`, `enjoytheride-app-prod`.

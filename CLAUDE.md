@@ -400,7 +400,10 @@ docker run --rm -v "$PWD/..:/repo" -w /repo rhysd/actionlint:latest -color
   `origin.pem` + `origin.key` (Cloudflare Origin Certificate) **before** the
   first Deploy.
 - Backups: `deploy/RESTORE.md`, section 0 (rclone + encrypted Drive,
-  healthchecks.io), then a restore drill (section 5).
+  healthchecks.io), then a restore drill (section 5). The Drive is the
+  abcwspinania backup account (own folder `enjoytheride-kopie`, own
+  encryption passwords); the `gdrive` connection is copied from the
+  abcwspinania server, as in mocny-grzbiet — one Google grant for all three.
 
 **Domain and email**
 

@@ -53,9 +53,12 @@ REMOTE="${REMOTE:-etr-crypt:}"
 LOCAL_RETENTION_DAYS=7
 # 40 days, not 90 — set on 09.10.2026 for all four projects that back up this
 # way, after the Drive the other three share was measured a month from full.
-# This one has a Drive account of its own; the rule is kept the same so the
-# four runbooks stay interchangeable. The privacy policy states "up to 40
-# days" — change this number and the policy page changes with it.
+# The copies go to the same 15 GB Google Drive account as abcwspinania and
+# mocny-grzbiet (own folder, own encryption passwords; the Google grant is
+# shared with them, RESTORE.md 0.1) — a personal account, so Gmail and Photos
+# draw on the same 15 GB. A full account makes the upload fail, which the
+# health check reports. The privacy policy (stage 4, not written yet) must
+# state "up to 40 days" — change this number and the policy changes with it.
 REMOTE_RETENTION_DAYS=40
 
 # The uploads archive is only made when the uploads changed. Every archive is a

@@ -84,15 +84,21 @@ export async function makeAdmin(): Promise<{ id: number; email: string; token: s
 
 let tripNumber = 0
 
-export async function makeTrip(published = true) {
+export async function makeTrip(
+  published = true,
+  dates: { startDate?: string; endDate?: string } = {},
+) {
   tripNumber += 1
   const trip = await payload.create({
     collection: 'trips',
     data: {
       title: `Wyjazd testowy ${tag} ${tripNumber}`,
       slug: `${tag}-${tripNumber}`,
-      startDate: new Date(Date.now() + 30 * 86_400_000).toISOString(),
-      endDate: new Date(Date.now() + 37 * 86_400_000).toISOString(),
+      startDate: dates.startDate ?? new Date(Date.now() + 30 * 86_400_000).toISOString(),
+      endDate: dates.endDate ?? new Date(Date.now() + 37 * 86_400_000).toISOString(),
+      price: 4990,
+      deposit: 1000,
+      places: 12,
       _status: published ? 'published' : 'draft',
     },
     overrideAccess: true,

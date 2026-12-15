@@ -2,7 +2,8 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import type { Locale } from '@/i18n/config'
-import type { SiteConfig } from '@/payload-types'
+import { startOfPolishDay } from '@/lib/polishDay'
+import type { SiteConfig, Trip } from '@/payload-types'
 
 /**
  * The ONLY entry point to content from the site side (Local API — same
@@ -47,5 +48,57 @@ export function getSiteConfig(locale: Locale): Promise<SiteConfig> {
     (payload) =>
       payload.findGlobal({ slug: 'site-config', locale, fallbackLocale: false, depth: 0 }),
     EMPTY_SITE_CONFIG,
+  )
+}
+
+/**
+ * Published trips that have not ended yet, soonest first. "Not ended" is
+ * measured against the POLISH day (`lib/polishDay.ts`): a trip stays on the
+ * list through its last day and drops off at Polish midnight after it.
+ * 100 is far above any real offer; the limit is here because Payload's
+ * default of 10 would cut the list without a trace.
+ */
+export function getUpcomingTrips(locale: Locale, now: Date = new Date()): Promise<Trip[]> {
+  return withPayloadSafe(
+    'trips',
+    async (payload) =>
+      (
+        await payload.find({
+          collection: 'trips',
+          where: {
+            and: [
+              { _status: { equals: 'published' } },
+              { endDate: { greater_than_equal: startOfPolishDay(now).toISOString() } },
+            ],
+          },
+          sort: 'startDate',
+          limit: 100,
+          depth: 1,
+          locale,
+          fallbackLocale: false,
+        })
+      ).docs,
+    [],
+  )
+}
+
+/** One published trip by its slug, or null — past trips included (old links keep working). */
+export function getTripBySlug(locale: Locale, slug: string): Promise<Trip | null> {
+  return withPayloadSafe(
+    'trip',
+    async (payload) =>
+      (
+        await payload.find({
+          collection: 'trips',
+          where: {
+            and: [{ _status: { equals: 'published' } }, { slug: { equals: slug } }],
+          },
+          limit: 1,
+          depth: 1,
+          locale,
+          fallbackLocale: false,
+        })
+      ).docs[0] ?? null,
+    null,
   )
 }

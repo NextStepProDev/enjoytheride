@@ -140,6 +140,72 @@ export interface Trip {
    * Dwa, trzy zdania na kartę wyjazdu.
    */
   summary?: string | null;
+  /**
+   * Gdzie jedziemy, np. „Dolomity, Włochy”.
+   */
+  region?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Cena za osobę, pełne złote.
+   */
+  price: number;
+  /**
+   * Płatna przy zapisie. Puste = bez zaliczki.
+   */
+  deposit?: number | null;
+  /**
+   * Ile osób może pojechać łącznie.
+   */
+  places: number;
+  /**
+   * Kolejność = kolejne dni. Teksty wpisz w obu językach (przełącznik u góry).
+   */
+  days?:
+    | {
+        title: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  distanceKm?: number | null;
+  elevationGainM?: number | null;
+  /**
+   * Nawierzchnia, trudność, podjazdy, dla kogo.
+   */
+  route?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Na kartę wyjazdu i na górę jego strony.
+   */
+  cover?: (number | null) | Media;
+  gallery?: (number | Media)[] | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -293,6 +359,23 @@ export interface TripsSelect<T extends boolean = true> {
   startDate?: T;
   endDate?: T;
   summary?: T;
+  region?: T;
+  description?: T;
+  price?: T;
+  deposit?: T;
+  places?: T;
+  days?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  distanceKm?: T;
+  elevationGainM?: T;
+  route?: T;
+  cover?: T;
+  gallery?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

@@ -6,6 +6,7 @@ import './access.int'
 import './panelAccount.int'
 import './routing.int'
 import './serviceEmails.int'
+import './trips.int'
 import { run } from './harness'
 
 await run()

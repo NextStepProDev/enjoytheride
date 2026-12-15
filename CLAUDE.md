@@ -37,18 +37,19 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 
 | Stage | What | Notes |
 |---|---|---|
-| **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | this commit |
-| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | needs Agata's material; design decides the pages |
+| **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | 12.12.2026; no server yet — First-run checklist below |
+| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); pages need Agata's material and the design |
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | copy the shape from `abcwspinania` camp bookings |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | a decision of the client |
 
-Open questions (for Agata / Mateusz): the domain (SEOHOST), which mailbox
-(see "Emails"), currency (EUR? PLN? both?), who signs contracts (company
-details), whether participants are minors (PESEL, guardians — changes the
-form and the data protection scope a lot), the Oracle server (a separate
-instance or the other half of the free Ampere allowance).
+Decided: currency **PLN only** (12.12.2026). Open questions (for Agata /
+Mateusz): the domain (SEOHOST), which mailbox (see "Emails"), who signs
+contracts (company details), whether participants are minors (PESEL,
+guardians — changes the form and the data protection scope a lot), the
+Oracle server (a separate instance or the other half of the free Ampere
+allowance).
 
 ---
 
@@ -57,7 +58,7 @@ instance or the other half of the free Ampere allowance).
 | Layer | Technology |
 |---|---|
 | Application | Next.js 16.5 — App Router, TypeScript, Tailwind 4, Turbopack |
-| CMS + panel | **Payload 3.94.2**, INSIDE the Next application |
+| CMS + panel | **Payload 3.96.0**, INSIDE the Next application |
 | Database | PostgreSQL 18 |
 | Email | Brevo HTTP API (own adapter, no nodemailer) |
 | Deployment | Docker Compose + nginx, image from GHCR, Oracle Cloud **Ampere A1 (arm64)**, behind Cloudflare |
@@ -198,13 +199,14 @@ version running.
 - **Next 16, graphql 16** — Payload's peers; majors blocked.
 - **Node 26**: `FROM node:26-alpine` in `web/Dockerfile` AND `node-version: 26`
   in `ci.yml` (three places: two CI jobs + `migrate.yml`). Major blocked in
-  Dependabot. Payload 3.94 wants **≥ 26.13.1** locally (`nvm install 26`).
+  Dependabot. Payload 3.96 wants **≥ 26.13.1** locally (`nvm install 26`).
 - **Audit gate** `web/scripts/audit-gate.mjs` (`npm run audit`): high/critical
   in production dependencies, minus listed advisories, each with a reason.
   Today: two `happy-dom` entries (unreachable, not in the image) — remove when
   `npm ls happy-dom` shows ≥ 21.0.4. A fixed advisory fails as `STALE`.
 - **`dompurify` forced** through `overrides["monaco-editor"]` — remove when
-  `npm ls dompurify` under `monaco-editor` is ≥ 3.5.0 without it.
+  `npm ls dompurify` under `monaco-editor` is ≥ 3.5.0 without it (checked
+  15.12.2026, Payload 3.96: `monaco-editor` 0.58.0 still pins 3.4.17).
 - **On every Payload bump**: the two above, `curl -sI localhost:3000/ | grep -i
   critical-ch` empty (and present on `/admin`), the boilerplate in
   `app/(payload)/` vs the `templates/blank` of that version.
@@ -238,8 +240,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
     hash file names. (13)
 12. **`upload.limits.fileSize` = `client_max_body_size` in nginx** (25 MB). (14)
 13. **Uploads directory from `process.cwd()`** / `UPLOAD_DIR`. (15)
-14. **Validation on the server**, in pure functions (`lib/validation.ts`),
-    called from the server action. (16)
+14. **Validation on the server**, in pure functions (`lib/validation.ts` from
+    stage 2; trip fields: `lib/tripFields.ts`), called from the server action
+    or the field's `validate`. (16)
 15. **Server actions call Payload with `overrideAccess: false`**. (17)
 16. **GDPR consent saved as TEXT + version**, the same string under the
     checkbox and in the database — in both languages. (18)
@@ -268,9 +271,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
     space as the `\u00A0` escape); rich text from the panel goes only through
     `components/RichText.tsx` (ESLint blocks Payload's `RichText` elsewhere).
     No justified text. (32)
-27. **The OG image through an ordinary route `app/(frontend)/og/route.tsx`**,
-    not the `opengraph-image.tsx` convention — that one lost `og:image` on
-    some subpages. (8)
+27. **The OG image through an ordinary route `app/(frontend)/og/route.tsx`**
+    (not there yet — it comes with the design), not the `opengraph-image.tsx`
+    convention — that one lost `og:image` on some subpages. (8)
 28. **Unique SVG filter / gradient `id`s** — a duplicate `id` across
     components makes one filter silently override another. (12)
 29. **Files in `public/` get their cache from `next.config.ts`**
@@ -361,7 +364,9 @@ npm run dev                           # site :3000 (PL), :3000/en, panel :3000/a
 
 npm run lint && npm run format:check && npx tsc --noEmit && npm test && npm run build
 npm run audit
-npm run test:integration              # with a server running (dev or standalone)
+npm run test:integration              # with a server running (dev or standalone);
+                                      # TEST_BASE_URL=http://localhost:3001 when another
+                                      # project holds :3000 (next dev moves to 3001)
 npm run generate:types && git diff --exit-code src/payload-types.ts
 
 # nginx.conf (certs: any self-signed pair named origin.pem / origin.key)

@@ -69,7 +69,7 @@ API (`/api`) are the same Next server.
 
 | Collection | Slug | Public read | What for |
 |---|---|---|---|
-| `Trips` | `trips` | published | the offer — FIRST SHAPE, completed in stage 1 |
+| `Trips` | `trips` | published | the offer — data model from stage 1 (price, deposit, places, programme, route, photos); pages wait for the design |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
 | `Users` | `users` | **no** | panel accounts — the ONLY `auth` collection |
 
@@ -257,9 +257,10 @@ Carried over from `abcwspinania` (its rule number in brackets):
 23. **The site shows only PUBLISHED trips** — every query on a collection with
     drafts filters `_status: published` itself. (29)
 24. **Only web image types in uploads** (`WEB_IMAGE_TYPES` — no HEIC). (30)
-25. **Dates of trips: decide the time zone once**, at stage 1, and write it
-    here (ABC: "today" is the Polish day, `startOfPolishDay`, never
-    `setUTCHours(0,0,0,0)` — the server runs on UTC). (31)
+25. **Dates of trips are calendar days in POLISH time** (decided 15.12.2026):
+    "today" is the Polish day — `startOfPolishDay` from `lib/polishDay.ts`,
+    never `setUTCHours(0,0,0,0)` (the server runs on UTC). A trip stays
+    listed through its last day (`getUpcomingTrips`). (31)
 26. **Polish typography is applied by the JSX runtime, not by hand** — no
     one-letter word (a, i, o, u, w, z) at the end of a line. `tsconfig`
     `jsxImportSource: "@/jsx"` runs every string child (elements and
@@ -284,6 +285,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
     email the old and new address after a password or address change (Payload
     does not ask for the current password). Covered by
     `tests/integration/panelAccount.int.ts`.
+32. **Money in whole PLN** — `price` and `deposit` are integers in złoty,
+    validated in `lib/tripFields.ts` (no grosze; deposit ≤ price). A Stripe
+    Checkout (stage 5) multiplies by 100 itself. Prices are per person.
 
 ## Emails *(ABC — read `abcwspinania/.claude/rules/broadcasts-and-emails.md`)*
 

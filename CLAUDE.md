@@ -256,7 +256,8 @@ version running.
 ## Cookies — none that need consent *(decided 17.12.2026)*
 
 No cookie banner and no "cookie settings": the site sets only what it needs
-to work (the panel's session), which the privacy policy describes. Hence:
+to work (the panel's session; for panel accounts only, the preview's
+draft-mode cookie `__prerender_bypass`), which the privacy policy describes. Hence:
 the home video is served from our server, not YouTube/Vimeo; social profiles
 are plain links (`components/SocialLinks.tsx`), never embedded feeds; maps
 are images/OpenStreetMap, not Google Maps; visitor statistics, if ever, are
@@ -312,7 +313,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
 22. **Every cropped panel photo gets `objectPosition` from its focal point**;
     crop tool off in `Media`. (26)
 23. **The site shows only PUBLISHED trips** — every query on a collection with
-    drafts filters `_status: published` itself. (29)
+    drafts filters `_status: published` itself. (29) The one exception is the
+    panel's preview (rule 37).
 24. **Only web image types in uploads** (`WEB_IMAGE_TYPES` — no HEIC). (30)
 25. **Dates of trips are calendar days in POLISH time** (decided 15.12.2026):
     "today" is the Polish day — `startOfPolishDay` from `lib/polishDay.ts`,
@@ -362,6 +364,16 @@ Carried over from `abcwspinania` (its rule number in brackets):
     on the server `usePathname()` returns the proxy's rewrite (`/pl/…`), in
     the browser the visible address — compared raw, the mark existed only
     after hydration (17.12.2026).
+37. **A draft reaches the site only through the panel's preview**
+    (18.12.2026): "Podgląd" on a trip → `/api/draft-preview` (panel session
+    checked) → Next's draft mode → the trip page reads `draft: true`. The page
+    asks `isPreviewRequest()` (`lib/preview.ts`), which wants BOTH the
+    draft-mode cookie AND a live panel session — the cookie alone is one value
+    per build and outlives a logout. Never pass `draft: true` from anything
+    the visitor sends. A preview is `noindex` and shows a banner whose exit is
+    a plain `<a>` (a `<Link>` prefetch would end it). Content pages
+    (globals) have no drafts — they publish on save, so they have no preview.
+    Covered by `tests/integration/preview.int.ts`.
 
 ## Design tokens
 

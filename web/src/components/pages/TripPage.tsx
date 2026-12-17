@@ -9,6 +9,8 @@ import { CoverImage } from '@/components/CoverImage'
 import { tripEyebrow, TripStatus } from '@/components/TripStatus'
 import { RichText } from '@/components/RichText'
 import { getTripBySlug } from '@/lib/content'
+import { isPreviewRequest } from '@/lib/preview'
+import { previewExitUrl, tripPreviewTarget } from '@/lib/previewPaths'
 import { filledRows, hasRichText, hasText, textLines } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
 import { alternates, CONTACT, TRIPS, tripPaths } from '@/lib/seo'
@@ -28,8 +30,8 @@ type Params = Promise<{ lang: string; slug: string }>
  * an untranslated trip has none). Otherwise 404 — an English page made of
  * Polish-less blanks and a price helps nobody.
  */
-async function findTrip(lang: Locale, slug: string): Promise<Trip | null> {
-  const trip = await getTripBySlug(lang, slug)
+async function findTrip(lang: Locale, slug: string, draft = false): Promise<Trip | null> {
+  const trip = await getTripBySlug(lang, slug, draft)
   return trip && hasText(trip.title) ? trip : null
 }
 
@@ -57,8 +59,11 @@ export function tripRoute(only: Locale) {
     async generateMetadata({ params }: { params: Params }): Promise<Metadata> {
       const { lang, slug } = await params
       if (!accepts(lang)) return {}
-      const trip = await findTrip(lang, slug)
+      const preview = await isPreviewRequest()
+      const trip = await findTrip(lang, slug, preview)
       if (!trip) return {}
+      // A preview is never indexed (it is also behind the panel session).
+      if (preview) return { title: trip.title, robots: { index: false, follow: false } }
       return {
         title: trip.title,
         ...(hasText(trip.summary) ? { description: trip.summary.trim() } : {}),
@@ -68,11 +73,38 @@ export function tripRoute(only: Locale) {
     async Page({ params }: { params: Params }) {
       const { lang, slug } = await params
       if (!accepts(lang)) notFound()
-      const trip = await findTrip(lang, slug)
+      const preview = await isPreviewRequest()
+      const trip = await findTrip(lang, slug, preview)
       if (!trip) notFound()
-      return <TripContent trip={trip} lang={lang} />
+      return (
+        <>
+          {preview && <PreviewBanner lang={lang} path={tripPreviewTarget(slug, lang)} />}
+          <TripContent trip={trip} lang={lang} />
+        </>
+      )
     },
   }
+}
+
+/**
+ * Above a previewed trip: says what this is and ends the preview. A plain
+ * `<a>` — a `<Link>` prefetch would call the exit route by itself.
+ */
+function PreviewBanner({ lang, path }: { lang: Locale; path: string }) {
+  const t = getDictionary(lang).preview
+  return (
+    <div role="status" className="bg-ink text-bg">
+      <div className={`${WRAP} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3`}>
+        <p className="text-[15px]">{t.banner}</p>
+        <a
+          href={previewExitUrl(path)}
+          className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+        >
+          {t.exit}
+        </a>
+      </div>
+    </div>
+  )
 }
 
 /** "72 km · 1 500 m" for a day of the programme; empty for a day without riding. */

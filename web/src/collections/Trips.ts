@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdmin, publishedOrAdmin } from '../lib/access'
+import { tripPreviewUrl } from '../lib/previewPaths'
 import {
   validateDeposit,
   validatePlaces,
@@ -35,6 +36,9 @@ export const Trips: CollectionConfig = {
     useAsTitle: 'title',
     group: 'Oferta',
     defaultColumns: ['title', 'startDate', 'endDate', 'price', 'bookingStatus', '_status'],
+    // "Podgląd": the latest SAVED draft on the real page, in the language being
+    // edited (`app/(frontend)/api/draft-preview`). Unsaved changes are not in it.
+    preview: (doc, { locale }) => tripPreviewUrl(doc?.slug, locale),
   },
   defaultSort: 'startDate',
   versions: { drafts: true },

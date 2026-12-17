@@ -93,6 +93,10 @@ const pl = {
       'Chcesz zrezygnować z wyjazdu albo coś zmienić? Odpowiedz na tamten mail — trafi prosto do nas.',
     back: 'Wróć na stronę główną',
   },
+  preview: {
+    banner: 'Podgląd wersji roboczej — odwiedzający widzą tylko wersję opublikowaną.',
+    exit: 'Zakończ podgląd',
+  },
   notFound: {
     heading: 'Nie ma takiej strony',
     lead: 'Adres mógł się zmienić albo zawiera literówkę.',

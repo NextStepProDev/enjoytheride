@@ -89,6 +89,10 @@ const en: Dictionary = {
     cancel: 'Want to cancel or change something? Reply to that email — it comes straight to us.',
     back: 'Back to the home page',
   },
+  preview: {
+    banner: 'Draft preview — visitors see only the published version.',
+    exit: 'End preview',
+  },
   notFound: {
     heading: 'Page not found',
     lead: 'The address may have changed or contain a typo.',

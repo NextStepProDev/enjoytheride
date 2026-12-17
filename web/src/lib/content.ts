@@ -87,25 +87,31 @@ export function getUpcomingTrips(locale: Locale, now: Date = new Date()): Promis
  * One published trip by its slug, or null — past trips included (old links
  * keep working). `cache`: the trip page reads it for metadata and for itself,
  * and once more in the other language for its `hreflang` pair.
+ *
+ * `draft: true` is the panel's PREVIEW only — the latest version, saved or
+ * published, and no `_status` filter. The caller decides it from
+ * `isPreviewRequest()` (`lib/preview.ts`), never from anything the visitor sends.
  */
-export const getTripBySlug = cache((locale: Locale, slug: string): Promise<Trip | null> =>
-  withPayloadSafe(
-    'trip',
-    async (payload) =>
-      (
-        await payload.find({
-          collection: 'trips',
-          where: {
-            and: [{ _status: { equals: 'published' } }, { slug: { equals: slug } }],
-          },
-          limit: 1,
-          depth: 1,
-          locale,
-          fallbackLocale: false,
-        })
-      ).docs[0] ?? null,
-    null,
-  ),
+export const getTripBySlug = cache(
+  (locale: Locale, slug: string, draft = false): Promise<Trip | null> =>
+    withPayloadSafe(
+      'trip',
+      async (payload) =>
+        (
+          await payload.find({
+            collection: 'trips',
+            where: draft
+              ? { slug: { equals: slug } }
+              : { and: [{ _status: { equals: 'published' } }, { slug: { equals: slug } }] },
+            draft,
+            limit: 1,
+            depth: 1,
+            locale,
+            fallbackLocale: false,
+          })
+        ).docs[0] ?? null,
+      null,
+    ),
 )
 
 /**

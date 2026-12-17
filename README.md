@@ -1,15 +1,88 @@
-# Enjoy the Ride
+<div align="center">
 
-Website and booking system for cycling camps and trips across Europe —
-Polish and English.
+# 🚴 Enjoy the Ride
 
-- **Site** in two languages (Polish at `/`, English at `/en`)
-- **Panel** at `/admin` (Payload) — trips, bookings, settings
-- **Bookings without an account**, email notifications, contracts as PDF
+**The digital home of a small cycling-trip company: camps and journeys across Europe, and the person who plans every kilometre.**
 
-Stack: Next.js 16 + Payload 3 (one application), PostgreSQL 18, Docker on
-Oracle Cloud (arm64) behind Cloudflare. Rules, decisions and the stage plan:
-[`CLAUDE.md`](CLAUDE.md). Backups and recovery: [`deploy/RESTORE.md`](deploy/RESTORE.md).
+Mountain passes at sunrise, coastal roads at golden hour, a group that starts
+as strangers and ends at one long dinner table. This is where those trips are
+shown, chosen and booked.
+
+Polish & English · bookings without an account · run from one panel
+
+</div>
+
+---
+
+> **Status: in development.** The foundations are in place; the design and the
+> booking form are next. Not deployed yet.
+
+## What this is
+
+Enjoy the Ride organises cycling camps and trips across Europe. This repository
+is its new online home: a place where a rider can see where the next trip goes,
+how hard the days are, what it costs and what is included, and then sign up
+in a few minutes, without creating an account or writing an email.
+
+It is also the organiser's workshop. The offer, the bookings, the deposits and
+the contracts live in **one application**: the site visitors see and the panel
+that runs it are the same thing, so there is nothing to copy between systems
+and nothing to keep in sync by hand.
+
+## Who it's for
+
+| Audience | What they get |
+|----------|---------------|
+| **A rider choosing a trip** | The route, the daily distances and climbing, the programme, the price and the deposit, all in one place and in their language. |
+| **A rider who has booked** | A confirmation straight away, emails that always reach a real person when answered, and a contract without printing or scanning. |
+| **The organiser** | One panel for the offer and every booking: who signed up, who paid the deposit, which contract went out. |
+| **Riders from abroad** | The whole site in English, with every page and every email in their language. |
+
+## What it does today
+
+- **Trips described properly.** Dates, price and deposit in złoty, the number
+  of places, distance and climbing, a day-by-day programme, the route and
+  photos, all edited by the organiser in the panel. Only published trips
+  appear on the site, and a trip stays listed until its last day, counted in
+  Polish time.
+- **Two languages, honestly.** Polish lives at the root and English under
+  `/en`, each page with its own address in both. When an English text is
+  missing, the page shows that it is missing; it never quietly falls back to
+  Polish.
+- **The organiser's details where the law wants them.** Company name, address,
+  NIP and REGON are kept in the panel, checked against their checksums, and
+  shown on every page. Later the contracts and the privacy policy will read
+  them from the same place.
+- **Emails that cannot be switched off by accident.** A one-click "unsubscribe"
+  in Gmail would otherwise silence booking emails for good, so it leads to a
+  page explaining why those emails come at all.
+- **A panel that looks after itself.** Every change of a panel account's
+  password or address is reported to its owner.
+
+## What's coming
+
+| Stage | What |
+|-------|------|
+| **The offer** | Trip pages and a home page, once the design is ready. |
+| **Bookings** | A public form, confirmation emails in the rider's language, booking statuses and "deposit received" in the panel, export. |
+| **Contracts** | A PDF contract generated from the booking, signed and sent by email. |
+| **Privacy** | A privacy policy in both languages, and bookings removed when they are no longer needed. |
+| **Payments** *(maybe)* | Paying the deposit online. |
+
+## Under the hood
+
+One application, one process, one container.
+
+- **Next.js** with TypeScript and Tailwind for the site.
+- **Payload CMS** inside the same app, for the panel and the API.
+- **PostgreSQL** for everything stored.
+- **Brevo** for email.
+- **Docker** on an ARM server, behind **Cloudflare**, deployed from GitHub
+  Actions with encrypted off-site backups.
+
+The rules behind the code, the decisions and the stage plan are in
+[`CLAUDE.md`](CLAUDE.md). Backups and recovery are described in
+[`deploy/RESTORE.md`](deploy/RESTORE.md).
 
 ## Running locally
 
@@ -22,4 +95,12 @@ npm run migrate
 npm run dev                   # http://localhost:3000, panel at /admin
 ```
 
-Requires Node ≥ 26.13.1 (`.nvmrc`) and Docker.
+You need Node ≥ 26.13.1 (`.nvmrc`) and Docker.
+
+---
+
+<div align="center">
+
+*Built for the joy of the ride.* 🚲
+
+</div>

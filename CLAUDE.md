@@ -76,7 +76,7 @@ API (`/api`) are the same Next server.
 
 | Global | Slug | What for |
 |---|---|---|
-| `SiteConfig` | `site-config` | contact details, social profiles |
+| `SiteConfig` | `site-config` | contact details, social profiles, company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, later the contract and privacy policy |
 
 ⚠️ **A global's slug must not end in "s"** — Payload strips it to name the
 type (`site-settings` → `SiteSetting`). *(ABC)*

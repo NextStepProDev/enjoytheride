@@ -69,12 +69,17 @@ test('company details: dashes are dropped, a wrong check digit or postal code is
     /Dane firmy > Kod pocztowy/,
   )
 
-  // The footer, in both languages, with only the filled-in lines.
+  // The footer, in both languages, with only the filled-in lines. Read from a
+  // 404 under `[...rest]`, which renders on every request: the other pages are
+  // ISR (`revalidate = 300` in the layout) and show the details baked before
+  // this test until they refresh — on the standalone server in CI, not in dev.
   for (const [path, nipLabel] of [
-    ['/', 'NIP: '],
-    ['/en', 'Tax ID (NIP): '],
+    [`/${tag}-no-such-page`, 'NIP: '],
+    [`/en/${tag}-no-such-page`, 'Tax ID (NIP): '],
   ]) {
-    const html = await (await http(path)).text()
+    const response = await http(path)
+    assert.equal(response.status, 404, `${path}: expected the 404 page`)
+    const html = await response.text()
     assert.ok(html.includes(`Test ${tag}`), `${path}: company name missing`)
     assert.ok(html.includes(`ul. Testowa 1, 00-001 Warszawa`), `${path}: address missing`)
     assert.ok(html.includes(`${nipLabel}${NIP}`), `${path}: NIP missing`)

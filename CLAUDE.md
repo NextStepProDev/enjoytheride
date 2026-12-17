@@ -504,10 +504,15 @@ docker run --rm -v "$PWD/..:/repo" -w /repo rhysd/actionlint:latest -color
 
 **Server (Oracle, Ubuntu 24.04, Ampere A1)**
 
-- Docker + compose plugin, the deploy user in the `docker` group, passwordless
-  `sudo` (Deploy calls `sudo -n` for swap, backups and the firewall).
-- Oracle Security List: 80 and 443 open (22 for SSH); Ubuntu's own iptables
-  rules allow them too.
+- **`deploy/cloud-init.yaml` pasted at creation** (advanced options →
+  Management): Docker + compose plugin from Docker's repository, `ubuntu` in
+  the `docker` group, `/home/ubuntu/enjoytheride/certs`. Both public keys
+  (`enjoytheride_admin.pub`, `enjoytheride_deploy.pub`) go in the console's
+  SSH keys field. Passwordless `sudo` (Deploy calls `sudo -n`) is the cloud
+  image's default.
+- Oracle Security List: 80 and 443 open (22 for SSH). Ubuntu's own iptables
+  need NO change: Docker's ports go through NAT/FORWARD, where Docker's
+  chains come first (checked in mocny-grzbiet).
 - `$DEPLOY_PATH/.env` from `deploy/.env.example`; `$DEPLOY_PATH/certs/` with
   `origin.pem` + `origin.key` (Cloudflare Origin Certificate) **before** the
   first Deploy.

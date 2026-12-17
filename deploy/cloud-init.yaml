@@ -1,0 +1,57 @@
+#cloud-config
+#
+# First boot of the production server (Oracle Ampere A1, Ubuntu 24.04).
+# Paste the WHOLE file into the console when creating the instance:
+#   Create instance → Show advanced options → Management → "Paste cloud-init
+#   script". It runs once, as root, on the first boot.
+#
+# What it does: system updates, Docker Engine with the compose plugin from
+# Docker's own repository (Ubuntu's `docker.io` has no compose v2), the
+# `ubuntu` user in the `docker` group, and the application directory
+# /home/ubuntu/enjoytheride with an empty `certs/`.
+#
+# What it deliberately does NOT do:
+#  - SSH keys: paste BOTH public keys in the console's "Add SSH keys" field
+#    (~/.ssh/enjoytheride_admin.pub and ~/.ssh/enjoytheride_deploy.pub).
+#    They are not in this file, so it holds nothing personal.
+#  - Secrets (.env, certificates, HEALTHCHECK_URL, rclone): copied by hand
+#    after the boot — the console keeps this script readable in the
+#    instance's metadata.
+#  - iptables: Oracle's Ubuntu image rejects in INPUT, but Docker publishes
+#    ports through NAT and FORWARD, where it puts its own chains first
+#    (checked in mocny-grzbiet). Only the VCN Security List needs 80/443.
+#  - swap, backups, the Cloudflare-only firewall: every Deploy installs them.
+#
+# Passwordless sudo for `ubuntu` (Deploy runs `sudo -n`) is the cloud image's
+# default — nothing to set.
+#
+# Check from the Mac after a few minutes:
+#   ssh enjoytheride 'cloud-init status --wait && docker compose version && id'
+# `status: done`, a compose version, and `docker` among the groups.
+
+package_update: true
+package_upgrade: true
+packages:
+  - ca-certificates
+  - curl
+
+runcmd:
+  # Docker Engine — the steps of docs.docker.com/engine/install/ubuntu.
+  - install -m 0755 -d /etc/apt/keyrings
+  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  - chmod a+r /etc/apt/keyrings/docker.asc
+  - >-
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc]
+    https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable"
+    > /etc/apt/sources.list.d/docker.list
+  - apt-get update
+  - >-
+    DEBIAN_FRONTEND=noninteractive apt-get install -y docker-ce docker-ce-cli containerd.io
+    docker-buildx-plugin docker-compose-plugin
+  - systemctl enable --now docker
+  - usermod -aG docker ubuntu
+  # DEPLOY_PATH (GitHub secret) = /home/ubuntu/enjoytheride.
+  - install -d -o ubuntu -g ubuntu -m 755 /home/ubuntu/enjoytheride
+  - install -d -o ubuntu -g ubuntu -m 700 /home/ubuntu/enjoytheride/certs
+
+final_message: 'enjoytheride: cloud-init done after $UPTIME s'

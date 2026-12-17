@@ -11,15 +11,18 @@ import {
 } from '@/lib/companyFields'
 
 test('a NIP passes only with the right check digit', () => {
-  assert.equal(isValidNip('1234563219'), true)
-  assert.equal(isValidNip('1234563218'), false)
+  // The organiser's own NIP (public in CEIDG, shown in the footer): it caught
+  // swapped weights once, so a real number stays here.
+  assert.equal(isValidNip('9521866126'), true)
+  assert.equal(isValidNip('1234563218'), true)
+  assert.equal(isValidNip('1234563219'), false)
   assert.equal(isValidNip('123456321'), false)
-  assert.equal(isValidNip('12345632a9'), false)
+  assert.equal(isValidNip('12345632a8'), false)
 })
 
 test('a NIP whose checksum is 10 is never valid', () => {
-  // 123456702: the weighted sum mod 11 is 10, so no last digit can match.
-  for (let last = 0; last <= 9; last++) assert.equal(isValidNip(`123456702${last}`), false)
+  // 123456708: the weighted sum mod 11 is 10, so no last digit can match.
+  for (let last = 0; last <= 9; last++) assert.equal(isValidNip(`123456708${last}`), false)
 })
 
 test('a REGON passes with 9 or 14 digits and the right check digit', () => {
@@ -36,9 +39,9 @@ test('the panel messages: format first, then the checksum; empty passes', () => 
     assert.equal(validateRegon(empty), true)
     assert.equal(validatePostalCode(empty), true)
   }
-  assert.match(String(validateNip('123-456-32-19')), /10 cyfr/)
-  assert.match(String(validateNip('1234563218')), /cyfrę kontrolną/)
-  assert.equal(validateNip('1234563219'), true)
+  assert.match(String(validateNip('123-456-32-18')), /10 cyfr/)
+  assert.match(String(validateNip('1234563219')), /cyfrę kontrolną/)
+  assert.equal(validateNip('1234563218'), true)
   assert.match(String(validateRegon('14729590')), /9 albo 14/)
   assert.match(String(validateRegon('147295904')), /cyfrę kontrolną/)
 })
@@ -51,7 +54,7 @@ test('a postal code is 00-000', () => {
 })
 
 test('dashes and spaces are dropped before validation', () => {
-  assert.equal(digitsOnly('123-456-32-19'), '1234563219')
+  assert.equal(digitsOnly('123-456-32-18'), '1234563218')
   assert.equal(digitsOnly(' 147 295 903 '), '147295903')
   assert.equal(digitsOnly(null), null)
 })

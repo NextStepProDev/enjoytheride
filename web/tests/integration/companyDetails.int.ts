@@ -8,9 +8,9 @@ import { cleanup, http, payload, tag, test } from './harness'
  * with whatever the developer typed locally, so its previous value is put back.
  */
 
-// Synthetic numbers with valid check digits — not any real company's.
-const NIP = '1234563219'
-const REGON = '147295903'
+// Made up for the test, with valid check digits.
+const NIP = '1234563218'
+const REGON = '123456785'
 
 test('company details: dashes are dropped, a wrong check digit or postal code is refused', async () => {
   const before = (await payload.findGlobal({ slug: 'site-config', depth: 0 })).company
@@ -41,8 +41,10 @@ test('company details: dashes are dropped, a wrong check digit or postal code is
         street: 'ul. Testowa 1',
         postalCode: '00-001',
         city: 'Warszawa',
-        nip: '123-456-32-19',
-        regon: '147 295 903',
+        nip: '123-456-32-18',
+        regon: '123 456 785',
+        // Explicit: an update merges, and a register number typed locally would stay.
+        tourismRegister: null,
       },
     },
     overrideAccess: true,
@@ -53,7 +55,7 @@ test('company details: dashes are dropped, a wrong check digit or postal code is
   await assert.rejects(
     payload.updateGlobal({
       slug: 'site-config',
-      data: { company: { ...saved.company, nip: '1234563218' } },
+      data: { company: { ...saved.company, nip: '1234563219' } },
       overrideAccess: true,
     }),
     /Dane firmy > NIP/,

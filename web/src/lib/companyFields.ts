@@ -22,7 +22,7 @@ function checksum(digits: string, weights: number[]): number {
   return weights.reduce((sum, weight, i) => sum + weight * Number(digits[i]), 0) % 11
 }
 
-const NIP_WEIGHTS = [6, 5, 7, 2, 3, 4, 5, 7, 6]
+const NIP_WEIGHTS = [6, 5, 7, 2, 3, 4, 5, 6, 7]
 const REGON9_WEIGHTS = [8, 9, 2, 3, 4, 5, 6, 7]
 const REGON14_WEIGHTS = [2, 4, 8, 5, 0, 9, 7, 3, 6, 1, 2, 4, 8]
 

@@ -1,7 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { contactIsEmpty, filledRows, hasRichText, hasText, webUrl } from '@/lib/pageContent'
+import {
+  contactIsEmpty,
+  filledRows,
+  focalPosition,
+  hasRichText,
+  hasText,
+  webUrl,
+} from '@/lib/pageContent'
 
 const paragraph = (text: string) => ({
   root: {
@@ -58,4 +65,10 @@ test('the contact page is empty only when it has no text, no details and no prof
   assert.equal(contactIsEmpty(paragraph('Napisz do nas.'), none), false)
   assert.equal(contactIsEmpty(null, { ...none, email: 'a@b.pl' }), false)
   assert.equal(contactIsEmpty(null, { ...none, instagram: 'https://instagram.com/x' }), false)
+})
+
+test('a cropped photo is positioned on its focal point, the centre by default', () => {
+  assert.equal(focalPosition({ focalX: 30, focalY: 72 }), '30% 72%')
+  assert.equal(focalPosition({}), '50% 50%')
+  assert.equal(focalPosition({ focalX: null, focalY: 140 }), '50% 100%')
 })

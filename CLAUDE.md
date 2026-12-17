@@ -38,7 +38,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | Stage | What | Notes |
 |---|---|---|
 | **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | 12.12.2026; no server yet — First-run checklist below |
-| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip pages and the look need the design |
+| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026, placeholder look); the look needs the design |
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | copy the shape from `abcwspinania` camp bookings |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
@@ -70,7 +70,7 @@ API (`/api`) are the same Next server.
 
 | Collection | Slug | Public read | What for |
 |---|---|---|---|
-| `Trips` | `trips` | published | the offer — data model from stage 1 (price, deposit, places, programme, route, photos); pages wait for the design |
+| `Trips` | `trips` | published | the offer (price, deposit, places, programme, route, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
 | `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off |
 | `Users` | `users` | **no** | panel accounts — the ONLY `auth` collection |
@@ -115,6 +115,8 @@ visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
   (`o-nas/` and `about/`), each a three-line file over `pageRoute()`
   (`components/pages/pageRoute.tsx`), which 404s the folder under the other
   language. Shared names (`faq/`) serve both.
+- **Pages with a parameter** (a trip) go into `translatedPath` by hand
+  (`tripPaths`), so the language switch keeps the visitor on the same trip.
 - **Content pages from the panel** (`components/pages/`): an array row's
   texts are per language while the row is shared, so an untranslated row is
   skipped (`filledRows`, `lib/pageContent.ts`), and a page with nothing in
@@ -136,9 +138,21 @@ visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
   `app/layout.tsx` a nested `not-found.tsx` never renders for unmatched URLs.
 - **404 in the right language**: `not-found.tsx` gets no `params`. The proxy
   sets `x-site-locale` on every page request, and a `not-found.tsx` in a
-  DYNAMIC segment reads it (`[...rest]/not-found.tsx`; later the trip page's
-  own). ⚠️ Never read it in `[lang]/not-found.tsx`: that made every page under
-  `[lang]` dynamic (measured 12.12.2026) — that fallback stays Polish.
+  DYNAMIC segment reads it (`[...rest]/not-found.tsx`, `wyjazdy/[slug]` and
+  `trips/[slug]` via `TripNotFound`). ⚠️ Never read it in
+  `[lang]/not-found.tsx`: that made every page under `[lang]` dynamic
+  (measured 12.12.2026) — that fallback stays Polish. ⚠️ And never in an ISR
+  segment's not-found: with the trip page ISR every unknown trip was a **500**
+  "Page changed from static to dynamic at runtime" — standalone only, `next
+  dev` hid it (17.12.2026). Hence the trip page is `force-dynamic`.
+- **Every 404 comes as Next's `__next_error__` shell**: the server HTML has no
+  body, the content is in the RSC data and the browser draws it (seen
+  17.12.2026 in dev and standalone, on `main` too; status 404 is right).
+  Not investigated yet — tests check the text in the response, not a
+  rendered `<h1>`.
+- **A trip exists in a language once it has a title there** — otherwise 404,
+  off the list, out of the sitemap, and no `hreflang` pair to it
+  (`alternates(…, available)`).
 - **`canonical`/`hreflang` per page, never in the layout** — a layout's
   `alternates` is inherited by every page and each would call the home page
   its canonical address.

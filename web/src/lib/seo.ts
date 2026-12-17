@@ -11,6 +11,16 @@ export const HOME: LocalizedPaths = { pl: '/', en: '/' }
  */
 export const SERVICE_EMAILS: LocalizedPaths = { pl: '/o-mailach', en: '/about-emails' }
 
+/**
+ * The trip list; a trip's page is `<TRIPS>/<slug>` in each language (the
+ * slug itself is not translated) — `tripPaths()`.
+ */
+export const TRIPS: LocalizedPaths = { pl: '/wyjazdy', en: '/trips' }
+
+export function tripPaths(slug: string): LocalizedPaths {
+  return { pl: `${TRIPS.pl}/${slug}`, en: `${TRIPS.en}/${slug}` }
+}
+
 // Pages whose content Agata writes in the panel (`globals/`). The route name
 // is translated, so each language has its own folder under `[lang]` — FAQ is
 // the one name both languages share.
@@ -40,6 +50,7 @@ export const TERMS_OF_SERVICE: LocalizedPaths = { pl: '/regulamin', en: '/terms-
  */
 export const TRANSLATED_PAGES: LocalizedPaths[] = [
   HOME,
+  TRIPS,
   WHY_US,
   FAQ,
   ABOUT,
@@ -54,8 +65,11 @@ export const TRANSLATED_PAGES: LocalizedPaths[] = [
 /**
  * Where the language switch leads from `pathname` (the address in the
  * browser): the same page in `target`, or the target's home page when the
- * page is not translated (a 404). A `/pl` prefix is tolerated — the proxy
- * rewrites Polish addresses to it internally.
+ * page is not translated (a 404). A trip's page leads to the same trip — the
+ * slug is shared. A trip not yet translated answers 404 there: the switch
+ * sits in the layout and cannot know (its `hreflang` pair is left out instead).
+ * A `/pl` prefix is tolerated — the proxy rewrites Polish addresses to it
+ * internally.
  */
 export function translatedPath(pathname: string, target: Locale): string {
   const segments = pathname.split('/')
@@ -64,7 +78,9 @@ export function translatedPath(pathname: string, target: Locale): string {
   const rest = hasLocale(prefix) ? `/${segments.slice(2).join('/')}` : pathname
   const inside = rest.length > 1 ? rest.replace(/\/$/, '') : '/'
   const page = TRANSLATED_PAGES.find((paths) => paths[current] === inside)
-  return localePath(target, page ? page[target] : '/')
+  if (page) return localePath(target, page[target])
+  const trip = inside.match(new RegExp(`^${TRIPS[current]}/([a-z0-9-]+)$`))
+  return localePath(target, trip ? tripPaths(trip[1]!)[target] : '/')
 }
 
 /**
@@ -73,12 +89,20 @@ export function translatedPath(pathname: string, target: Locale): string {
  * page, or shows the wrong one to the wrong country. Relative — `metadataBase`
  * in the layout expands them.
  */
-export function alternates(current: Locale, paths: LocalizedPaths) {
+export function alternates(
+  current: Locale,
+  paths: LocalizedPaths,
+  available: readonly Locale[] = LOCALES,
+) {
+  // A language the page does not exist in (a trip not yet translated) gets
+  // no pair: hreflang pointing at a 404 is an error in Search Console.
   const languages = Object.fromEntries(
-    LOCALES.map((locale) => [locale, localePath(locale, paths[locale])]),
+    available.map((locale) => [locale, localePath(locale, paths[locale])]),
   )
   return {
     canonical: localePath(current, paths[current]),
-    languages: { ...languages, 'x-default': localePath(DEFAULT_LOCALE, paths[DEFAULT_LOCALE]) },
+    languages: available.includes(DEFAULT_LOCALE)
+      ? { ...languages, 'x-default': localePath(DEFAULT_LOCALE, paths[DEFAULT_LOCALE]) }
+      : languages,
   }
 }

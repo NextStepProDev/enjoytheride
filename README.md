@@ -53,6 +53,10 @@ and nothing to keep in sync by hand.
   NIP and REGON are kept in the panel, checked against their checksums, and
   shown on every page. Later the contracts and the privacy policy will read
   them from the same place.
+- **A list of trips and a page for each.** Upcoming trips on `/wyjazdy`, each
+  with its dates, price per person, deposit, places, distance and climbing,
+  the day-by-day programme, the route and photos. A past trip keeps its page
+  and says it took place; a trip not yet translated simply has no English page.
 - **Pages the organiser writes herself.** "Why ride with us?", FAQ, About us,
   Gallery, Contact and the terms documents are edited in the panel, in both
   languages. A page with nothing written yet says so and stays out of search
@@ -69,7 +73,7 @@ and nothing to keep in sync by hand.
 
 | Stage | What |
 |-------|------|
-| **The offer** | Trip pages and a home page, once the design is ready. |
+| **The offer** | A home page and the look of the whole site, once the design is ready. |
 | **Bookings** | A public form, confirmation emails in the rider's language, booking statuses and "deposit received" in the panel, export. |
 | **Contracts** | A PDF contract generated from the booking, signed and sent by email. |
 | **Privacy** | A privacy policy in both languages, and bookings removed when they are no longer needed. |

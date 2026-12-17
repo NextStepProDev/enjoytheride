@@ -63,6 +63,19 @@ export const TRANSLATED_PAGES: LocalizedPaths[] = [
 ]
 
 /**
+ * The address the visitor sees. On the server `usePathname()` returns the
+ * proxy's rewrite (`/pl/wyjazdy`), in the browser the visible one
+ * (`/wyjazdy`) — compare against this, or a mark set on one side is missing
+ * on the other (and hydration disagrees).
+ */
+export function visiblePath(pathname: string): string {
+  if (pathname === `/${DEFAULT_LOCALE}`) return '/'
+  return pathname.startsWith(`/${DEFAULT_LOCALE}/`)
+    ? pathname.slice(DEFAULT_LOCALE.length + 1)
+    : pathname
+}
+
+/**
  * Where the language switch leads from `pathname` (the address in the
  * browser): the same page in `target`, or the target's home page when the
  * page is not translated (a 404). A trip's page leads to the same trip — the

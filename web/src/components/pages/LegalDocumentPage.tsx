@@ -46,7 +46,7 @@ function legalDocumentPage(
       return (
         <ContentPage lang={lang} heading={t.documents[name]} empty={!hasRichText(page?.content)}>
           {page?.effectiveFrom && (
-            <p className="mt-3 text-sm text-neutral-600">
+            <p className="mt-3 text-sm text-muted">
               {t.pages.effectiveFrom} {effectiveDate(lang, page.effectiveFrom)}
             </p>
           )}

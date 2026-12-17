@@ -48,9 +48,12 @@ export const contactPage: PageDefinition = {
           <dl className="mt-10 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
             {site.email && (
               <>
-                <dt className="text-neutral-600">{t.contact.email}</dt>
+                <dt className="text-muted">{t.contact.email}</dt>
                 <dd>
-                  <a href={`mailto:${site.email}`} className="underline underline-offset-4">
+                  <a
+                    href={`mailto:${site.email}`}
+                    className="text-accent-dark underline underline-offset-4 hover:text-ink"
+                  >
                     {site.email}
                   </a>
                 </dd>
@@ -58,11 +61,11 @@ export const contactPage: PageDefinition = {
             )}
             {site.phone && (
               <>
-                <dt className="text-neutral-600">{t.contact.phone}</dt>
+                <dt className="text-muted">{t.contact.phone}</dt>
                 <dd>
                   <a
                     href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}
-                    className="underline underline-offset-4"
+                    className="text-accent-dark underline underline-offset-4 hover:text-ink"
                   >
                     {site.phone}
                   </a>

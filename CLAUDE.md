@@ -28,8 +28,17 @@ are not in the repo.
 5. **Later, maybe: online payments** (Stripe — deposit through Checkout, the
    status set by the webhook). Not now; nothing in the data model may block it.
 
-Design: **not started** — waiting for direction. The current pages are
-placeholders that prove routing, languages and the pipeline.
+Design: **in progress** (17.12.2026) — a Claude Design project ("Enjoy the
+Ride — strona www", the owner's claude.ai account): warm neutral base, ONE
+accent, Bricolage Grotesque headings + Inter text. Done in code: tokens
+(`app/(frontend)/globals.css`), header with the phone menu, footer, trip card,
+list and page. Still a placeholder: the home page (hero video comes mid-January)
+and the content pages' own layouts. The accent waits for Agata's logo — see
+"Design tokens" below.
+
+The project was drawn from a prompt that did not know the code: where it
+differs from this file (anchors on the home page instead of the panel's pages,
+a language BUTTON, invented company data), this file wins.
 
 ## Plan — stages
 
@@ -38,7 +47,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | Stage | What | Notes |
 |---|---|---|
 | **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | 12.12.2026; no server yet — First-run checklist below |
-| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026, placeholder look); the look needs the design |
+| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026), in the design's look (17.12.2026); home page waits for the video |
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | copy the shape from `abcwspinania` camp bookings |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
@@ -70,7 +79,7 @@ API (`/api`) are the same Next server.
 
 | Collection | Slug | Public read | What for |
 |---|---|---|---|
-| `Trips` | `trips` | published | the offer (price, deposit, places, programme, route, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
+| `Trips` | `trips` | published | the offer (price, deposit, places, booking status, kind, what is / is not included, programme with per-day numbers, route and its map, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
 | `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off |
 | `Users` | `users` | **no** | panel accounts — the ONLY `auth` collection |
@@ -336,6 +345,36 @@ Carried over from `abcwspinania` (its rule number in brackets):
 32. **Money in whole PLN** — `price` and `deposit` are integers in złoty,
     validated in `lib/tripFields.ts` (no grosze; deposit ≤ price). A Stripe
     Checkout (stage 5) multiplies by 100 itself. Prices are per person.
+33. **No field named `status` on a collection with drafts.** Its enum would
+    be `enum_<slug>_status` — the name Payload already gives `_status`, and
+    the generated migration silently REUSED the drafts' enum (`ADD COLUMN …
+    "enum_trips_status" DEFAULT 'open'` fails). Hence `Trips.bookingStatus`
+    (17.12.2026). Read every generated migration for a type it did not create.
+34. **Colours only through the tokens** — `bg-accent`, `text-muted`,
+    `border-line`, … from `@theme` in `globals.css`; never a hex value or
+    Tailwind's palette (`neutral-*`) in a component. Accent TEXT is
+    `text-accent-dark` (`accent` is 4.9:1 — buttons and labels only).
+35. **Headings take the display face from the base layer** (`h1`–`h4` in
+    `globals.css`); a component sets only size and leading.
+36. **The header's current-page mark compares `visiblePath(usePathname())`**:
+    on the server `usePathname()` returns the proxy's rewrite (`/pl/…`), in
+    the browser the visible address — compared raw, the mark existed only
+    after hydration (17.12.2026).
+
+## Design tokens
+
+One accent, swapped in ONE place: `--color-accent` / `--color-accent-dark` in
+`app/(frontend)/globals.css`. Today terracotta `#B0502A` / `#86391C`; the
+design's other candidates were forest `#2E6A4E` / `#1F4C37` and Adriatic
+`#235A8C` / `#173F66`. After a change, recompute the contrast ratios in that
+file's comment (white on accent and accent-dark on `bg` must stay ≥ 4.5:1).
+Base: `bg` `#FAF7F2`, `surface` `#F2ECE3`, `line` `#DDD4C6`, `muted`
+`#5C554C`, `ink` `#1E1B17`. Radii: 6 px photos and cards, 10 px form fields,
+full pills for buttons and labels. Utilities: `eyebrow`, `btn`, `link-more`.
+
+Screenshots for a look: headless Chrome's window is at least 500 px wide, so
+`--window-size=390,…` renders at 500 and crops — use the DevTools protocol
+(`Emulation.setDeviceMetricsOverride`) for a real phone width.
 
 ## Emails *(ABC — read `abcwspinania/.claude/rules/broadcasts-and-emails.md`)*
 

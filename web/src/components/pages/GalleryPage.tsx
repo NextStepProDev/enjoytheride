@@ -49,9 +49,15 @@ export const galleryPage: PageDefinition = {
         wide
       >
         <ul className="mt-10 columns-1 gap-4 sm:columns-2 lg:columns-3">
-          {tiles.map((photo) => (
+          {tiles.map((photo, index) => (
             <li key={photo.id} className="mb-4 break-inside-avoid">
-              <a href={photo.original}>
+              {/* A link holding only an image with `alt=""` has no name — give it one. */}
+              <a
+                href={photo.original}
+                aria-label={
+                  photo.alt.trim() ? undefined : `${getDictionary(lang).pages.photo} ${index + 1}`
+                }
+              >
                 <Image
                   src={photo.src}
                   alt={photo.alt}

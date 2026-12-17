@@ -99,6 +99,7 @@ export async function makeTrip(
       price: 4990,
       deposit: 1000,
       places: 12,
+      bookingStatus: 'open',
       _status: published ? 'published' : 'draft',
     },
     overrideAccess: true,

@@ -10,8 +10,8 @@ import { contentMetadata, type PageDefinition } from './pageRoute'
 /**
  * "Wyjazdy" ↔ "Trips" — published trips that have not ended (Polish day,
  * rule 25), soonest first. A trip with no title in this language is not
- * translated yet and is left off. No filters: a handful of trips, and dense
- * filter bars are one of the things Agata disliked.
+ * translated yet and is left off. No filters or paging: a handful of trips,
+ * and dense filter bars are one of the things Agata disliked.
  *
  * Never `noindex`: with no trips the page still says "new dates soon" and
  * stays the address people share.
@@ -26,9 +26,9 @@ export const tripsPage: PageDefinition = {
     return (
       <ContentPage lang={lang} heading={t.heading} empty={false} wide>
         {trips.length === 0 ? (
-          <p className="mt-10 text-neutral-600">{t.none}</p>
+          <p className="mt-10 text-muted">{t.none}</p>
         ) : (
-          <ul className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-12 grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-x-8 gap-y-12">
             {trips.map((trip) => (
               <li key={trip.id}>
                 <TripCard trip={trip} lang={lang} />

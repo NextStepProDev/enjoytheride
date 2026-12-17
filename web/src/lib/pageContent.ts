@@ -92,3 +92,15 @@ export function focalPosition(media: { focalX?: number | null; focalY?: number |
     typeof value === 'number' && Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50
   return `${clamp(media.focalX)}% ${clamp(media.focalY)}%`
 }
+
+/**
+ * A "one item per line" textarea as a list: trimmed, empty lines dropped, a
+ * leading "-", "–", "•" or "*" (pasted from a list) removed.
+ */
+export function textLines(value: unknown): string[] {
+  if (!hasText(value)) return []
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*[-–•*]\s*/, '').trim())
+    .filter(Boolean)
+}

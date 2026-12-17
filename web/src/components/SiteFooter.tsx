@@ -3,15 +3,18 @@ import Link from 'next/link'
 import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getSiteConfig } from '@/lib/content'
+import { BRAND } from '@/lib/site'
 import { FINANCIAL_GUARANTEE, TERMS_OF_PARTICIPATION, TERMS_OF_SERVICE } from '@/lib/seo'
 
 import { SocialLinks } from './SocialLinks'
 
+const LINK = 'flex min-h-11 items-center hover:underline hover:underline-offset-4'
+
 /**
  * The organiser's legal identity, contact, documents and profiles on every
- * page. A placeholder look until the design arrives.
+ * page (design 17.12.2026: dark, four columns, the legal line at the bottom).
  *
- * Every detail line is rendered only when its field is filled in: the details
+ * Every detail is rendered only when its field is filled in: the details
  * come piece by piece, and an empty field must not leave "NIP:" hanging, a
  * broken `tel:` or a `mailto:` with no address. The documents are always
  * linked — the pages say "being prepared" until their text is in.
@@ -43,42 +46,59 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
     [FINANCIAL_GUARANTEE, t.documents.financialGuarantee],
     [TERMS_OF_SERVICE, t.documents.termsOfService],
   ] as const
+  const heading = 'mb-3 eyebrow text-on-ink-muted'
 
   return (
-    <footer className="border-t border-neutral-200 px-6 py-8 text-sm text-neutral-600">
-      <div className="mx-auto flex max-w-5xl flex-col gap-8 sm:flex-row sm:justify-between">
-        {(lines.length > 0 || email || phone) && (
-          <address aria-label={t.footer.label} className="flex flex-col gap-1 not-italic">
+    <footer className="bg-ink text-on-ink">
+      <div className="mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8 xl:px-12">
+        <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex flex-col gap-3">
+            <p className="font-display text-2xl font-bold tracking-tight">{BRAND}</p>
+            <p className="max-w-[30ch] text-on-ink-muted">{t.footer.tagline}</p>
+          </div>
+          {(email || phone) && (
+            <div>
+              <h2 className={heading}>{t.nav.contact}</h2>
+              <address className="not-italic">
+                {email && (
+                  <a href={`mailto:${email}`} className={LINK}>
+                    {email}
+                  </a>
+                )}
+                {phone && (
+                  <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className={LINK}>
+                    {phone}
+                  </a>
+                )}
+              </address>
+            </div>
+          )}
+          <SocialLinks
+            lang={lang}
+            label={t.footer.social}
+            heading={<h2 className={heading}>{t.footer.social}</h2>}
+            className="flex flex-col gap-2"
+          />
+          <nav aria-label={t.documents.label}>
+            <h2 className={heading}>{t.documents.label}</h2>
+            <ul>
+              {documents.map(([paths, label]) => (
+                <li key={paths.pl}>
+                  <Link href={localePath(lang, paths[lang])} className={LINK}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        {lines.length > 0 && (
+          <p className="mt-16 flex flex-wrap gap-x-6 gap-y-1 border-t border-on-ink/15 pt-6 text-sm text-on-ink-muted">
             {lines.map(([key, text]) => (
               <span key={key}>{text}</span>
             ))}
-            {email && (
-              <a href={`mailto:${email}`} className="underline underline-offset-4">
-                {email}
-              </a>
-            )}
-            {phone && (
-              <a
-                href={`tel:${phone.replace(/[^\d+]/g, '')}`}
-                className="underline underline-offset-4"
-              >
-                {phone}
-              </a>
-            )}
-          </address>
+          </p>
         )}
-        <nav aria-label={t.documents.label}>
-          <ul className="flex flex-col gap-1">
-            {documents.map(([paths, label]) => (
-              <li key={paths.pl}>
-                <Link href={localePath(lang, paths[lang])} className="underline underline-offset-4">
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <SocialLinks lang={lang} label={t.footer.social} className="flex flex-col gap-1" />
       </div>
     </footer>
   )

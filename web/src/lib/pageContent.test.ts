@@ -7,6 +7,7 @@ import {
   focalPosition,
   hasRichText,
   hasText,
+  textLines,
   webUrl,
 } from '@/lib/pageContent'
 
@@ -71,4 +72,17 @@ test('a cropped photo is positioned on its focal point, the centre by default', 
   assert.equal(focalPosition({ focalX: 30, focalY: 72 }), '30% 72%')
   assert.equal(focalPosition({}), '50% 50%')
   assert.equal(focalPosition({ focalX: null, focalY: 140 }), '50% 100%')
+})
+
+test('a one-item-per-line field becomes a list without blanks or pasted bullets', () => {
+  assert.deepEqual(textLines('7 noclegów\n\n  - Śniadania \r\n• Bus techniczny\n–  Koszulka'), [
+    '7 noclegów',
+    'Śniadania',
+    'Bus techniczny',
+    'Koszulka',
+  ])
+  assert.deepEqual(textLines('   \n '), [])
+  assert.deepEqual(textLines(null), [])
+  // A hyphen inside an item stays.
+  assert.deepEqual(textLines('Transfer Wenecja-Corvara'), ['Transfer Wenecja-Corvara'])
 })

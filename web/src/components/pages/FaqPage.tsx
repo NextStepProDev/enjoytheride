@@ -30,10 +30,12 @@ export const faqPage: PageDefinition = {
         intro={page?.intro}
         empty={questions.length === 0}
       >
-        <div className="mt-10 divide-y divide-neutral-200 border-y border-neutral-200">
+        <div className="mt-10 divide-y divide-line border-y border-line">
           {questions.map((item) => (
-            <details key={item.id} className="py-4">
-              <summary className="cursor-pointer text-lg font-medium">{item.question}</summary>
+            <details key={item.id} className="py-1">
+              <summary className="cursor-pointer py-3 font-display text-xl leading-snug font-semibold">
+                {item.question}
+              </summary>
               {item.answer && <RichText data={item.answer} className="rich-text mt-3" />}
             </details>
           ))}

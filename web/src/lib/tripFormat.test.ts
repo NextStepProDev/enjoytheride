@@ -1,7 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { formatDateRange, formatMeasure, formatPrice, tripDays } from '@/lib/tripFormat'
+import {
+  formatDateRange,
+  formatDayCount,
+  formatMeasure,
+  formatPrice,
+  tripDays,
+} from '@/lib/tripFormat'
 
 // Spaces in Intl output are no-break; compare with them made visible.
 const plain = (text: string) => text.replace(/[\u00A0\u2009\u202F]/g, ' ')
@@ -44,4 +50,12 @@ test('trip length counts both ends, across the clock change', () => {
   assert.equal(tripDays('2027-06-14T12:00:00Z', '2027-06-21T12:00:00Z'), 8)
   assert.equal(tripDays('2027-06-14T12:00:00Z', '2027-06-14T12:00:00Z'), 1)
   assert.equal(tripDays('2027-10-28T12:00:00Z', '2027-11-02T12:00:00Z'), 6)
+})
+
+test('a day count reads naturally in both languages', () => {
+  assert.equal(formatDayCount('pl', 1), '1 dzień')
+  assert.equal(formatDayCount('pl', 2), '2 dni')
+  assert.equal(formatDayCount('pl', 8), '8 dni')
+  assert.equal(formatDayCount('en', 1), '1 day')
+  assert.equal(formatDayCount('en', 8), '8 days')
 })

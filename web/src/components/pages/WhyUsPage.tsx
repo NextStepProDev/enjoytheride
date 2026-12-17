@@ -37,7 +37,7 @@ export const whyUsPage: PageDefinition = {
               />
               <h2 className="text-2xl font-semibold">{reason.title}</h2>
               {hasText(reason.description) && (
-                <p className="whitespace-pre-line text-neutral-700">{reason.description}</p>
+                <p className="whitespace-pre-line text-muted">{reason.description}</p>
               )}
             </li>
           ))}

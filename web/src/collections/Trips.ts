@@ -34,7 +34,7 @@ export const Trips: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Oferta',
-    defaultColumns: ['title', 'startDate', 'endDate', 'price', 'places', '_status'],
+    defaultColumns: ['title', 'startDate', 'endDate', 'price', 'bookingStatus', '_status'],
   },
   defaultSort: 'startDate',
   versions: { drafts: true },
@@ -107,7 +107,10 @@ export const Trips: CollectionConfig = {
               type: 'textarea',
               label: 'Krótki opis',
               localized: true,
-              admin: { description: 'Dwa, trzy zdania na kartę wyjazdu.' },
+              admin: {
+                description:
+                  'Dwa, trzy zdania: na stronie wyjazdu pod „O wyjeździe” i jako opis w wynikach Google.',
+              },
             },
             {
               name: 'region',
@@ -115,6 +118,18 @@ export const Trips: CollectionConfig = {
               label: 'Region',
               localized: true,
               admin: { description: 'Gdzie jedziemy, np. „Dolomity, Włochy”.' },
+            },
+            {
+              name: 'kind',
+              type: 'select',
+              label: 'Rodzaj',
+              // Adding a value later is cheap; REMOVING one is a data
+              // migration (CLAUDE.md, "Schema migrations").
+              options: [
+                { label: 'Szosa', value: 'road' },
+                { label: 'Gravel', value: 'gravel' },
+              ],
+              admin: { description: 'Na kartę i stronę wyjazdu, przed regionem.' },
             },
             {
               name: 'description',
@@ -169,6 +184,38 @@ export const Trips: CollectionConfig = {
               validate: validatePlaces,
               admin: { step: 1, description: 'Ile osób może pojechać łącznie.' },
             },
+            {
+              // Set by hand until bookings exist (stage 2), which can count the
+              // free places; "full" will then also close the form.
+              // NOT `status`: its enum would be `enum_trips_status`, the name
+              // Payload already gives the drafts' `_status` (17.12.2026, the
+              // generated migration reused it — ALTER with DEFAULT 'open' fails).
+              name: 'bookingStatus',
+              type: 'select',
+              label: 'Status zapisów',
+              required: true,
+              defaultValue: 'open',
+              options: [
+                { label: 'Zapisy otwarte', value: 'open' },
+                { label: 'Ostatnie miejsca', value: 'last_places' },
+                { label: 'Brak miejsc', value: 'full' },
+              ],
+              admin: { description: 'Etykieta na zdjęciu wyjazdu.' },
+            },
+            {
+              name: 'included',
+              type: 'textarea',
+              label: 'W cenie',
+              localized: true,
+              admin: { description: 'Jedna pozycja w linii, np. „7 noclegów w hotelach 3*”.' },
+            },
+            {
+              name: 'excluded',
+              type: 'textarea',
+              label: 'Poza ceną',
+              localized: true,
+              admin: { description: 'Jedna pozycja w linii, np. „Przelot”.' },
+            },
           ],
         },
         {
@@ -196,6 +243,27 @@ export const Trips: CollectionConfig = {
                   type: 'textarea',
                   label: 'Co tego dnia',
                   localized: true,
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'distanceKm',
+                      type: 'number',
+                      label: 'Dystans (km)',
+                      min: 0,
+                      validate: validateWholeMeasure,
+                      admin: { width: '50%', step: 1, description: 'Puste = dzień bez jazdy.' },
+                    },
+                    {
+                      name: 'elevationGainM',
+                      type: 'number',
+                      label: 'Przewyższenie (m)',
+                      min: 0,
+                      validate: validateWholeMeasure,
+                      admin: { width: '50%', step: 1 },
+                    },
+                  ],
                 },
               ],
             },
@@ -226,6 +294,16 @@ export const Trips: CollectionConfig = {
               label: 'Opis trasy',
               localized: true,
               admin: { description: 'Nawierzchnia, trudność, podjazdy, dla kogo.' },
+            },
+            {
+              name: 'routeMap',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Mapa trasy',
+              admin: {
+                description:
+                  'Obrazek mapy (np. zrzut z Komoot). Pokazywany w całości, bez kadrowania.',
+              },
             },
           ],
         },

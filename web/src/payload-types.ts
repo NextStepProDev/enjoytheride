@@ -477,7 +477,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Dane kontaktowe. Pokazują się na całej stronie.
+ * Dane kontaktowe i dane firmy. Pokazują się na całej stronie.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-config".
@@ -491,6 +491,24 @@ export interface SiteConfig {
   phone?: string | null;
   instagram?: string | null;
   facebook?: string | null;
+  /**
+   * Jak w CEIDG. Pokazują się w stopce strony, w umowach i w polityce prywatności.
+   */
+  company?: {
+    /**
+     * Razem z imieniem i nazwiskiem właścicielki, dokładnie tak jak w CEIDG.
+     */
+    name?: string | null;
+    street?: string | null;
+    postalCode?: string | null;
+    city?: string | null;
+    nip?: string | null;
+    regon?: string | null;
+    /**
+     * Z rejestru marszałka województwa (nie z CEIDG). Wymagany w umowie i na stronie.
+     */
+    tourismRegister?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -503,6 +521,17 @@ export interface SiteConfigSelect<T extends boolean = true> {
   phone?: T;
   instagram?: T;
   facebook?: T;
+  company?:
+    | T
+    | {
+        name?: T;
+        street?: T;
+        postalCode?: T;
+        city?: T;
+        nip?: T;
+        regon?: T;
+        tourismRegister?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

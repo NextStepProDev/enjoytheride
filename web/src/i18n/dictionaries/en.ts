@@ -20,6 +20,12 @@ const en: Dictionary = {
     reference: 'Reference number',
     retry: 'Try again',
   },
+  footer: {
+    label: 'Tour operator details',
+    nip: 'Tax ID (NIP)',
+    regon: 'REGON',
+    tourismRegister: 'Tour operator register no.',
+  },
   forms: {
     tooManyAttempts: 'Too many attempts in a short time. Wait a minute and try again.',
   },

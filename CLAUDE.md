@@ -53,11 +53,13 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | a decision of the client |
 
-Decided: currency **PLN only** (12.12.2026). Open questions (for Agata /
-Mateusz): the domain (SEOHOST), which mailbox (see "Emails"), who signs
-contracts (company details), whether participants are minors (PESEL,
-guardians — changes the form and the data protection scope a lot), the
-Oracle server (a separate instance or the other half of the free Ampere
+Decided: currency **PLN only** (12.12.2026); domain **enjoy-the-ride.eu**
+(SEOHOST, DNS at Cloudflare) and Agata's mailbox a **free Gmail**
+(17.12.2026); Oracle on **pay-as-you-go** (from 18.12.2026 — set a budget
+alert first: past Always Free it bills). Open questions (for Agata /
+Mateusz): who signs contracts (company details), whether participants are
+minors (PESEL, guardians — changes the form and the data protection scope a
+lot), the Oracle server (a separate instance or the other half of the free Ampere
 allowance).
 
 ---
@@ -383,6 +385,10 @@ Screenshots for a look: headless Chrome's window is at least 500 px wide, so
   limited for app sending (SMTP + app passwords). Brevo: free 300 emails a
   day, SPF + DKIM on the domain. The mailbox for READING (Agata's inbox) can be
   anywhere — SEOHOST, Workspace, even Gmail as `ADMIN_NOTIFY_EMAIL`.
+  **Here: Agata's free Gmail = `ADMIN_NOTIFY_EMAIL`** (decided 17.12.2026;
+  the address lives only in the server's `.env` — the repository is public).
+  `EMAIL_FROM` is an address on `enjoy-the-ride.eu` with no mailbox behind it
+  (e.g. `rezerwacje@`); replies reach the Gmail through `replyTo`.
 - Own HTTP adapter (`lib/email/brevo.ts`): the official nodemailer adapter
   carried `high` advisories.
 - Every recipient gets `contactPixelTrackingConsent: false` (tracking
@@ -500,12 +506,12 @@ docker run --rm -v "$PWD/..:/repo" -w /repo rhysd/actionlint:latest -color
 
 **Domain and email**
 
-- Domain at SEOHOST → nameservers to Cloudflare (proxied A record to the
-  server, SSL mode **Full (strict)**). Replace `enjoytheride.example` in
-  `deploy/nginx.conf`; `SITE_URL` in GitHub.
-- ⚠️ If the mailbox stays at SEOHOST, keep its MX/SPF records exact when
-  moving DNS (in ABC the mail records stayed at SEOHOST because of its
-  wildcard mail certificate — check before moving).
+- `enjoy-the-ride.eu` at SEOHOST → nameservers to Cloudflare (proxied A
+  record to the server, SSL mode **Full (strict)**). The domain is in
+  `deploy/nginx.conf`; `SITE_URL=https://enjoy-the-ride.eu` in GitHub —
+  set BEFORE the image that gets deployed is built (it is baked in).
+- No mailbox on the domain (Agata reads a Gmail), so SEOHOST's MX/SPF
+  records need not be carried over — the only mail records are Brevo's.
 - Brevo: authenticate the domain (SPF + DKIM + DMARC records), turn on
   "Anonymous email tracking", create an API key → `BREVO_API_KEY`.
 

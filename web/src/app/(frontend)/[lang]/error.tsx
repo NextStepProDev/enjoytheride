@@ -34,18 +34,14 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 px-6">
-      <h1 className="text-4xl font-semibold">{t.error.heading}</h1>
-      <p className="text-neutral-600">{t.error.lead}</p>
+      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">{t.error.heading}</h1>
+      <p className="text-muted">{t.error.lead}</p>
       {digest && (
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-muted">
           {t.error.reference}: <span className="font-mono">{digest}</span>
         </p>
       )}
-      <button
-        type="button"
-        onClick={() => retry()}
-        className="self-start rounded-md bg-neutral-900 px-5 py-3 font-medium text-white"
-      >
+      <button type="button" onClick={() => retry()} className="btn self-start">
         {t.error.retry}
       </button>
     </main>

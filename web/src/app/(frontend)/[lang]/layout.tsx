@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Bricolage_Grotesque, Inter } from 'next/font/google'
 import { notFound } from 'next/navigation'
 
 import { hasLocale, LOCALES, OG_LOCALE } from '@/i18n/config'
@@ -9,9 +9,18 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { BRAND, SITE_URL } from '@/lib/site'
 import '../globals.css'
 
-// `latin-ext`, or Polish diacritics fall back to another typeface mid-word.
-// The real typeface comes with the design.
-const sans = Inter({ subsets: ['latin', 'latin-ext'], display: 'swap', variable: '--font-sans' })
+// The design's two faces (17.12.2026): Bricolage Grotesque for headings,
+// Inter for text. `latin-ext` on both, or Polish diacritics fall back to
+// another typeface mid-word (rule 9). next/font serves the files from our
+// own server — no request to Google from the visitor, so no cookie question.
+// Bricolage's `opsz` axis lets large headings draw tighter than small ones.
+const inter = Inter({ subsets: ['latin', 'latin-ext'], display: 'swap', variable: '--font-inter' })
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  axes: ['opsz'],
+  variable: '--font-bricolage',
+})
 
 /**
  * How often (seconds) pages refresh content from the database. WITHOUT IT the
@@ -54,7 +63,7 @@ export default async function RootLayout({
   const { lang } = await params
   if (!hasLocale(lang)) notFound()
   return (
-    <html lang={lang} className={sans.variable}>
+    <html lang={lang} className={`${inter.variable} ${bricolage.variable}`}>
       <body>
         <SiteHeader lang={lang} />
         {children}

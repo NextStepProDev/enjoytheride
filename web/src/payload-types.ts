@@ -153,13 +153,17 @@ export interface Trip {
   startDate: string;
   endDate: string;
   /**
-   * Dwa, trzy zdania na kartę wyjazdu.
+   * Dwa, trzy zdania: na stronie wyjazdu pod „O wyjeździe” i jako opis w wynikach Google.
    */
   summary?: string | null;
   /**
    * Gdzie jedziemy, np. „Dolomity, Włochy”.
    */
   region?: string | null;
+  /**
+   * Na kartę i stronę wyjazdu, przed regionem.
+   */
+  kind?: ('road' | 'gravel') | null;
   description?: {
     root: {
       type: string;
@@ -188,12 +192,29 @@ export interface Trip {
    */
   places: number;
   /**
+   * Etykieta na zdjęciu wyjazdu.
+   */
+  bookingStatus: 'open' | 'last_places' | 'full';
+  /**
+   * Jedna pozycja w linii, np. „7 noclegów w hotelach 3*”.
+   */
+  included?: string | null;
+  /**
+   * Jedna pozycja w linii, np. „Przelot”.
+   */
+  excluded?: string | null;
+  /**
    * Kolejność = kolejne dni. Teksty wpisz w obu językach (przełącznik u góry).
    */
   days?:
     | {
         title: string;
         description?: string | null;
+        /**
+         * Puste = dzień bez jazdy.
+         */
+        distanceKm?: number | null;
+        elevationGainM?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -217,6 +238,10 @@ export interface Trip {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Obrazek mapy (np. zrzut z Komoot). Pokazywany w całości, bez kadrowania.
+   */
+  routeMap?: (number | null) | Media;
   /**
    * Na kartę wyjazdu i na górę jego strony.
    */
@@ -414,20 +439,27 @@ export interface TripsSelect<T extends boolean = true> {
   endDate?: T;
   summary?: T;
   region?: T;
+  kind?: T;
   description?: T;
   price?: T;
   deposit?: T;
   places?: T;
+  bookingStatus?: T;
+  included?: T;
+  excluded?: T;
   days?:
     | T
     | {
         title?: T;
         description?: T;
+        distanceKm?: T;
+        elevationGainM?: T;
         id?: T;
       };
   distanceKm?: T;
   elevationGainM?: T;
   route?: T;
+  routeMap?: T;
   cover?: T;
   gallery?: T;
   updatedAt?: T;

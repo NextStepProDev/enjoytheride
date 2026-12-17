@@ -6,12 +6,19 @@ import { notFound } from 'next/navigation'
 import { hasLocale, LOCALES, localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { CoverImage } from '@/components/CoverImage'
+import { tripEyebrow, TripStatus } from '@/components/TripStatus'
 import { RichText } from '@/components/RichText'
 import { getTripBySlug } from '@/lib/content'
-import { filledRows, hasRichText, hasText } from '@/lib/pageContent'
+import { filledRows, hasRichText, hasText, textLines } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
-import { alternates, TRIPS, tripPaths } from '@/lib/seo'
-import { formatDateRange, formatMeasure, formatPrice, tripDays } from '@/lib/tripFormat'
+import { alternates, CONTACT, TRIPS, tripPaths } from '@/lib/seo'
+import {
+  formatDateRange,
+  formatDayCount,
+  formatMeasure,
+  formatPrice,
+  tripDays,
+} from '@/lib/tripFormat'
 import type { Media, Trip } from '@/payload-types'
 
 type Params = Promise<{ lang: string; slug: string }>
@@ -68,6 +75,31 @@ export function tripRoute(only: Locale) {
   }
 }
 
+/** "72 km · 1 500 m" for a day of the programme; empty for a day without riding. */
+function dayNumbers(
+  lang: Locale,
+  day: { distanceKm?: number | null; elevationGainM?: number | null },
+) {
+  return [
+    typeof day.distanceKm === 'number' ? formatMeasure(lang, day.distanceKm, 'km') : null,
+    typeof day.elevationGainM === 'number' ? formatMeasure(lang, day.elevationGainM, 'm') : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+const WRAP = 'mx-auto max-w-7xl px-5 sm:px-8 xl:px-12'
+const H2 = 'text-[30px] leading-[1.1] sm:text-[40px]'
+
+/**
+ * The trip's page (design 17.12.2026): cover, name and a strip of the main
+ * numbers; then the description, programme and route beside a box with the
+ * price and what it covers; the gallery last. Every section shows only when
+ * its fields are filled in for this language.
+ *
+ * No "Zarezerwuj" yet — the booking form is stage 2; until then the box
+ * leads to the contact page.
+ */
 function TripContent({ trip, lang }: { trip: Trip; lang: Locale }) {
   const t = getDictionary(lang).trips
   const ended = new Date(trip.endDate) < startOfPolishDay(new Date())
@@ -77,115 +109,270 @@ function TripContent({ trip, lang }: { trip: Trip; lang: Locale }) {
     ['title'],
   )
   const gallery = (trip.gallery ?? []).filter(isMedia)
+  const included = textLines(trip.included)
+  const excluded = textLines(trip.excluded)
+  // A map shows only with its size known (next/image needs it). The SAME test
+  // decides whether the route section exists, so it never renders as a bare heading.
+  const map =
+    isMedia(trip.routeMap) && trip.routeMap.url && trip.routeMap.width && trip.routeMap.height
+      ? trip.routeMap
+      : null
+  const eyebrow = tripEyebrow(trip, lang)
+  const hasDeposit = typeof trip.deposit === 'number' && trip.deposit > 0
+  const hasDescription = hasText(trip.summary) || hasRichText(trip.description)
+  const hasRoute = hasRichText(trip.route) || map
 
-  const facts: [string, string][] = [
-    [t.dates, formatDateRange(lang, trip.startDate, trip.endDate)],
-    [t.days, String(tripDays(trip.startDate, trip.endDate))],
-    [t.price, `${formatPrice(lang, trip.price)} ${t.perPerson}`],
-    ...(typeof trip.deposit === 'number' && trip.deposit > 0
-      ? [[t.deposit, formatPrice(lang, trip.deposit)] as [string, string]]
+  // [label, value, note under it]
+  const facts: [string, string, string | null][] = [
+    [t.price, formatPrice(lang, trip.price), t.perPerson],
+    ...(hasDeposit
+      ? [
+          [t.deposit, formatPrice(lang, trip.deposit as number), t.onBooking] as [
+            string,
+            string,
+            string,
+          ],
+        ]
       : []),
-    [t.places, String(trip.places)],
+    [t.places, String(trip.places), null],
     ...(typeof trip.distanceKm === 'number'
-      ? [[t.distance, formatMeasure(lang, trip.distanceKm, 'km')] as [string, string]]
+      ? [[t.distance, formatMeasure(lang, trip.distanceKm, 'km'), null] as [string, string, null]]
       : []),
     ...(typeof trip.elevationGainM === 'number'
-      ? [[t.elevation, formatMeasure(lang, trip.elevationGainM, 'm')] as [string, string]]
+      ? [
+          [t.elevation, formatMeasure(lang, trip.elevationGainM, 'm'), null] as [
+            string,
+            string,
+            null,
+          ],
+        ]
       : []),
   ]
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <p className="text-sm">
-        <Link href={localePath(lang, TRIPS[lang])} className="underline underline-offset-4">
-          {t.backToList}
-        </Link>
-      </p>
+    <main className="pb-24">
+      <nav aria-label={t.breadcrumb} className={`${WRAP} py-4 text-[15px] text-muted`}>
+        <ol className="flex flex-wrap items-center gap-2">
+          <li>
+            <Link
+              href={localePath(lang, TRIPS[lang])}
+              className="inline-flex min-h-11 items-center text-accent-dark underline underline-offset-4 hover:text-ink"
+            >
+              {t.heading}
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{trip.title}</li>
+        </ol>
+      </nav>
+
       {isMedia(trip.cover) && (
-        <div className="relative mt-6 aspect-[16/9] overflow-hidden bg-neutral-100">
-          <CoverImage
-            media={trip.cover}
-            size="original"
-            sizes="(min-width: 56rem) 56rem, 100vw"
-            priority
-          />
+        <div className={WRAP}>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-placeholder sm:aspect-[21/9]">
+            <CoverImage
+              media={trip.cover}
+              size="original"
+              sizes="(min-width: 80rem) 80rem, 100vw"
+              priority
+            />
+          </div>
         </div>
       )}
-      {hasText(trip.region) && (
-        <p className="mt-8 text-xs tracking-widest text-neutral-600 uppercase">{trip.region}</p>
-      )}
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight">{trip.title}</h1>
-      {ended && (
-        <p role="note" className="mt-6 border-l-4 border-neutral-400 pl-4 text-neutral-700">
-          {t.past}
-        </p>
-      )}
-      {hasText(trip.summary) && <p className="mt-6 text-lg text-neutral-700">{trip.summary}</p>}
 
-      <section aria-label={t.facts} className="mt-10">
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-sm text-neutral-600">{label}</dt>
-              <dd className="font-medium">{value}</dd>
+      <section aria-label={t.facts} className={`${WRAP} pt-12`}>
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+          <div className="flex max-w-3xl flex-col gap-3.5">
+            {eyebrow && <p className="eyebrow text-accent-dark">{eyebrow}</p>}
+            <h1 className="text-[38px] leading-[1.04] sm:text-[60px]">{trip.title}</h1>
+            <p className="text-xl font-medium">
+              {formatDateRange(lang, trip.startDate, trip.endDate)} ·{' '}
+              {formatDayCount(lang, tripDays(trip.startDate, trip.endDate))}
+            </p>
+          </div>
+          <TripStatus trip={trip} lang={lang} ended={ended} />
+        </div>
+        {ended && (
+          <p role="note" className="mb-8 rounded-card bg-surface px-5 py-4">
+            {t.past}
+          </p>
+        )}
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-6 gap-y-7 border-t border-b border-t-ink border-b-line py-7">
+          {facts.map(([label, value, note]) => (
+            <div key={label} className="flex flex-col gap-1">
+              <dt className="eyebrow text-muted">{label}</dt>
+              <dd className="font-display text-[32px] leading-tight font-semibold">{value}</dd>
+              {note && <dd className="text-sm text-muted">{note}</dd>}
             </div>
           ))}
         </dl>
       </section>
 
-      {trip.description && hasRichText(trip.description) && (
-        <RichText data={trip.description} className="rich-text mt-12" />
-      )}
+      <div className={`${WRAP} flex flex-wrap items-start gap-16 pt-20`}>
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-18">
+          {hasDescription && (
+            <section aria-labelledby="trip-about" className="flex max-w-3xl flex-col gap-5">
+              <h2 id="trip-about" className={H2}>
+                {t.about}
+              </h2>
+              {hasText(trip.summary) && (
+                <p className="text-[19px] leading-relaxed">{trip.summary}</p>
+              )}
+              {trip.description && hasRichText(trip.description) && (
+                <RichText data={trip.description} className="rich-text" />
+              )}
+            </section>
+          )}
 
-      {days.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-2xl font-semibold">{t.programme}</h2>
-          <div className="mt-4 divide-y divide-neutral-200 border-y border-neutral-200">
-            {days.map((day) => (
-              // `<details>`: the whole programme is in the HTML (rule 8).
-              <details key={day.id ?? day.number} className="py-4">
-                <summary className="cursor-pointer font-medium">
-                  {t.day} {day.number}: {day.title}
-                </summary>
-                {hasText(day.description) && (
-                  <p className="mt-2 whitespace-pre-line text-neutral-700">{day.description}</p>
-                )}
-              </details>
-            ))}
+          {days.length > 0 && (
+            <section aria-labelledby="trip-programme" className="flex flex-col gap-6">
+              <h2 id="trip-programme" className={H2}>
+                {t.programme}
+              </h2>
+              <div className="border-t border-line">
+                {days.map((day) => {
+                  const numbers = dayNumbers(lang, day)
+                  return (
+                    // `<details>`: the whole programme is in the HTML (rule 8).
+                    <details key={day.id ?? day.number} className="group border-b border-line">
+                      <summary className="flex min-h-[68px] cursor-pointer list-none items-center gap-4 py-2 [&::-webkit-details-marker]:hidden">
+                        <span className="eyebrow w-[72px] shrink-0 text-accent-dark">
+                          {t.day} {day.number}
+                        </span>
+                        <span className="flex-1 font-display text-[21px] leading-snug font-semibold">
+                          {day.title}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="flex size-11 shrink-0 items-center justify-center text-[26px] font-light transition-transform group-open:rotate-45 motion-reduce:transition-none"
+                        >
+                          +
+                        </span>
+                      </summary>
+                      <div className="flex flex-col gap-2 pb-6 sm:pl-[88px]">
+                        {hasText(day.description) && (
+                          <p className="whitespace-pre-line">{day.description}</p>
+                        )}
+                        {numbers && <p className="text-[15px] text-muted">{numbers}</p>}
+                      </div>
+                    </details>
+                  )
+                })}
+              </div>
+            </section>
+          )}
+
+          {hasRoute && (
+            <section aria-labelledby="trip-route" className="flex flex-col gap-5">
+              <h2 id="trip-route" className={H2}>
+                {t.route}
+              </h2>
+              {trip.route && hasRichText(trip.route) && (
+                <RichText data={trip.route} className="rich-text max-w-3xl" />
+              )}
+              {map?.width && map.height && map.url && (
+                // The whole map, never cropped — a cut-off route is a wrong route.
+                // `alt ?? ''` (rule 18); the LINK takes a name when the map has no alt.
+                <a
+                  href={map.url}
+                  aria-label={map.alt?.trim() ? undefined : t.routeMap}
+                  className="block overflow-hidden rounded-card bg-surface"
+                >
+                  <Image
+                    src={map.url}
+                    alt={map.alt ?? ''}
+                    width={map.width}
+                    height={map.height}
+                    sizes="(min-width: 80rem) 50rem, 100vw"
+                    className="h-auto w-full"
+                  />
+                </a>
+              )}
+            </section>
+          )}
+        </div>
+
+        <aside
+          aria-label={t.pricePerPerson}
+          className="flex min-w-0 max-w-[420px] flex-[1_1_320px] flex-col gap-5 rounded-card bg-surface p-8 lg:sticky lg:top-6"
+        >
+          <div>
+            <p className="eyebrow text-muted">{t.pricePerPerson}</p>
+            <p className="mt-1 font-display text-[40px] leading-tight font-semibold">
+              {formatPrice(lang, trip.price)}
+            </p>
+            {hasDeposit && (
+              <p className="mt-1 text-[15px] text-muted">
+                {t.deposit} {formatPrice(lang, trip.deposit as number)} {t.onBooking}
+              </p>
+            )}
           </div>
-        </section>
-      )}
-
-      {trip.route && hasRichText(trip.route) && (
-        <section className="mt-12">
-          <h2 className="text-2xl font-semibold">{t.route}</h2>
-          <RichText data={trip.route} className="rich-text mt-4" />
-        </section>
-      )}
+          {included.length > 0 && (
+            <div>
+              <h2 className="mb-3 text-xl">{t.included}</h2>
+              <ul className="flex flex-col gap-2.5 leading-snug">
+                {included.map((item, index) => (
+                  <li key={index} className="flex items-start gap-2.5">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 text-accent-dark"
+                    >
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {excluded.length > 0 && (
+            <div>
+              <h2 className="mb-2 text-xl">{t.excluded}</h2>
+              <ul className="flex list-disc flex-col gap-1.5 pl-5 leading-snug text-muted">
+                {excluded.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <Link href={localePath(lang, CONTACT[lang])} className="btn w-full">
+            {t.ask}
+          </Link>
+        </aside>
+      </div>
 
       {gallery.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-2xl font-semibold">{t.gallery}</h2>
-          <ul className="mt-4 columns-1 gap-4 sm:columns-2">
-            {gallery.map((photo) => {
-              const shape = photo.sizes?.medium?.width ? photo.sizes.medium : photo
-              const src = photo.sizes?.medium?.url ?? photo.url
-              if (!src || !photo.url || !shape.width || !shape.height) return null
-              return (
-                <li key={photo.id} className="mb-4 break-inside-avoid">
-                  <a href={photo.url}>
-                    <Image
-                      src={src}
-                      alt={photo.alt ?? ''}
-                      width={shape.width}
-                      height={shape.height}
-                      sizes="(min-width: 40rem) 27rem, 100vw"
-                      className="h-auto w-full"
+        <section aria-labelledby="trip-gallery" className={`${WRAP} flex flex-col gap-6 pt-24`}>
+          <h2 id="trip-gallery" className={H2}>
+            {t.gallery}
+          </h2>
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-3">
+            {gallery.map((photo, index) =>
+              photo.url ? (
+                <li key={photo.id}>
+                  <a
+                    href={photo.url}
+                    aria-label={
+                      photo.alt?.trim()
+                        ? undefined
+                        : `${getDictionary(lang).pages.photo} ${index + 1}`
+                    }
+                    className="relative block aspect-[4/3] overflow-hidden rounded-card bg-placeholder"
+                  >
+                    <CoverImage
+                      media={photo}
+                      size="medium"
+                      sizes="(min-width: 80rem) 25rem, (min-width: 40rem) 50vw, 100vw"
                     />
                   </a>
                 </li>
-              )
-            })}
+              ) : null,
+            )}
           </ul>
         </section>
       )}

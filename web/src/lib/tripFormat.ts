@@ -46,3 +46,13 @@ export function tripDays(start: string, end: string): number {
   const ms = Date.parse(day(end)) - Date.parse(day(start))
   return Math.round(ms / 86_400_000) + 1
 }
+
+const DAY_WORDS: Record<Locale, { one: string; other: string }> = {
+  pl: { one: 'dzień', other: 'dni' },
+  en: { one: 'day', other: 'days' },
+}
+
+/** "1 dzień", "8 dni" / "1 day", "8 days" — Polish has only these two forms for days. */
+export function formatDayCount(lang: Locale, count: number): string {
+  return `${count} ${count === 1 ? DAY_WORDS[lang].one : DAY_WORDS[lang].other}`
+}

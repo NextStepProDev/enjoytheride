@@ -26,8 +26,8 @@ export default async function HomePage({ params }: { params: Params }) {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-6 px-6">
-      <h1 className="text-5xl font-semibold tracking-tight">{t.home.heading}</h1>
-      <p className="text-lg text-neutral-600">{t.home.lead}</p>
+      <h1 className="text-[42px] leading-[1.02] sm:text-[76px]">{t.home.heading}</h1>
+      <p className="text-lg text-muted">{t.home.lead}</p>
     </main>
   )
 }

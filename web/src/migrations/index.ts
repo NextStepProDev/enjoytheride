@@ -2,6 +2,7 @@ import * as migration_20261211_234716_initial from './20261211_234716_initial';
 import * as migration_20261215_142333_trips_model from './20261215_142333_trips_model';
 import * as migration_20261217_152920_company_details from './20261217_152920_company_details';
 import * as migration_20261217_170535_editable_pages from './20261217_170535_editable_pages';
+import * as migration_20261217_183816_trip_design_fields from './20261217_183816_trip_design_fields';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261217_170535_editable_pages.up,
     down: migration_20261217_170535_editable_pages.down,
-    name: '20261217_170535_editable_pages'
+    name: '20261217_170535_editable_pages',
+  },
+  {
+    up: migration_20261217_183816_trip_design_fields.up,
+    down: migration_20261217_183816_trip_design_fields.down,
+    name: '20261217_183816_trip_design_fields'
   },
 ];

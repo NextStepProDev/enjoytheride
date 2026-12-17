@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 
+import sharp from 'sharp'
+
 import { getPublishedTripSlugs, getTripBySlug, getUpcomingTrips } from '@/lib/content'
 import { startOfPolishDay } from '@/lib/polishDay'
 
-import { http, makeTrip, payload, tag, test } from './harness'
+import { cleanup, http, makeTrip, payload, tag, test } from './harness'
 
 /**
  * The trip model (stage 1): what the site lists, and what the panel refuses.
@@ -113,6 +115,67 @@ test("trips: a trip's page answers in its language, with one h1 and its facts", 
   // (The <link> tags, not the header's language-switch link.)
   assert.match(html, /<link[^>]*rel="alternate"[^>]*hrefLang="pl"/i)
   assert.doesNotMatch(html, /<link[^>]*rel="alternate"[^>]*hrefLang="en"/i)
+})
+
+test("trips: the page shows the design's fields — status, kind, per-day numbers, what is included", async () => {
+  const trip = await makeTrip(true)
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    locale: 'pl',
+    data: {
+      kind: 'gravel',
+      region: 'Toskania',
+      bookingStatus: 'last_places',
+      included: '7 noclegów\n\n- Bus techniczny',
+      days: [{ title: 'Pętla po Chianti', distanceKm: 72, elevationGainM: 1500 }],
+    },
+    overrideAccess: true,
+  })
+  const html = await (await http(`/wyjazdy/${trip.slug}`)).text()
+  assert.ok(html.includes('Ostatnie miejsca'), 'booking status missing')
+  assert.ok(html.includes('Gravel · Toskania'), 'kind · region missing')
+  assert.match(html, /72\skm · 1\s500\sm/, "a day's numbers missing")
+  assert.match(html, /<li[^>]*>.*?7 noclegów<\/li>/, 'included item missing')
+  assert.match(html, /<li[^>]*>.*?Bus techniczny<\/li>/, 'pasted bullet not stripped')
+})
+
+test('trips: a link around a photo without alt text still has a name', async () => {
+  // `alt` is optional (rule 18), so a photo or map Agata left undescribed
+  // renders `alt=""` — and a link holding only that image is announced as
+  // "link" with nothing else.
+  const png = await sharp({
+    create: { width: 40, height: 30, channels: 3, background: '#888888' },
+  })
+    .png()
+    .toBuffer()
+  const photo = await payload.create({
+    collection: 'media',
+    data: {},
+    file: { data: png, mimetype: 'image/png', name: `${tag}-photo.png`, size: png.length },
+    overrideAccess: true,
+  })
+  cleanup(() => payload.delete({ collection: 'media', id: photo.id, overrideAccess: true }))
+  const trip = await makeTrip(true)
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    locale: 'pl',
+    data: { routeMap: photo.id, gallery: [photo.id] },
+    overrideAccess: true,
+  })
+  const html = await (await http(`/wyjazdy/${trip.slug}`)).text()
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
+  const links = [...main.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+  assert.ok(
+    links.some(([, , inner]) => inner.includes('<img')),
+    'no linked image on the page',
+  )
+  for (const [whole, attributes, inner] of links) {
+    const text = inner.replace(/<[^>]*>/g, '').trim()
+    const named = text !== '' || /aria-label="[^"]+"/.test(attributes) || /alt="[^"]+"/.test(inner)
+    assert.ok(named, `a link with no name: ${whole.slice(0, 120)}`)
+  }
 })
 
 test('trips: untranslated, unknown, draft or foreign-named trips are a 404 in the right language', async () => {

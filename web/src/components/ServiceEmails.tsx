@@ -29,10 +29,13 @@ export function ServiceEmailsContent({ lang }: { lang: Locale }) {
   const t = getDictionary(lang)
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 px-6">
-      <h1 className="text-4xl font-semibold">{t.serviceEmails.heading}</h1>
-      <p className="text-neutral-600">{t.serviceEmails.lead}</p>
-      <p className="text-neutral-600">{t.serviceEmails.cancel}</p>
-      <Link href={localePath(lang)} className="underline underline-offset-4">
+      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">{t.serviceEmails.heading}</h1>
+      <p className="text-muted">{t.serviceEmails.lead}</p>
+      <p className="text-muted">{t.serviceEmails.cancel}</p>
+      <Link
+        href={localePath(lang)}
+        className="text-accent-dark underline underline-offset-4 hover:text-ink"
+      >
         {t.serviceEmails.back}
       </Link>
     </main>

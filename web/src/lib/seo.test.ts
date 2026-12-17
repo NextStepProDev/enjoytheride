@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { alternates, TRANSLATED_PAGES, translatedPath } from '@/lib/seo'
+import { alternates, TRANSLATED_PAGES, translatedPath, visiblePath } from '@/lib/seo'
 
 test('each language points at itself as canonical and lists both, with x-default', () => {
   const paths = { pl: '/wyjazdy', en: '/trips' }
@@ -56,4 +56,13 @@ test('no two pages share an address within a language', () => {
     const paths = TRANSLATED_PAGES.map((page) => page[locale])
     assert.equal(new Set(paths).size, paths.length, `duplicate address in ${locale}`)
   }
+})
+
+test("the menu compares against the visitor's address, without the internal /pl", () => {
+  assert.equal(visiblePath('/pl/wyjazdy/dolomity'), '/wyjazdy/dolomity')
+  assert.equal(visiblePath('/pl'), '/')
+  assert.equal(visiblePath('/wyjazdy'), '/wyjazdy')
+  assert.equal(visiblePath('/en/trips'), '/en/trips')
+  // Only the prefix as a whole segment.
+  assert.equal(visiblePath('/plany'), '/plany')
 })

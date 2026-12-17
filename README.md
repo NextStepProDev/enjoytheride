@@ -14,8 +14,8 @@ Polish & English · bookings without an account · run from one panel
 
 ---
 
-> **Status: in development.** The foundations are in place; the design and the
-> booking form are next. Not deployed yet.
+> **Status: in development.** The foundations and the trip pages in the design's
+> look are in place; the home page and the booking form are next. Not deployed yet.
 
 ## What this is
 
@@ -73,7 +73,7 @@ and nothing to keep in sync by hand.
 
 | Stage | What |
 |-------|------|
-| **The offer** | A home page and the look of the whole site, once the design is ready. |
+| **The offer** | The home page with the drone video, and the accent colour from the logo. |
 | **Bookings** | A public form, confirmation emails in the rider's language, booking statuses and "deposit received" in the panel, export. |
 | **Contracts** | A PDF contract generated from the booking, signed and sent by email. |
 | **Privacy** | A privacy policy in both languages, and bookings removed when they are no longer needed. |

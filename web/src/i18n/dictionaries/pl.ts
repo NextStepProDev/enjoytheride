@@ -10,8 +10,30 @@ const pl = {
     description: 'Obozy i wyjazdy kolarskie po Europie. Zapisy online.',
   },
   nav: {
+    label: 'Menu główne',
     home: 'Strona główna',
     switchLanguage: 'English',
+    whyUs: 'Dlaczego z nami?',
+    faq: 'FAQ',
+    about: 'O nas',
+    gallery: 'Galeria',
+    contact: 'Kontakt',
+  },
+  pages: {
+    empty: 'Treść tej strony jest w przygotowaniu. Zajrzyj tu wkrótce.',
+    faqTitle: 'Najczęściej zadawane pytania',
+    effectiveFrom: 'Obowiązuje od',
+  },
+  contact: {
+    email: 'E-mail',
+    phone: 'Telefon',
+    social: 'Znajdziesz nas też tutaj',
+  },
+  documents: {
+    label: 'Dokumenty',
+    termsOfParticipation: 'Ogólne Warunki Uczestnictwa',
+    financialGuarantee: 'Zabezpieczenie finansowe',
+    termsOfService: 'Regulamin świadczenia usług drogą elektroniczną',
   },
   home: {
     heading: 'Enjoy the Ride',
@@ -28,6 +50,7 @@ const pl = {
     nip: 'NIP',
     regon: 'REGON',
     tourismRegister: 'Nr wpisu do rejestru organizatorów turystyki',
+    social: 'Media społecznościowe',
   },
   forms: {
     tooManyAttempts: 'Za dużo prób w krótkim czasie. Odczekaj minutę i spróbuj ponownie.',

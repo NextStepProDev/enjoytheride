@@ -1,9 +1,10 @@
-import { getPayload } from 'payload'
+import { getPayload, type DataFromGlobalSlug } from 'payload'
 import config from '@payload-config'
+import { cache } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { startOfPolishDay } from '@/lib/polishDay'
-import type { SiteConfig, Trip } from '@/payload-types'
+import type { GalleryPhoto, SiteConfig, Trip } from '@/payload-types'
 
 /**
  * The ONLY entry point to content from the site side (Local API — same
@@ -102,3 +103,61 @@ export function getTripBySlug(locale: Locale, slug: string): Promise<Trip | null
     null,
   )
 }
+
+/** The globals that hold a page's content (`globals/`), each read by its page. */
+export type PageSlug =
+  | 'why-us-page'
+  | 'faq-page'
+  | 'about-page'
+  | 'contact-page'
+  | 'terms-of-participation'
+  | 'financial-guarantee'
+  | 'terms-of-service'
+
+// `cache`: a page reads its global twice per request — for `generateMetadata`
+// and for the page itself. React dedupes the two within one render.
+const findPage = cache(
+  (slug: PageSlug, locale: Locale): Promise<DataFromGlobalSlug<PageSlug> | null> =>
+    withPayloadSafe(
+      slug,
+      // depth 1: photos (`Media`) come as documents, not ids.
+      (payload) => payload.findGlobal({ slug, locale, fallbackLocale: false, depth: 1 }),
+      null,
+    ),
+)
+
+/**
+ * A content page's global in one language, or null without a database. A
+ * global never saved still comes back (with empty fields), so null means
+ * only "unavailable" — the page renders its empty state either way.
+ */
+export function getPageContent<S extends PageSlug>(
+  slug: S,
+  locale: Locale,
+): Promise<DataFromGlobalSlug<S> | null> {
+  return findPage(slug, locale) as Promise<DataFromGlobalSlug<S> | null>
+}
+
+/**
+ * The gallery, newest first — the order of the panel's list. 500 is above any
+ * gallery a page could carry; the limit is here because Payload's default of
+ * 10 would cut it silently. `cache`, as `findPage` above: the gallery's
+ * metadata and its page both read it within one request.
+ */
+export const getGalleryPhotos = cache((locale: Locale): Promise<GalleryPhoto[]> =>
+  withPayloadSafe(
+    'gallery-photos',
+    async (payload) =>
+      (
+        await payload.find({
+          collection: 'gallery-photos',
+          sort: '-createdAt',
+          limit: 500,
+          depth: 0,
+          locale,
+          fallbackLocale: false,
+        })
+      ).docs,
+    [],
+  ),
+)

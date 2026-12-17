@@ -7,8 +7,30 @@ const en: Dictionary = {
     description: 'Cycling camps and trips across Europe. Book online.',
   },
   nav: {
+    label: 'Main menu',
     home: 'Home',
     switchLanguage: 'Polski',
+    whyUs: 'Why ride with us?',
+    faq: 'FAQ',
+    about: 'About us',
+    gallery: 'Gallery',
+    contact: 'Contact',
+  },
+  pages: {
+    empty: 'This page is being prepared. Please check back soon.',
+    faqTitle: 'Frequently asked questions',
+    effectiveFrom: 'In force from',
+  },
+  contact: {
+    email: 'Email',
+    phone: 'Phone',
+    social: 'You can also find us here',
+  },
+  documents: {
+    label: 'Documents',
+    termsOfParticipation: 'General Terms of Participation',
+    financialGuarantee: 'Financial guarantee',
+    termsOfService: 'Terms of electronic services',
   },
   home: {
     heading: 'Enjoy the Ride',
@@ -25,6 +47,7 @@ const en: Dictionary = {
     nip: 'Tax ID (NIP)',
     regon: 'REGON',
     tourismRegister: 'Tour operator register no.',
+    social: 'Social media',
   },
   forms: {
     tooManyAttempts: 'Too many attempts in a short time. Wait a minute and try again.',

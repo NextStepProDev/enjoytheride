@@ -73,6 +73,7 @@ const nextConfig: NextConfig = {
     // public/ get theirs from STATIC_MEDIA_CACHE above instead.
     localPatterns: [
       { pathname: '/api/media/file/**' },
+      { pathname: '/api/gallery-photos/file/**' },
       { pathname: '/images/**' },
       { pathname: '/logo/**' },
     ],

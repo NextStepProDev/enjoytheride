@@ -18,7 +18,7 @@ export const WEB_IMAGE_TYPES = [
   'image/svg+xml',
 ]
 
-const WEB_IMAGE_HINT =
+export const WEB_IMAGE_HINT =
   'Pliki JPG, PNG, WebP lub AVIF. Zdjęcie z iPhone’a w formacie HEIC najpierw ' +
   'zapisz jako JPG (np. „Eksportuj” w Zdjęciach na Macu) — HEIC pokazuje tylko Safari.'
 

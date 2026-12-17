@@ -53,6 +53,12 @@ and nothing to keep in sync by hand.
   NIP and REGON are kept in the panel, checked against their checksums, and
   shown on every page. Later the contracts and the privacy policy will read
   them from the same place.
+- **Pages the organiser writes herself.** "Why ride with us?", FAQ, About us,
+  Gallery, Contact and the terms documents are edited in the panel, in both
+  languages. A page with nothing written yet says so and stays out of search
+  results; earlier versions of the terms are kept.
+- **No cookie banner.** The site sets no cookies that need consent: no
+  trackers, no embedded players or feeds.
 - **Emails that cannot be switched off by accident.** A one-click "unsubscribe"
   in Gmail would otherwise silence booking emails for good, so it leads to a
   page explaining why those emails come at all.

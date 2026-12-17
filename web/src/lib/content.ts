@@ -83,9 +83,13 @@ export function getUpcomingTrips(locale: Locale, now: Date = new Date()): Promis
   )
 }
 
-/** One published trip by its slug, or null — past trips included (old links keep working). */
-export function getTripBySlug(locale: Locale, slug: string): Promise<Trip | null> {
-  return withPayloadSafe(
+/**
+ * One published trip by its slug, or null — past trips included (old links
+ * keep working). `cache`: the trip page reads it for metadata and for itself,
+ * and once more in the other language for its `hreflang` pair.
+ */
+export const getTripBySlug = cache((locale: Locale, slug: string): Promise<Trip | null> =>
+  withPayloadSafe(
     'trip',
     async (payload) =>
       (
@@ -101,6 +105,38 @@ export function getTripBySlug(locale: Locale, slug: string): Promise<Trip | null
         })
       ).docs[0] ?? null,
     null,
+  ),
+)
+
+/**
+ * Every published trip with a title in `locale` — past ones too, their pages
+ * still exist — for the sitemap. A trip with no title in this language is not
+ * translated yet and has no page in it.
+ * 500: far above any real offer; the limit is here because Payload's default
+ * of 10 would cut the sitemap silently.
+ */
+export function getPublishedTripSlugs(
+  locale: Locale,
+): Promise<{ slug: string; updatedAt: string }[]> {
+  return withPayloadSafe(
+    'trip-slugs',
+    async (payload) =>
+      (
+        await payload.find({
+          collection: 'trips',
+          where: {
+            and: [{ _status: { equals: 'published' } }, { title: { exists: true } }],
+          },
+          select: { slug: true, title: true, updatedAt: true },
+          limit: 500,
+          depth: 0,
+          locale,
+          fallbackLocale: false,
+        })
+      ).docs
+        .filter((trip) => trip.title?.trim())
+        .map(({ slug, updatedAt }) => ({ slug, updatedAt })),
+    [],
   )
 }
 

@@ -3,18 +3,19 @@ import Link from 'next/link'
 import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { BRAND } from '@/lib/site'
-import { ABOUT, CONTACT, FAQ, GALLERY, WHY_US } from '@/lib/seo'
+import { ABOUT, CONTACT, FAQ, GALLERY, TRIPS, WHY_US } from '@/lib/seo'
 
 import { LanguageSwitch } from './LanguageSwitch'
 
 /**
  * The menu on every page. A placeholder look until the design arrives.
- * "Wyjazdy" joins with the trip pages; "Zarezerwuj" with the booking form
- * (stage 2) — a button that leads nowhere would be worse than none.
+ * "Zarezerwuj" joins with the booking form (stage 2) — a button that leads
+ * nowhere would be worse than none.
  */
 export function SiteHeader({ lang }: { lang: Locale }) {
   const t = getDictionary(lang)
   const links = [
+    [TRIPS, t.nav.trips],
     [WHY_US, t.nav.whyUs],
     [FAQ, t.nav.faq],
     [ABOUT, t.nav.about],

@@ -12,6 +12,7 @@ import { http, makeAdmin, test } from './harness'
  */
 
 const PAGES: [pl: string, en: string][] = [
+  ['/wyjazdy', '/en/trips'],
   ['/dlaczego-z-nami', '/en/why-us'],
   ['/faq', '/en/faq'],
   ['/o-nas', '/en/about'],

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 
-import { getTripBySlug, getUpcomingTrips } from '@/lib/content'
+import { getPublishedTripSlugs, getTripBySlug, getUpcomingTrips } from '@/lib/content'
 import { startOfPolishDay } from '@/lib/polishDay'
 
-import { makeTrip, payload, tag, test } from './harness'
+import { http, makeTrip, payload, tag, test } from './harness'
 
 /**
  * The trip model (stage 1): what the site lists, and what the panel refuses.
@@ -76,4 +76,87 @@ test('trips: the panel refuses a deposit above the price and a fractional price'
     payload.update({ collection: 'trips', id: trip.id, data: { places: 0 }, overrideAccess: true }),
     /Liczba miejsc/,
   )
+})
+
+test('trips: the sitemap lists a trip only in the languages it is translated into', async () => {
+  const polishOnly = await makeTrip(true)
+  const draft = await makeTrip(false)
+  const both = await makeTrip(true)
+  await payload.update({
+    collection: 'trips',
+    id: both.id,
+    locale: 'en',
+    data: { title: `Trip ${tag}` },
+    overrideAccess: true,
+  })
+  const slugs = async (locale: 'pl' | 'en') =>
+    (await getPublishedTripSlugs(locale)).map((trip) => trip.slug)
+  const [pl, en] = await Promise.all([slugs('pl'), slugs('en')])
+  assert.ok(pl.includes(polishOnly.slug) && pl.includes(both.slug), 'Polish list incomplete')
+  assert.ok(en.includes(both.slug), 'translated trip missing in English')
+  assert.ok(!en.includes(polishOnly.slug), 'untranslated trip listed in English')
+  assert.ok(!pl.includes(draft.slug), 'draft listed')
+})
+
+// The pages. A trip's page is dynamic (see TripNotFound), so it shows a trip
+// made a moment ago; the LIST is ISR and is not asserted on for that reason.
+
+test("trips: a trip's page answers in its language, with one h1 and its facts", async () => {
+  const trip = await makeTrip(true)
+  const response = await http(`/wyjazdy/${trip.slug}`)
+  assert.equal(response.status, 200)
+  const html = await response.text()
+  assert.equal(html.match(/<h1[\s>]/g)?.length, 1, 'not exactly one <h1>')
+  assert.ok(html.includes(trip.title), 'title missing')
+  assert.match(html, /4\s990\szł/, 'price missing')
+  // Only Polish exists, so there is no hreflang pair to a 404.
+  // (The <link> tags, not the header's language-switch link.)
+  assert.match(html, /<link[^>]*rel="alternate"[^>]*hrefLang="pl"/i)
+  assert.doesNotMatch(html, /<link[^>]*rel="alternate"[^>]*hrefLang="en"/i)
+})
+
+test('trips: untranslated, unknown, draft or foreign-named trips are a 404 in the right language', async () => {
+  const trip = await makeTrip(true)
+  const draft = await makeTrip(false)
+  for (const [path, text] of [
+    [`/en/trips/${trip.slug}`, 'Page not found'],
+    [`/en/wyjazdy/${trip.slug}`, 'Page not found'],
+    [`/trips/${trip.slug}`, 'Nie ma takiej strony'],
+    [`/wyjazdy/${tag}-no-such-trip`, 'Nie ma takiej strony'],
+    [`/wyjazdy/${draft.slug}`, 'Nie ma takiej strony'],
+  ] as const) {
+    const response = await http(path)
+    assert.equal(response.status, 404, `${path} → ${response.status}`)
+    // The text, not a rendered <h1>: every 404 of this app comes as Next's
+    // `__next_error__` shell with the content in the RSC data (seen
+    // 17.12.2026, dev and standalone, on main too) — a separate issue.
+    assert.ok((await response.text()).includes(text), `${path}: wrong 404 language`)
+  }
+})
+
+test('trips: a translated trip exists in both languages, paired', async () => {
+  const trip = await makeTrip(true)
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    locale: 'en',
+    data: { title: `Test trip ${tag}` },
+    overrideAccess: true,
+  })
+  const response = await http(`/en/trips/${trip.slug}`)
+  assert.equal(response.status, 200)
+  const html = await response.text()
+  assert.ok(html.includes(`Test trip ${tag}`))
+  assert.match(html, new RegExp(`hrefLang="pl" href="[^"]*/wyjazdy/${trip.slug}"`, 'i'))
+  assert.ok(html.includes(`href="/wyjazdy/${trip.slug}"`), 'language switch not to the same trip')
+})
+
+test('trips: a past trip keeps its page and says it took place', async () => {
+  const past = await makeTrip(true, {
+    startDate: new Date(Date.now() - 40 * DAY).toISOString(),
+    endDate: new Date(Date.now() - 33 * DAY).toISOString(),
+  })
+  const response = await http(`/wyjazdy/${past.slug}`)
+  assert.equal(response.status, 200)
+  assert.match(await response.text(), /już się odbył/)
 })

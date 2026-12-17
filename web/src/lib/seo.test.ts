@@ -12,6 +12,15 @@ test('each language points at itself as canonical and lists both, with x-default
   assert.equal(alternates('en', paths).canonical, '/en/trips')
 })
 
+test('a page missing in a language gets no hreflang pair to it', () => {
+  const paths = { pl: '/wyjazdy/x', en: '/trips/x' }
+  assert.deepEqual(alternates('pl', paths, ['pl']).languages, {
+    pl: '/wyjazdy/x',
+    'x-default': '/wyjazdy/x',
+  })
+  assert.deepEqual(alternates('en', paths, ['en']).languages, { en: '/en/trips/x' })
+})
+
 test('the language switch leads to the same page in the other language', () => {
   assert.equal(translatedPath('/o-nas', 'en'), '/en/about')
   assert.equal(translatedPath('/en/about', 'pl'), '/o-nas')
@@ -19,6 +28,15 @@ test('the language switch leads to the same page in the other language', () => {
   assert.equal(translatedPath('/faq', 'en'), '/en/faq')
   assert.equal(translatedPath('/', 'en'), '/en')
   assert.equal(translatedPath('/en', 'pl'), '/')
+})
+
+test("a trip's page switches to the same trip in the other language", () => {
+  assert.equal(translatedPath('/wyjazdy/dolomity-2027', 'en'), '/en/trips/dolomity-2027')
+  assert.equal(translatedPath('/en/trips/dolomity-2027', 'pl'), '/wyjazdy/dolomity-2027')
+  assert.equal(translatedPath('/wyjazdy', 'en'), '/en/trips')
+  // Deeper or foreign-named addresses are not trips.
+  assert.equal(translatedPath('/wyjazdy/a/b', 'en'), '/en')
+  assert.equal(translatedPath('/en/wyjazdy/dolomity-2027', 'pl'), '/')
 })
 
 test('the switch tolerates the internal /pl prefix', () => {

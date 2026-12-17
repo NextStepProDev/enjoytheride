@@ -81,3 +81,14 @@ export function contactIsEmpty(
     !webUrl(site.facebook)
   )
 }
+
+/**
+ * `object-position` from the photo's focal point (rule 22): a photo cropped
+ * to a card's shape is cut around the point Agata set in the media library,
+ * not silently from the centre. Payload's default point is the centre.
+ */
+export function focalPosition(media: { focalX?: number | null; focalY?: number | null }): string {
+  const clamp = (value: number | null | undefined) =>
+    typeof value === 'number' && Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50
+  return `${clamp(media.focalX)}% ${clamp(media.focalY)}%`
+}

@@ -38,7 +38,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | Stage | What | Notes |
 |---|---|---|
 | **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | 12.12.2026; no server yet — First-run checklist below |
-| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); pages need Agata's material and the design |
+| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip pages and the look need the design |
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | copy the shape from `abcwspinania` camp bookings |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
@@ -72,10 +72,16 @@ API (`/api`) are the same Next server.
 |---|---|---|---|
 | `Trips` | `trips` | published | the offer — data model from stage 1 (price, deposit, places, programme, route, photos); pages wait for the design |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
+| `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off |
 | `Users` | `users` | **no** | panel accounts — the ONLY `auth` collection |
 
 | Global | Slug | What for |
 |---|---|---|
+| `WhyUsPage` | `why-us-page` | "Dlaczego z nami?" — intro + reasons |
+| `FaqPage` | `faq-page` | FAQ — questions as an array (order by dragging) |
+| `AboutPage` | `about-page` | "O nas" — Agata's bio and photo |
+| `ContactPage` | `contact-page` | "Kontakt" text; the details come from `site-config` |
+| `TermsOfParticipation`, `FinancialGuarantee`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking will point at the text in force |
 | `SiteConfig` | `site-config` | contact details, social profiles, company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, later the contract and privacy policy |
 
 ⚠️ **A global's slug must not end in "s"** — Payload strips it to name the
@@ -103,7 +109,16 @@ visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
   names are** (`/wyjazdy` ↔ `/en/trips`): each page declares its
   `LocalizedPaths` (`lib/seo.ts`), from which come `canonical`, the
   `hreflang` alternates (with `x-default` = Polish) and the sitemap entry.
-  A new page = an entry in `PAGES` in `app/sitemap.ts`.
+  A new page = an entry in `TRANSLATED_PAGES` (`lib/seo.ts`) — the sitemap
+  and the language switch (`translatedPath`) both read it.
+- **A page with a translated name = one folder per language** under `[lang]`
+  (`o-nas/` and `about/`), each a three-line file over `pageRoute()`
+  (`components/pages/pageRoute.tsx`), which 404s the folder under the other
+  language. Shared names (`faq/`) serve both.
+- **Content pages from the panel** (`components/pages/`): an array row's
+  texts are per language while the row is shared, so an untranslated row is
+  skipped (`filledRows`, `lib/pageContent.ts`), and a page with nothing in
+  this language shows "being prepared" AND `noindex`.
 - **The panel itself** is Polish by default, English selectable per account.
   Labels and descriptions in collections are written in Polish (Agata reads
   them).
@@ -213,6 +228,20 @@ version running.
 
 ---
 
+## Cookies — none that need consent *(decided 17.12.2026)*
+
+No cookie banner and no "cookie settings": the site sets only what it needs
+to work (the panel's session), which the privacy policy describes. Hence:
+the home video is served from our server, not YouTube/Vimeo; social profiles
+are plain links (`components/SocialLinks.tsx`), never embedded feeds; maps
+are images/OpenStreetMap, not Google Maps; visitor statistics, if ever, are
+cookieless (Cloudflare Web Analytics). A Meta pixel or Google Analytics would
+bring the banner back — a decision for Agata, asked 17.12.2026.
+
+The privacy policy is **in code** (stage 4, as in abcwspinania): it describes
+what the code does, and consents save its version. The other three documents
+are Agata's, in the panel.
+
 ## Code rules
 
 Carried over from `abcwspinania` (its rule number in brackets):
@@ -270,7 +299,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
     components) through `fixOrphans()` (`lib/typography.ts`, the no-break
     space as the `\u00A0` escape); rich text from the panel goes only through
     `components/RichText.tsx` (ESLint blocks Payload's `RichText` elsewhere).
-    No justified text. (32)
+    No justified text — the editor has no alignment tool, and its headings
+    start at H2 (`payload.config.ts`), so a text never adds a second `<h1>`.
+    Styling of rich text: `.rich-text` in `globals.css`. (32)
 27. **The OG image through an ordinary route `app/(frontend)/og/route.tsx`**
     (not there yet — it comes with the design), not the `opengraph-image.tsx`
     convention — that one lost `og:image` on some subpages. (8)

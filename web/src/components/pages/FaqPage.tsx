@@ -1,0 +1,44 @@
+import { getDictionary } from '@/i18n/dictionaries'
+import { RichText } from '@/components/RichText'
+import { getPageContent } from '@/lib/content'
+import { filledRows } from '@/lib/pageContent'
+import { FAQ } from '@/lib/seo'
+
+import { ContentPage, headingOr } from './ContentPage'
+import { contentMetadata, type PageDefinition } from './pageRoute'
+
+/**
+ * FAQ — the `faq-page` global. `<details>`: the answers are in the HTML
+ * whether opened or not (rule 8), with no script.
+ */
+export const faqPage: PageDefinition = {
+  async metadata(lang) {
+    const page = await getPageContent('faq-page', lang)
+    const title = headingOr(page?.heading, getDictionary(lang).pages.faqTitle)
+    return contentMetadata(lang, FAQ, title, {
+      description: page?.metaDescription,
+      empty: filledRows(page?.questions, ['question', 'answer']).length === 0,
+    })
+  },
+  async render(lang) {
+    const page = await getPageContent('faq-page', lang)
+    const questions = filledRows(page?.questions, ['question', 'answer'])
+    return (
+      <ContentPage
+        lang={lang}
+        heading={headingOr(page?.heading, getDictionary(lang).pages.faqTitle)}
+        intro={page?.intro}
+        empty={questions.length === 0}
+      >
+        <div className="mt-10 divide-y divide-neutral-200 border-y border-neutral-200">
+          {questions.map((item) => (
+            <details key={item.id} className="py-4">
+              <summary className="cursor-pointer text-lg font-medium">{item.question}</summary>
+              {item.answer && <RichText data={item.answer} className="rich-text mt-3" />}
+            </details>
+          ))}
+        </div>
+      </ContentPage>
+    )
+  },
+}

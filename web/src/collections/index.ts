@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { GalleryPhotos } from './GalleryPhotos'
 import { Media } from './Media'
 import { Trips } from './Trips'
 import { Users } from './Users'
@@ -11,4 +12,4 @@ import { Users } from './Users'
  * added HERE is checked for explicit access rules automatically. Never add one
  * straight to `payload.config.ts`.
  */
-export const collections: CollectionConfig[] = [Trips, Media, Users]
+export const collections: CollectionConfig[] = [Trips, Media, GalleryPhotos, Users]

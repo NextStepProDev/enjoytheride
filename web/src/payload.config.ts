@@ -2,7 +2,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { en } from '@payloadcms/translations/languages/en'
 import { pl } from '@payloadcms/translations/languages/pl'
 import { buildConfig } from 'payload'
@@ -97,7 +97,16 @@ export default buildConfig({
     // class nameless. See the function.
     afterError: [({ error, result }) => restorePublicMessage(error, result)],
   },
-  editor: lexicalEditor(),
+  // Headings in rich text start at H2: every page has exactly one <h1> of its
+  // own (rule 10), and an H1 typed into a text would be a second one. No
+  // alignment tool: it offers "justify", and the site never justifies text
+  // (rule 26).
+  editor: lexicalEditor({
+    features: ({ defaultFeatures }) => [
+      ...defaultFeatures.filter((feature) => !['heading', 'align'].includes(feature.key)),
+      HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
+    ],
+  }),
   email: emailAdapter(),
   secret: requireSecret(),
   typescript: {

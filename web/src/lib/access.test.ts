@@ -85,6 +85,9 @@ test('no one but the panel changes anything', () => {
   }
   for (const g of globals) {
     assert.ok(!rule(g.access?.update)(stranger), `stranger may update ${name(g)}`)
+    if (g.versions) {
+      assert.ok(!rule(g.access?.readVersions)(anonymous), `anyone may read ${name(g)} versions`)
+    }
   }
 })
 

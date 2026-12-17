@@ -4,6 +4,7 @@
  */
 import './access.int'
 import './companyDetails.int'
+import './pages.int'
 import './panelAccount.int'
 import './routing.int'
 import './serviceEmails.int'

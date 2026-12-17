@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     trips: Trip;
     media: Media;
+    'gallery-photos': GalleryPhoto;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,6 +80,7 @@ export interface Config {
   collectionsSelect: {
     trips: TripsSelect<false> | TripsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'gallery-photos': GalleryPhotosSelect<false> | GalleryPhotosSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -90,9 +92,23 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('pl' | 'en') | ('pl' | 'en')[];
   globals: {
+    'why-us-page': WhyUsPage;
+    'faq-page': FaqPage;
+    'about-page': AboutPage;
+    'contact-page': ContactPage;
+    'terms-of-participation': TermsOfParticipation;
+    'financial-guarantee': FinancialGuarantee;
+    'terms-of-service': TermsOfService;
     'site-config': SiteConfig;
   };
   globalsSelect: {
+    'why-us-page': WhyUsPageSelect<false> | WhyUsPageSelect<true>;
+    'faq-page': FaqPageSelect<false> | FaqPageSelect<true>;
+    'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
+    'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
+    'terms-of-participation': TermsOfParticipationSelect<false> | TermsOfParticipationSelect<true>;
+    'financial-guarantee': FinancialGuaranteeSelect<false> | FinancialGuaranteeSelect<true>;
+    'terms-of-service': TermsOfServiceSelect<false> | TermsOfServiceSelect<true>;
     'site-config': SiteConfigSelect<false> | SiteConfigSelect<true>;
   };
   locale: 'pl' | 'en';
@@ -245,6 +261,40 @@ export interface Media {
   };
 }
 /**
+ * Zdjęcia na podstronie „Galeria”, najnowsze u góry. Możesz wgrać wiele naraz. Uwaga: zapisane przycięcie zastępuje oryginał — żeby go odzyskać, trzeba wgrać zdjęcie ponownie. Pliki JPG, PNG, WebP lub AVIF. Zdjęcie z iPhone’a w formacie HEIC najpierw zapisz jako JPG (np. „Eksportuj” w Zdjęciach na Macu) — HEIC pokazuje tylko Safari.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery-photos".
+ */
+export interface GalleryPhoto {
+  id: number;
+  /**
+   * Co widać na zdjęciu — czyta to Google i czytniki ekranu. Puste, gdy zdjęcie jest tylko ozdobą.
+   */
+  alt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    medium?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -302,6 +352,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'gallery-photos';
+        value: number | GalleryPhoto;
       } | null)
     | ({
         relationTo: 'users';
@@ -414,6 +468,38 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery-photos_select".
+ */
+export interface GalleryPhotosSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        medium?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -477,6 +563,262 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Teksty wpisz w obu językach (przełącznik u góry).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "why-us-page".
+ */
+export interface WhyUsPage {
+  id: number;
+  /**
+   * Puste = nazwa z menu.
+   */
+  heading?: string | null;
+  /**
+   * Krótki akapit pod nagłówkiem.
+   */
+  intro?: string | null;
+  /**
+   * Kolejność tutaj = kolejność na stronie (przeciągnij, żeby zmienić).
+   */
+  reasons?:
+    | {
+        title?: string | null;
+        description?: string | null;
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
+   */
+  metaDescription?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Najczęściej zadawane pytania. Teksty wpisz w obu językach (przełącznik u góry).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq-page".
+ */
+export interface FaqPage {
+  id: number;
+  /**
+   * Puste = nazwa z menu.
+   */
+  heading?: string | null;
+  /**
+   * Krótki akapit pod nagłówkiem.
+   */
+  intro?: string | null;
+  /**
+   * Kolejność tutaj = kolejność na stronie (przeciągnij, żeby zmienić). Pytanie bez odpowiedzi w danym języku się nie pokazuje.
+   */
+  questions?:
+    | {
+        question?: string | null;
+        answer?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
+   */
+  metaDescription?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Teksty wpisz w obu językach (przełącznik u góry).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page".
+ */
+export interface AboutPage {
+  id: number;
+  /**
+   * Puste = nazwa z menu.
+   */
+  heading?: string | null;
+  /**
+   * Krótki akapit pod nagłówkiem.
+   */
+  intro?: string | null;
+  /**
+   * Zdjęcie profilowe — pokazuje się w całości, bez przycinania.
+   */
+  photo?: (number | null) | Media;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
+   */
+  metaDescription?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Tekst strony kontaktowej. E-mail, telefon i profile społecznościowe są w „Ustawieniach serwisu” — pokazują się tu same.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-page".
+ */
+export interface ContactPage {
+  id: number;
+  /**
+   * Puste = nazwa z menu.
+   */
+  heading?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
+   */
+  metaDescription?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Warunki, które uczestnik akceptuje przy zapisie.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "terms-of-participation".
+ */
+export interface TermsOfParticipation {
+  id: number;
+  /**
+   * Pokazuje się pod tytułem dokumentu. Zmień przy każdej zmianie treści.
+   */
+  effectiveFrom?: string | null;
+  /**
+   * Wpisz w obu językach (przełącznik u góry). Poprzednie wersje są zapisane w zakładce „Wersje”.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Gwarancja ubezpieczeniowa i Turystyczny Fundusz Gwarancyjny.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "financial-guarantee".
+ */
+export interface FinancialGuarantee {
+  id: number;
+  /**
+   * Pokazuje się pod tytułem dokumentu. Zmień przy każdej zmianie treści.
+   */
+  effectiveFrom?: string | null;
+  /**
+   * Wpisz w obu językach (przełącznik u góry). Poprzednie wersje są zapisane w zakładce „Wersje”.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Regulamin świadczenia usług drogą elektroniczną (formularz, maile).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "terms-of-service".
+ */
+export interface TermsOfService {
+  id: number;
+  /**
+   * Pokazuje się pod tytułem dokumentu. Zmień przy każdej zmianie treści.
+   */
+  effectiveFrom?: string | null;
+  /**
+   * Wpisz w obu językach (przełącznik u góry). Poprzednie wersje są zapisane w zakładce „Wersje”.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Dane kontaktowe i dane firmy. Pokazują się na całej stronie.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -511,6 +853,104 @@ export interface SiteConfig {
   };
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "why-us-page_select".
+ */
+export interface WhyUsPageSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  reasons?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        id?: T;
+      };
+  metaDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq-page_select".
+ */
+export interface FaqPageSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  questions?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  metaDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page_select".
+ */
+export interface AboutPageSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  photo?: T;
+  content?: T;
+  metaDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-page_select".
+ */
+export interface ContactPageSelect<T extends boolean = true> {
+  heading?: T;
+  content?: T;
+  metaDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "terms-of-participation_select".
+ */
+export interface TermsOfParticipationSelect<T extends boolean = true> {
+  effectiveFrom?: T;
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "financial-guarantee_select".
+ */
+export interface FinancialGuaranteeSelect<T extends boolean = true> {
+  effectiveFrom?: T;
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "terms-of-service_select".
+ */
+export interface TermsOfServiceSelect<T extends boolean = true> {
+  effectiveFrom?: T;
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -27,6 +27,9 @@ are not in the repo.
    uploaded signature, sent by email.
 5. **Later, maybe: online payments** (Stripe — deposit through Checkout, the
    status set by the webhook). Not now; nothing in the data model may block it.
+6. **Later: emails from the panel** — messages to the participants of a trip
+   and, possibly, a newsletter. The data model of bookings must
+   keep what this needs (the participant's `locale`, the trip, the status).
 
 Design: **in progress** (17.12.2026) — a Claude Design project ("Enjoy the
 Ride — strona www", the owner's claude.ai account): warm neutral base, ONE
@@ -51,16 +54,13 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | copy the shape from `abcwspinania` camp bookings |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
-| **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | a decision of the client |
+| **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | optional |
+| **6 — broadcasts and newsletter** | "Wysyłki" in the panel: a message (PL + EN, each recipient gets their booking's language) to the participants of one trip or of all upcoming trips, a test send first; optionally a newsletter with its own consent (TEXT + version) and a real unsubscribe | after stage 2 (no recipients before it); the newsletter sign-up form may come earlier, to collect a list from day one. Copy the shape from `abcwspinania` (`Broadcasts`, `BroadcastDeliveries`, `.claude/rules/broadcasts-and-emails.md`): a fixed recipient list per send, a queue that pauses at Brevo's daily limit (300 on the free plan, shared with every other email of the site), `replyTo` = Agata's mailbox, the newsletter from its own sender address (e.g. `newsletter@`) so spam reports do not hurt booking emails |
 
-Decided: currency **PLN only** (12.12.2026); domain **enjoy-the-ride.eu**
-(SEOHOST, DNS at Cloudflare) and Agata's mailbox a **free Gmail**
-(17.12.2026); Oracle on **pay-as-you-go** (from 18.12.2026 — set a budget
-alert first: past Always Free it bills). Open questions (for Agata /
-Mateusz): who signs contracts (company details), whether participants are
-minors (PESEL, guardians — changes the form and the data protection scope a
-lot), the Oracle server (a separate instance or the other half of the free Ampere
-allowance).
+Settled: currency **PLN only**; domain **enjoy-the-ride.eu** (DNS at
+Cloudflare). **The client's decisions, open questions and the working plan
+live in `pytania.md`** (ignored by git — the repository is public): read it
+at the start of a session, and put such things there, never here.
 
 ---
 
@@ -261,7 +261,7 @@ the home video is served from our server, not YouTube/Vimeo; social profiles
 are plain links (`components/SocialLinks.tsx`), never embedded feeds; maps
 are images/OpenStreetMap, not Google Maps; visitor statistics, if ever, are
 cookieless (Cloudflare Web Analytics). A Meta pixel or Google Analytics would
-bring the banner back — a decision for Agata, asked 17.12.2026.
+bring the banner back (the question is open — `pytania.md`).
 
 The privacy policy is **in code** (stage 4, as in abcwspinania): it describes
 what the code does, and consents save its version. The other three documents
@@ -385,10 +385,11 @@ Screenshots for a look: headless Chrome's window is at least 500 px wide, so
   limited for app sending (SMTP + app passwords). Brevo: free 300 emails a
   day, SPF + DKIM on the domain. The mailbox for READING (Agata's inbox) can be
   anywhere — SEOHOST, Workspace, even Gmail as `ADMIN_NOTIFY_EMAIL`.
-  **Here: Agata's free Gmail = `ADMIN_NOTIFY_EMAIL`** (decided 17.12.2026;
-  the address lives only in the server's `.env` — the repository is public).
-  `EMAIL_FROM` is an address on `enjoy-the-ride.eu` with no mailbox behind it
-  (e.g. `rezerwacje@`); replies reach the Gmail through `replyTo`.
+  **Here: the owner's mailbox is outside the domain** — it is
+  `ADMIN_NOTIFY_EMAIL`, and the address lives only in the server's `.env`
+  (the repository is public). `EMAIL_FROM` is an address on
+  `enjoy-the-ride.eu` with no mailbox behind it (e.g. `rezerwacje@`); replies
+  reach the owner through `replyTo`.
 - Own HTTP adapter (`lib/email/brevo.ts`): the official nodemailer adapter
   carried `high` advisories.
 - Every recipient gets `contactPixelTrackingConsent: false` (tracking
@@ -510,7 +511,7 @@ docker run --rm -v "$PWD/..:/repo" -w /repo rhysd/actionlint:latest -color
   record to the server, SSL mode **Full (strict)**). The domain is in
   `deploy/nginx.conf`; `SITE_URL=https://enjoy-the-ride.eu` in GitHub —
   set BEFORE the image that gets deployed is built (it is baked in).
-- No mailbox on the domain (Agata reads a Gmail), so SEOHOST's MX/SPF
+- No mailbox on the domain (the owner's mailbox is elsewhere), so SEOHOST's MX/SPF
   records need not be carried over — the only mail records are Brevo's.
 - Brevo: authenticate the domain (SPF + DKIM + DMARC records), turn on
   "Anonymous email tracking", create an API key → `BREVO_API_KEY`.

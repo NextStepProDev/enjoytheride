@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 
 import { hasLocale, LOCALES, OG_LOCALE } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { SiteFooter } from '@/components/SiteFooter'
 import { BRAND, SITE_URL } from '@/lib/site'
 import '../globals.css'
 
@@ -53,7 +54,10 @@ export default async function RootLayout({
   if (!hasLocale(lang)) notFound()
   return (
     <html lang={lang} className={sans.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteFooter lang={lang} />
+      </body>
     </html>
   )
 }

@@ -23,6 +23,12 @@ const pl = {
     reference: 'Numer zgłoszenia',
     retry: 'Spróbuj ponownie',
   },
+  footer: {
+    label: 'Dane organizatora',
+    nip: 'NIP',
+    regon: 'REGON',
+    tourismRegister: 'Nr wpisu do rejestru organizatorów turystyki',
+  },
   forms: {
     tooManyAttempts: 'Za dużo prób w krótkim czasie. Odczekaj minutę i spróbuj ponownie.',
   },

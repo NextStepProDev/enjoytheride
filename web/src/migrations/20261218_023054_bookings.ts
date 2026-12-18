@@ -28,6 +28,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"consent_date" timestamp(3) with time zone,
   	"terms_version" varchar,
   	"email_issue" varchar,
+  	"email_issue_at" timestamp(3) with time zone,
+  	"email_issue_handled" boolean DEFAULT false,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -37,6 +39,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "bookings_trip_idx" ON "bookings" USING btree ("trip_id");
   CREATE INDEX "bookings_status_idx" ON "bookings" USING btree ("status");
   CREATE INDEX "bookings_email_idx" ON "bookings" USING btree ("email");
+  CREATE INDEX "bookings_email_issue_handled_idx" ON "bookings" USING btree ("email_issue_handled");
   CREATE INDEX "bookings_updated_at_idx" ON "bookings" USING btree ("updated_at");
   CREATE INDEX "bookings_created_at_idx" ON "bookings" USING btree ("created_at");
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_bookings_fk" FOREIGN KEY ("bookings_id") REFERENCES "public"."bookings"("id") ON DELETE cascade ON UPDATE no action;

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import { sendBookingEmails } from '@/lib/bookingEmails'
 import type { BookingValues } from '@/lib/bookingForm'
 import { createBooking } from '@/lib/bookingService'
+import { MIN_FILL_MS } from '@/lib/formGuard'
 import type { Booking } from '@/payload-types'
 
-import { cleanup, email, http, makeTrip, outbox, payload, tag, test } from './harness'
+import { cleanup, email, http, makeAdmin, makeTrip, outbox, payload, tag, test } from './harness'
 
 /**
  * Bookings (stage 2): the transaction that counts places under a lock
@@ -269,6 +270,12 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
   const page = await (await http(`/wyjazdy/${trip.slug}/zapis`)).text()
   const hidden = hiddenInputs(page)
   assert.ok(hidden.length > 0, 'no action reference in the form')
+  assert.ok(
+    hidden.some(([name]) => name === 'formStamp'),
+    'no time stamp in the form',
+  )
+  // A person needs more than MIN_FILL_MS to fill it in; so does this test.
+  await new Promise((resolve) => setTimeout(resolve, MIN_FILL_MS + 200))
 
   const send = async (fields: Record<string, string>) => {
     const form = new FormData()
@@ -301,4 +308,135 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
   assert.equal(saved.email, good.email)
   assert.match(saved.consentText ?? '', /^\[\d{4}-\d{2}-\d{2} pl\] Wyrażam zgodę/)
   assert.equal(saved.locale, 'pl')
+})
+
+/** Posts the real form of `slug` with `fields`, after `waitMs`. */
+async function postForm(slug: string, fields: Record<string, string>, waitMs: number) {
+  const page = await (await http(`/wyjazdy/${slug}/zapis`)).text()
+  await new Promise((resolve) => setTimeout(resolve, waitMs))
+  const form = new FormData()
+  for (const [name, value] of hiddenInputs(page)) form.append(name, value)
+  for (const [name, value] of Object.entries(fields)) form.set(name, value)
+  return await (await http(`/wyjazdy/${slug}/zapis`, { method: 'POST', body: form })).text()
+}
+
+test('bookings: a bot gets the thank-you and nothing is saved or sent', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const good = { ...values(), consent: 'on' } as Record<string, string>
+
+  // The honeypot filled, after a human-like wait.
+  const trapped = await postForm(
+    trip.slug,
+    { ...good, website: 'https://spam.example' },
+    MIN_FILL_MS + 200,
+  )
+  assert.match(trapped, /<div role="status"/, 'a bot must see the same thank-you')
+  // Sent at once: maybe a bot, maybe a person with autofill — asked to
+  // check and send again, with what was typed kept; nothing saved yet.
+  const quick = { ...values(), consent: 'on' } as Record<string, string>
+  const fast = (await postForm(trip.slug, quick, 0)).replaceAll('\u00A0', ' ')
+  assert.match(fast, /<p role="alert"[^>]*>Sprawdź jeszcze raz swoje dane/)
+  assert.ok(fast.includes(`value="${quick.email}"`), 'the typed values were lost')
+  // A forged stamp.
+  const forged = await postForm(
+    trip.slug,
+    { ...values(), consent: 'on', formStamp: `${Date.now() - 60_000}.forged` } as Record<
+      string,
+      string
+    >,
+    0,
+  )
+  assert.match(forged, /<div role="status"/)
+
+  assert.equal((await bookingsOf(trip.id)).length, 0, 'a bot booking was saved')
+})
+
+/** Makes the next sends fail the way Brevo does at its daily limit. */
+function brevoAtLimit(): () => void {
+  const real = payload.sendEmail
+  payload.sendEmail = (async () => {
+    throw new Error('Brevo refused the email: 402 {"message":"not enough credits"}')
+  }) as typeof payload.sendEmail
+  return () => {
+    payload.sendEmail = real
+  }
+}
+
+test('bookings: an email that did not go out is noted, counted, and sent again from the panel', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const result = await book(trip.id)
+  assert.equal(result.kind, 'created')
+  if (result.kind !== 'created') return
+
+  const owner = email('owner-limit')
+  const before = process.env.ADMIN_NOTIFY_EMAIL
+  process.env.ADMIN_NOTIFY_EMAIL = owner
+  const restore = brevoAtLimit()
+  try {
+    await sendBookingEmails(payload, result.booking, result.trip)
+  } finally {
+    restore()
+    process.env.ADMIN_NOTIFY_EMAIL = before
+  }
+
+  let saved = await payload.findByID({
+    collection: 'bookings',
+    id: result.booking.id,
+    overrideAccess: true,
+  })
+  assert.match(saved.emailIssue ?? '', /Potwierdzenie zapisu do uczestnika: .*dzienny limit/)
+  assert.match(
+    saved.emailIssue ?? '',
+    /Powiadomienie o zapisie do Ciebie/,
+    'both failures must show',
+  )
+  assert.equal(saved.emailIssueHandled, false)
+  assert.ok(saved.emailIssueAt)
+
+  // The panel's count above the list finds it (the notice's own query).
+  const admin = await makeAdmin()
+  const open = await http(
+    `/api/bookings?where[and][0][emailIssue][exists]=true&where[and][1][emailIssueHandled][not_equals]=true&where[and][2][id][equals]=${saved.id}&limit=0`,
+    { token: admin.token },
+  )
+  assert.equal(((await open.json()) as { totalDocs: number }).totalDocs, 1)
+
+  // Nobody outside the panel can trigger a send.
+  const anonymous = await http(`/api/bookings/${saved.id}/resend-confirmation`, { method: 'POST' })
+  assert.equal(anonymous.status, 403)
+
+  // Next day: "Wyślij potwierdzenie ponownie".
+  const sent = outbox.length
+  const resend = await http(`/api/bookings/${saved.id}/resend-confirmation`, {
+    method: 'POST',
+    token: admin.token,
+  })
+  assert.equal(resend.status, 200, await resend.clone().text())
+  saved = await payload.findByID({ collection: 'bookings', id: saved.id, overrideAccess: true })
+  assert.equal(saved.emailIssueHandled, true)
+  assert.match(saved.emailIssue ?? '', /potwierdzenie wysłane ponownie$/)
+  // The endpoint runs in the server process: its email is not in this outbox.
+  assert.equal(outbox.length, sent)
+})
+
+test('bookings: a person asked to send again (too fast) is booked on the second click', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const person = { ...values(), consent: 'on' } as Record<string, string>
+  const first = await postForm(trip.slug, person, 0)
+  assert.match(first.replaceAll('\u00A0', ' '), /<p role="alert"[^>]*>Sprawdź jeszcze raz/)
+  // The second click sends the form the answer rendered, a moment later.
+  await new Promise((resolve) => setTimeout(resolve, MIN_FILL_MS + 200))
+  const form = new FormData()
+  for (const [name, value] of hiddenInputs(first)) form.append(name, value)
+  for (const [name, value] of Object.entries(person)) form.set(name, value)
+  const second = await (
+    await http(`/wyjazdy/${trip.slug}/zapis`, { method: 'POST', body: form })
+  ).text()
+  assert.match(second, /<div role="status"/, 'no thank-you on the second click')
+  const saved = await bookingsOf(trip.id)
+  assert.equal(saved.length, 1)
+  assert.equal(saved[0]!.email, person.email)
 })

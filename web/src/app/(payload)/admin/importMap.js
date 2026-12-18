@@ -1,3 +1,5 @@
+import { ResendConfirmation as ResendConfirmation_0c5423734c83a34eebfc52c36f2b5631 } from '../../../components/admin/ResendConfirmation'
+import { EmailIssuesNotice as EmailIssuesNotice_0025e4540308ca0354ac9431ae9d5680 } from '../../../components/admin/EmailIssuesNotice'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -25,6 +27,8 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/ResendConfirmation#ResendConfirmation": ResendConfirmation_0c5423734c83a34eebfc52c36f2b5631,
+  "/components/admin/EmailIssuesNotice#EmailIssuesNotice": EmailIssuesNotice_0025e4540308ca0354ac9431ae9d5680,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

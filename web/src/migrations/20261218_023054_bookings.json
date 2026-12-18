@@ -148,6 +148,19 @@
           "primaryKey": false,
           "notNull": false
         },
+        "email_issue_at": {
+          "name": "email_issue_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email_issue_handled": {
+          "name": "email_issue_handled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -199,6 +212,21 @@
           "columns": [
             {
               "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "bookings_email_issue_handled_idx": {
+          "name": "bookings_email_issue_handled_idx",
+          "columns": [
+            {
+              "expression": "email_issue_handled",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -7520,6 +7548,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "35a393ea-b20a-4d80-9395-b9a1d84ae17c",
+  "id": "3859beb0-4fbe-4d6a-bab9-700472dd62c3",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

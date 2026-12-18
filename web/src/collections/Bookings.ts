@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { isAdmin } from '../lib/access'
 import { MAX_LENGTH } from '../lib/bookingForm'
+import { resendConfirmation } from '../lib/bookingEmails'
 import { BOOKING_STATUS_OPTIONS, normalizeEmail } from '../lib/bookings'
 
 /**
@@ -33,8 +34,26 @@ export const Bookings: CollectionConfig = {
     description:
       'Jedna osoba = jeden zapis. Zapis ze strony przychodzi sam; zapis przez telefon dodaj ' +
       'przyciskiem „Utwórz nowy” — wtedy nie wychodzi żaden mail.',
+    components: {
+      beforeListTable: ['/components/admin/EmailIssuesNotice#EmailIssuesNotice'],
+    },
   },
   defaultSort: '-createdAt',
+  endpoints: [
+    {
+      // The button "Wyślij potwierdzenie ponownie" (ResendConfirmation).
+      path: '/:id/resend-confirmation',
+      method: 'post',
+      handler: async (req) => {
+        if (!isAdmin({ req })) return Response.json({ message: 'Brak dostępu.' }, { status: 403 })
+        const id = Number(req.routeParams?.id)
+        if (!Number.isInteger(id)) return Response.json({ message: 'Zły zapis.' }, { status: 400 })
+        const result = await resendConfirmation(req.payload, id).catch(() => null)
+        if (!result) return Response.json({ message: 'Nie ma takiego zapisu.' }, { status: 404 })
+        return Response.json(result, { status: result.ok ? 200 : 502 })
+      },
+    },
+  ],
   access: {
     read: isAdmin,
     create: isAdmin,
@@ -196,6 +215,55 @@ export const Bookings: CollectionConfig = {
       admin: { description: 'Nie wychodzą do uczestnika.' },
     },
 
+    // --- sidebar, FIRST so it is seen on opening: "Mail, który nie doszedł"
+    // (as in abcwspinania): no queue, no retry —
+    // Agata sees it (the count above the list) and sends again by hand.
+    {
+      type: 'collapsible',
+      label: 'Mail, który nie doszedł',
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(data?.emailIssue),
+        initCollapsed: false,
+      },
+      fields: [
+        {
+          name: 'emailIssue',
+          type: 'textarea',
+          label: 'Co i dlaczego',
+          admin: { readOnly: true },
+        },
+        {
+          name: 'emailIssueAt',
+          type: 'date',
+          label: 'Kiedy',
+          admin: {
+            readOnly: true,
+            date: { pickerAppearance: 'dayAndTime', displayFormat: 'd.MM.yyyy HH:mm' },
+          },
+        },
+        {
+          name: 'emailIssueHandled',
+          type: 'checkbox',
+          label: 'Załatwione',
+          defaultValue: false,
+          index: true,
+          admin: {
+            description:
+              'Zaznacz, gdy sprawa jest załatwiona (np. zadzwoniłaś). „Wyślij ponownie” zaznacza samo.',
+          },
+        },
+        {
+          name: 'resendConfirmation',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: '/components/admin/ResendConfirmation#ResendConfirmation',
+            },
+          },
+        },
+      ],
+    },
     // --- sidebar: what the booking was made with ---
     {
       name: 'locale',
@@ -255,16 +323,6 @@ export const Bookings: CollectionConfig = {
         position: 'sidebar',
         readOnly: true,
         description: 'Wersja z zakładki „Wersje” dokumentu, obowiązująca w chwili zapisu.',
-      },
-    },
-    {
-      name: 'emailIssue',
-      type: 'textarea',
-      label: 'Mail, który nie doszedł',
-      admin: {
-        position: 'sidebar',
-        readOnly: true,
-        description: 'Gdy mail do uczestnika się nie wysłał — odezwij się do niego sama.',
       },
     },
   ],

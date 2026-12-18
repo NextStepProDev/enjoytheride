@@ -7,6 +7,7 @@ import { hasLocale, localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { bookTrip } from '@/lib/bookingAction'
 import { bookingConsentText } from '@/lib/consent'
+import { issueFormStamp } from '@/lib/formGuard'
 import { getSiteConfig, getTermsInForce, getTripBySlug } from '@/lib/content'
 import { hasText } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
@@ -80,6 +81,7 @@ export function bookingRoute(only: Locale) {
                   action={bookTrip.bind(null, lang, trip.slug)}
                   consentText={bookingConsentText(lang, siteConfig.company)}
                   termsHref={terms ? localePath(lang, TERMS_OF_PARTICIPATION[lang]) : null}
+                  stamp={issueFormStamp(process.env.PAYLOAD_SECRET ?? '', Date.now())}
                 />
               </div>
             </>

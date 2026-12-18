@@ -181,6 +181,12 @@ export interface Booking {
    * Nie wychodzą do uczestnika.
    */
   notes?: string | null;
+  emailIssue?: string | null;
+  emailIssueAt?: string | null;
+  /**
+   * Zaznacz, gdy sprawa jest załatwiona (np. zadzwoniłaś). „Wyślij ponownie” zaznacza samo.
+   */
+  emailIssueHandled?: boolean | null;
   /**
    * W tym języku idą maile i umowa.
    */
@@ -202,10 +208,6 @@ export interface Booking {
    * Wersja z zakładki „Wersje” dokumentu, obowiązująca w chwili zapisu.
    */
   termsVersion?: string | null;
-  /**
-   * Gdy mail do uczestnika się nie wysłał — odezwij się do niego sama.
-   */
-  emailIssue?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -522,13 +524,15 @@ export interface BookingsSelect<T extends boolean = true> {
   companion?: T;
   message?: T;
   notes?: T;
+  emailIssue?: T;
+  emailIssueAt?: T;
+  emailIssueHandled?: T;
   locale?: T;
   price?: T;
   deposit?: T;
   consentText?: T;
   consentDate?: T;
   termsVersion?: T;
-  emailIssue?: T;
   updatedAt?: T;
   createdAt?: T;
 }

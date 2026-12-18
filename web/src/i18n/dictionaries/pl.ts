@@ -126,8 +126,10 @@ const pl = {
     termsAfter: '.',
     required: 'wymagane',
     submit: 'Wyślij zapis',
+    honeypot: 'Nie wypełniaj tego pola',
     sending: 'Wysyłam…',
     errorSummary: 'Popraw zaznaczone pola.',
+    tooFast: 'Sprawdź jeszcze raz swoje dane i kliknij „Wyślij zapis”.',
     errors: {
       required: 'To pole jest wymagane.',
       tooLong: 'Za długie.',

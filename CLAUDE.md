@@ -427,10 +427,26 @@ Carried over from `abcwspinania` (its rule number in brackets):
       once published in that language; the booking keeps which version
       (`getTermsInForce`).
     - **No public create**: `POST /api/bookings` would skip the checks, the
-      consent and the rate limit. The action calls `actionAllowed()` first.
+      consent and the rate limit. The action calls `actionAllowed()` first,
+      and `bookingAllowed()` (6 bookings per address, one back every 10 min)
+      before saving.
+    - **Bot traps** (`lib/formGuard.ts`, 18.12.2026): a honeypot field and a
+      signed render time (HMAC with `PAYLOAD_SECRET`, at least 3 s to fill
+      in). The honeypot or a forged stamp gets the SAME thank-you and
+      nothing is saved or sent; "too fast" asks to check and send again
+      (autofill can be quick — a person is never dropped in silence). No
+      third-party script, no cookie; Cloudflare Turnstile is the reserve.
+      Tests that post the form wait `MIN_FILL_MS`.
     - **Emails after the commit**, each on its own — a failure never undoes a
-      booking; the participant's failure is written on the booking ("Mail,
-      który nie doszedł"). No email for a booking Agata adds in the panel.
+      booking. No email for a booking Agata adds in the panel.
+    - **"Mail, który nie doszedł"** (as in abcwspinania): no queue, no
+      retry. A failed send (the confirmation or Agata's notice) is written on
+      the booking in plain words (`lib/email/failure.ts`: Brevo's daily
+      limit, a bad address, no connection); an open issue is added to, not
+      replaced. The list shows "N zapisów z mailem, który nie doszedł"
+      (`EmailIssuesNotice`), the booking has "Wyślij potwierdzenie ponownie"
+      (endpoint `/api/bookings/:id/resend-confirmation`, panel only), which
+      ticks "Załatwione" on success — e.g. the next day after the limit.
     - **A trip with bookings cannot be deleted** (`Trips` `beforeDelete`).
     - **The form's texts travel to the client as props**, so every message is
       in the page's data whatever happened: tests assert RENDERED elements

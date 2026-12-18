@@ -120,8 +120,10 @@ const en: Dictionary = {
     termsAfter: '.',
     required: 'required',
     submit: 'Send booking',
+    honeypot: 'Leave this field empty',
     sending: 'Sending…',
     errorSummary: 'Please correct the marked fields.',
+    tooFast: 'Please check your details once more and click “Send booking”.',
     errors: {
       required: 'This field is required.',
       tooLong: 'Too long.',

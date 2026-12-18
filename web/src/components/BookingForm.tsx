@@ -5,6 +5,7 @@ import { useActionState, type ReactNode } from 'react'
 import type { Dictionary } from '@/i18n/dictionaries/pl'
 import type { BookingState } from '@/lib/bookingAction'
 import { MAX_LENGTH, type TextField } from '@/lib/bookingForm'
+import { HONEYPOT_FIELD, STAMP_FIELD } from '@/lib/formGuard'
 
 type Texts = Dictionary['booking']
 type Action = (state: BookingState, form: FormData) => Promise<BookingState>
@@ -41,6 +42,7 @@ export function BookingForm({
   action,
   consentText,
   termsHref,
+  stamp,
 }: {
   t: Texts
   tooManyAttempts: string
@@ -48,6 +50,8 @@ export function BookingForm({
   consentText: string
   /** The terms of participation, when published — otherwise no box. */
   termsHref: string | null
+  /** When the page was rendered, signed (`lib/formGuard.ts`). */
+  stamp: string
 }) {
   const [state, formAction, pending] = useActionState(action, { status: 'idle' })
 
@@ -128,6 +132,20 @@ export function BookingForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-10">
+      <input type="hidden" name={STAMP_FIELD} value={stamp} />
+      {/* The honeypot: off-screen and hidden from screen readers; a person
+          never fills it, a simple bot does (`lib/formGuard.ts`). */}
+      <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+        <label htmlFor={HONEYPOT_FIELD}>{t.honeypot}</label>
+        <input
+          id={HONEYPOT_FIELD}
+          name={HONEYPOT_FIELD}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          defaultValue=""
+        />
+      </div>
       {(problem || hasFieldErrors) && (
         <p role="alert" className="rounded-card bg-surface p-5 font-medium text-accent-dark">
           {problem === 'tooManyAttempts'
@@ -136,7 +154,9 @@ export function BookingForm({
               ? t.closed
               : problem === 'failed'
                 ? t.failed
-                : t.errorSummary}
+                : problem === 'tooFast'
+                  ? t.tooFast
+                  : t.errorSummary}
         </p>
       )}
 

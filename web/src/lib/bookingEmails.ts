@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { localePath } from '@/i18n/config'
+import { bookingSourceLabel } from '@/lib/bookings'
 import { emailFailureReason } from '@/lib/email/failure'
 import { bookingNoticeEmail, bookingReceivedEmail } from '@/lib/email/templates'
 import { publicUrl, SERVICE_EMAILS_UNSUBSCRIBE_PATH } from '@/lib/email/links'
@@ -145,6 +146,7 @@ export async function sendBookingEmails(
       .filter(Boolean)
       .join(', '),
     companion: booking.companion,
+    source: bookingSourceLabel(booking.source),
     message: booking.message,
     panelUrl: `${publicUrl()}/admin/collections/bookings/${booking.id}`,
   })

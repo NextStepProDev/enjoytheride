@@ -40,6 +40,7 @@ async function booked(tripId: number, status: Booking['status'], name: string) {
       city: 'Warszawa',
       country: 'Polska',
       companion: 'Ktoś',
+      source: 'instagram',
       message: 'Wiadomość',
       notes: 'Notatka',
       consentText: '[test] potwierdzenie',
@@ -103,6 +104,8 @@ test('retention: past bookings are anonymised on time, by status, and only once'
     assert.equal(after.status, before.status)
     assert.equal(after.price, before.price)
     assert.equal(after.locale, 'pl')
+    // The policy promises it: the answer stays, for the statistics.
+    assert.equal(after.source, 'instagram', `${before.firstName}: "Skąd o nas wiesz?" lost`)
     assert.equal(tripId(after.trip), tripId(before.trip))
   }
   for (const before of kept) {

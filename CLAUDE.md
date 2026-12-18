@@ -88,10 +88,10 @@ API (`/api`) are the same Next server.
 
 | Global | Slug | What for |
 |---|---|---|
-| `WhyUsPage` | `why-us-page` | "Dlaczego z nami?" — intro + reasons |
-| `FaqPage` | `faq-page` | FAQ — questions as an array (order by dragging) |
-| `AboutPage` | `about-page` | "O nas" — Agata's bio and photo |
-| `ContactPage` | `contact-page` | "Kontakt" text; the details come from `site-config` |
+| `WhyUsPage` | `why-us-page` | "Dlaczego z nami?" — intro + reasons; drafts (rule 38) |
+| `FaqPage` | `faq-page` | FAQ — questions as an array (order by dragging); drafts |
+| `AboutPage` | `about-page` | "O nas" — Agata's bio and photo; drafts |
+| `ContactPage` | `contact-page` | "Kontakt" text; the details come from `site-config`; drafts |
 | `TermsOfParticipation`, `FinancialGuarantee`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking will point at the text in force |
 | `SiteConfig` | `site-config` | contact details, social profiles, company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, later the contract and privacy policy |
 
@@ -314,7 +314,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
     crop tool off in `Media`. (26)
 23. **The site shows only PUBLISHED trips** — every query on a collection with
     drafts filters `_status: published` itself. (29) The one exception is the
-    panel's preview (rule 37).
+    panel's preview (rule 37). Content pages with drafts: the site reads the
+    global's own row = the published text (rule 38).
 24. **Only web image types in uploads** (`WEB_IMAGE_TYPES` — no HEIC). (30)
 25. **Dates of trips are calendar days in POLISH time** (decided 15.12.2026):
     "today" is the Polish day — `startOfPolishDay` from `lib/polishDay.ts`,
@@ -365,15 +366,27 @@ Carried over from `abcwspinania` (its rule number in brackets):
     the browser the visible address — compared raw, the mark existed only
     after hydration (17.12.2026).
 37. **A draft reaches the site only through the panel's preview**
-    (18.12.2026): "Podgląd" on a trip → `/api/draft-preview` (panel session
-    checked) → Next's draft mode → the trip page reads `draft: true`. The page
-    asks `isPreviewRequest()` (`lib/preview.ts`), which wants BOTH the
-    draft-mode cookie AND a live panel session — the cookie alone is one value
-    per build and outlives a logout. Never pass `draft: true` from anything
-    the visitor sends. A preview is `noindex` and shows a banner whose exit is
-    a plain `<a>` (a `<Link>` prefetch would end it). Content pages
-    (globals) have no drafts — they publish on save, so they have no preview.
-    Covered by `tests/integration/preview.int.ts`.
+    (18.12.2026): "Podgląd" on a trip (`?slug=`) or a content page
+    (`?page=`) → `/api/draft-preview` (panel session checked) → Next's draft
+    mode → the page reads `draft: true`. The page asks `isPreviewRequest()`
+    (`lib/preview.ts`), which wants BOTH the draft-mode cookie AND a live
+    panel session — the cookie alone is one value per build and outlives a
+    logout. Never pass `draft: true` from anything the visitor sends. A
+    preview is `noindex` and shows a banner whose exit is a plain `<a>` (a
+    `<Link>` prefetch would end it). Covered by
+    `tests/integration/preview.int.ts` and `pageDrafts.int.ts`.
+38. **Content pages with drafts go through `draftablePage()`**
+    (`globals/draftablePage.ts`, 18.12.2026: why us, FAQ, about, contact):
+    drafts on, `read: publishedOrAdmin` — with `anyone` the REST API's
+    `?draft=true` handed the draft to anybody (seen in a test) — and the
+    preview button. A new one also needs an entry in `PREVIEW_PAGES`
+    (`lib/previewPaths.ts`) and `preview:` on its `PageDefinition`; only then
+    does `pageRoute` ask about draft mode. The site reads the global's own
+    row, which a draft save never touches — but "Unpublish" marks that row
+    `draft` and KEEPS the text, so `getPageContent` treats such a row as no
+    content (seen red in a test before the check). **The documents (terms, guarantee,
+    rules) have NO drafts on purpose**: their version history is the record
+    of what a participant accepted (stage 2).
 
 ## Design tokens
 

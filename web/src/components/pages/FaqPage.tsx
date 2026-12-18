@@ -12,16 +12,17 @@ import { contentMetadata, type PageDefinition } from './pageRoute'
  * whether opened or not (rule 8), with no script.
  */
 export const faqPage: PageDefinition = {
-  async metadata(lang) {
-    const page = await getPageContent('faq-page', lang)
+  preview: 'faq-page',
+  async metadata(lang, draft) {
+    const page = await getPageContent('faq-page', lang, draft)
     const title = headingOr(page?.heading, getDictionary(lang).pages.faqTitle)
     return contentMetadata(lang, FAQ, title, {
       description: page?.metaDescription,
       empty: filledRows(page?.questions, ['question', 'answer']).length === 0,
     })
   },
-  async render(lang) {
-    const page = await getPageContent('faq-page', lang)
+  async render(lang, draft) {
+    const page = await getPageContent('faq-page', lang, draft)
     const questions = filledRows(page?.questions, ['question', 'answer'])
     return (
       <ContentPage

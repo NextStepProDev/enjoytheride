@@ -1,17 +1,15 @@
 import type { GlobalConfig } from 'payload'
 
-import { anyone, isAdmin } from '../lib/access'
+import { draftablePage } from './draftablePage'
 import { introField, metaDescriptionField, pageHeadingField } from './pageFields'
 
 /** Copy for "O nas" — Agata's bio and photo. */
-export const AboutPage: GlobalConfig = {
-  slug: 'about-page',
+export const AboutPage: GlobalConfig = draftablePage('about-page', {
   label: 'O nas',
   admin: {
     group: 'Treść stron',
     description: 'Teksty wpisz w obu językach (przełącznik u góry).',
   },
-  access: { read: anyone, update: isAdmin },
   fields: [
     pageHeadingField,
     introField,
@@ -27,4 +25,4 @@ export const AboutPage: GlobalConfig = {
     { name: 'content', type: 'richText', label: 'Treść', localized: true },
     metaDescriptionField,
   ],
-}
+})

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 
 import {
   isTripSlug,
+  pagePreviewUrl,
   previewExitUrl,
+  previewTarget,
   safeReturnPath,
   tripPreviewTarget,
   tripPreviewUrl,
@@ -52,4 +54,21 @@ test('the exit link returns only to a path on this site', () => {
   // A header takes bytes only: a raw "ą" would throw just the same.
   assert.equal(safeReturnPath('/\u0105'), '/')
   assert.equal(previewExitUrl('/en/trips/alpy'), '/api/draft-preview/exit?to=%2Fen%2Ftrips%2Falpy')
+})
+
+test('the preview route goes to a trip or a content page with drafts, nothing else', () => {
+  const target = (query: string) => previewTarget(new URLSearchParams(query))
+  assert.equal(target('slug=alpy&locale=en'), '/en/trips/alpy')
+  assert.equal(target('page=about-page&locale=pl'), '/o-nas')
+  assert.equal(target('page=about-page&locale=en'), '/en/about')
+  assert.equal(target('page=faq-page'), '/faq')
+  assert.equal(target('page=terms-of-service&locale=pl'), null, 'documents have no drafts')
+  assert.equal(target('page=__proto__&locale=pl'), null)
+  assert.equal(target('page=about-page&slug=alpy&locale=pl'), null)
+  assert.equal(target('page=about-page&locale=de'), null)
+  assert.equal(target('locale=pl'), null)
+  assert.equal(
+    pagePreviewUrl('contact-page', 'en'),
+    '/api/draft-preview?page=contact-page&locale=en',
+  )
 })

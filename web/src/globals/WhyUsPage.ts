@@ -1,17 +1,15 @@
 import type { GlobalConfig } from 'payload'
 
-import { anyone, isAdmin } from '../lib/access'
+import { draftablePage } from './draftablePage'
 import { introField, metaDescriptionField, pageHeadingField } from './pageFields'
 
 /** Copy for "Dlaczego z nami?" — the reasons to ride with Enjoy the Ride. */
-export const WhyUsPage: GlobalConfig = {
-  slug: 'why-us-page',
+export const WhyUsPage: GlobalConfig = draftablePage('why-us-page', {
   label: 'Dlaczego z nami?',
   admin: {
     group: 'Treść stron',
     description: 'Teksty wpisz w obu językach (przełącznik u góry).',
   },
-  access: { read: anyone, update: isAdmin },
   fields: [
     pageHeadingField,
     introField,
@@ -31,4 +29,4 @@ export const WhyUsPage: GlobalConfig = {
     },
     metaDescriptionField,
   ],
-}
+})

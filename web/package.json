@@ -17,6 +17,7 @@
     "migrate:create": "NODE_OPTIONS=--no-deprecation payload migrate:create",
     "migrate": "NODE_OPTIONS=--no-deprecation payload migrate",
     "audit": "node scripts/audit-gate.mjs",
+    "sweep": "NODE_OPTIONS=--no-deprecation payload run scripts/sweep.ts",
     "test:integration": "BREVO_API_KEY= NODE_OPTIONS=--no-deprecation payload run tests/integration/run.ts"
   },
   "dependencies": {

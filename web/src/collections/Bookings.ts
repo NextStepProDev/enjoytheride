@@ -305,7 +305,7 @@ export const Bookings: CollectionConfig = {
     {
       name: 'consentText',
       type: 'textarea',
-      label: 'Zgoda (treść i wersja)',
+      label: 'Potwierdzenie polityki prywatności (treść i wersja)',
       admin: {
         position: 'sidebar',
         readOnly: true,
@@ -315,7 +315,7 @@ export const Bookings: CollectionConfig = {
     {
       name: 'consentDate',
       type: 'date',
-      label: 'Data zgody',
+      label: 'Data potwierdzenia',
       admin: {
         position: 'sidebar',
         readOnly: true,
@@ -330,6 +330,22 @@ export const Bookings: CollectionConfig = {
         position: 'sidebar',
         readOnly: true,
         description: 'Wersja z zakładki „Wersje” dokumentu, obowiązująca w chwili zapisu.',
+      },
+    },
+    {
+      // Set by the nightly sweep (`lib/dailySweep.ts`) when the retention the
+      // privacy policy promises has passed (`lib/retention.ts`).
+      name: 'anonymizedAt',
+      type: 'date',
+      label: 'Dane osobowe usunięte',
+      index: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) => Boolean(data?.anonymizedAt),
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'd.MM.yyyy HH:mm' },
+        description:
+          'Minął okres przechowywania z polityki prywatności — dane osobowe wyczyszczono automatycznie. Zostały wyjazd, status i kwoty.',
       },
     },
   ],

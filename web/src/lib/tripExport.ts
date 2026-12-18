@@ -111,7 +111,8 @@ export async function exportTripHandler(req: PayloadRequest): Promise<Response> 
 
   const { docs } = await req.payload.find({
     collection: 'bookings',
-    where: { trip: { equals: id } },
+    // An anonymised booking has no one to list (`lib/dailySweep.ts`).
+    where: { and: [{ trip: { equals: id } }, { anonymizedAt: { exists: false } }] },
     sort: 'createdAt',
     limit: 1000,
     depth: 0,

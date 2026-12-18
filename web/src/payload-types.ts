@@ -212,6 +212,10 @@ export interface Booking {
    * Wersja z zakładki „Wersje” dokumentu, obowiązująca w chwili zapisu.
    */
   termsVersion?: string | null;
+  /**
+   * Minął okres przechowywania z polityki prywatności — dane osobowe wyczyszczono automatycznie. Zostały wyjazd, status i kwoty.
+   */
+  anonymizedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -545,6 +549,7 @@ export interface BookingsSelect<T extends boolean = true> {
   consentText?: T;
   consentDate?: T;
   termsVersion?: T;
+  anonymizedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

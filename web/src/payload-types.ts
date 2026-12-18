@@ -77,7 +77,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    trips: {
+      bookings: 'bookings';
+    };
+  };
   collectionsSelect: {
     bookings: BookingsSelect<false> | BookingsSelect<true>;
     trips: TripsSelect<false> | TripsSelect<true>;
@@ -319,6 +323,14 @@ export interface Trip {
    */
   cover?: (number | null) | Media;
   gallery?: (number | Media)[] | null;
+  /**
+   * Wszystkie zapisy na ten wyjazd, od najstarszego — także lista rezerwowa i rezygnacje.
+   */
+  bookings?: {
+    docs?: (number | Booking)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -570,6 +582,7 @@ export interface TripsSelect<T extends boolean = true> {
   routeMap?: T;
   cover?: T;
   gallery?: T;
+  bookings?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

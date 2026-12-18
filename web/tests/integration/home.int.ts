@@ -2,7 +2,16 @@ import assert from 'node:assert/strict'
 
 import { formatDateRangeShort } from '@/lib/tripFormat'
 
-import { cleanup, http, makeAdmin, makeTrip, payload, tag, test } from './harness'
+import {
+  cleanup,
+  dropVersionsSince,
+  http,
+  makeAdmin,
+  makeTrip,
+  payload,
+  tag,
+  test,
+} from './harness'
 
 /**
  * The home page (`components/pages/HomePage.tsx`, the `home-page` global with
@@ -20,6 +29,7 @@ type HomeText = { heading?: string | null; headingAccent?: string | null; lead?:
 /** Sets the global's text per language and restores it afterwards. */
 async function withHome(texts: { pl?: HomeText; en?: HomeText }, draft = false) {
   const started = new Date().toISOString()
+  dropVersionsSince(SLUG, started)
   for (const locale of ['pl', 'en'] as const) {
     const text = texts[locale]
     if (!text) continue
@@ -45,12 +55,6 @@ async function withHome(texts: { pl?: HomeText; en?: HomeText }, draft = false) 
       overrideAccess: true,
     })
   }
-  cleanup(() =>
-    payload.db.deleteVersions({
-      globalSlug: SLUG,
-      where: { createdAt: { greater_than_equal: started } },
-    }),
-  )
 }
 
 async function previewHtml(locale: 'pl' | 'en'): Promise<string> {

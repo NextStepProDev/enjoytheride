@@ -38,8 +38,9 @@ Grotesque on 18.12.2026, after the reference sites the owner picked), text in
 Inter, small labels in JetBrains Mono. Done in code: tokens
 (`app/(frontend)/globals.css`), header with the phone menu, footer, trip card,
 list and page, home page (18.12.2026; the drone video replaces its photo
-mid-January). Still a placeholder: the content pages' own layouts. The
-accent waits for Agata's logo — see "Design tokens" below.
+mid-January), the two turned photos on "O nas" (18.12.2026). Still a
+placeholder: the other content pages' own layouts. The accent waits for
+Agata's logo — see "Design tokens" below.
 
 The project was drawn from a prompt that did not know the code: where it
 differs from this file (anchors on the home page instead of the panel's pages,
@@ -93,7 +94,7 @@ API (`/api`) are the same Next server.
 | `HomePage` | `home-page` | the home page's first screen — heading, its ending in the accent colour, a line, the background photo (the drone video later); the next trips come by themselves; drafts (rule 38) |
 | `WhyUsPage` | `why-us-page` | "Dlaczego z nami?" — intro + reasons; drafts (rule 38) |
 | `FaqPage` | `faq-page` | FAQ — questions as an array (order by dragging); drafts |
-| `AboutPage` | `about-page` | "O nas" — Agata's bio and photo; drafts |
+| `AboutPage` | `about-page` | "O nas" — Agata's bio and up to two photos: one shows whole, two stand beside the text, slightly turned and overlapping (`components/TiltedPhotos.tsx`); drafts |
 | `ContactPage` | `contact-page` | "Kontakt" text; the details come from `site-config`; drafts |
 | `TermsOfParticipation`, `FinancialGuarantee`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking will point at the text in force |
 | `SiteConfig` | `site-config` | contact details, social profiles, company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, later the contract and privacy policy |

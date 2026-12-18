@@ -52,6 +52,26 @@ export function cleanup(fn: Cleanup) {
   cleanups.push(fn)
 }
 
+/**
+ * Deletes a global's versions saved since `since`, then checks none is left.
+ * Call it BEFORE registering any restore: cleanups run in reverse, so this
+ * runs after them — and a restore is itself a save that writes a version.
+ */
+export function dropVersionsSince(globalSlug: 'home-page' | 'about-page', since: string) {
+  cleanup(async () => {
+    await payload.db.deleteVersions({
+      globalSlug,
+      where: { createdAt: { greater_than_equal: since } },
+    })
+    const left = await payload.countGlobalVersions({
+      global: globalSlug,
+      where: { createdAt: { greater_than_equal: since } },
+      overrideAccess: true,
+    })
+    if (left.totalDocs) throw new Error(`${left.totalDocs} version(s) of ${globalSlug} left`)
+  })
+}
+
 export function email(name: string): string {
   return `${tag}-${name}@example.invalid`
 }

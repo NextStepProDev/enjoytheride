@@ -728,9 +728,13 @@ export interface AboutPage {
    */
   intro?: string | null;
   /**
-   * Zdjęcie profilowe — pokazuje się w całości, bez przycinania.
+   * Samo — pokazuje się w całości, bez przycinania. Razem z drugim zdjęciem oba stają obok tekstu, lekko obrócone, przycięte do pionu wokół punktu skupienia.
    */
   photo?: (number | null) | Media;
+  /**
+   * Opcjonalne. Leży na pierwszym, z przodu i niżej — np. Agata na rowerze, a pierwsze to krajobraz.
+   */
+  secondPhoto?: (number | null) | Media;
   content?: {
     root: {
       type: string;
@@ -988,6 +992,7 @@ export interface AboutPageSelect<T extends boolean = true> {
   heading?: T;
   intro?: T;
   photo?: T;
+  secondPhoto?: T;
   content?: T;
   metaDescription?: T;
   _status?: T;

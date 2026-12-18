@@ -233,7 +233,22 @@ export function bookingNoticeEmail(data: BookingNoticeData): Email {
 // --- Broadcasts (stage 6) ----------------------------------------------------------
 
 /** Why this person got a broadcast — the note under it. */
-export type BroadcastReason = { kind: 'trip'; label: string } | { kind: 'upcoming' }
+export type BroadcastReason =
+  | { kind: 'trip'; label: string }
+  | { kind: 'upcoming' }
+  /** The newsletter: a consent, so the way out is in the email itself. */
+  | { kind: 'newsletter'; unsubscribeUrl: string }
+
+const NEWSLETTER_NOTE: Record<Locale, { note: string; unsubscribe: string }> = {
+  pl: {
+    note: `Dostajesz tę wiadomość, bo zapisałeś(-aś) się na newsletter ${BRAND}. Odpowiedź na nią trafi wprost do nas.`,
+    unsubscribe: 'Wypisz się z newslettera',
+  },
+  en: {
+    note: `You are receiving this because you signed up for the ${BRAND} newsletter. Replies come straight to us.`,
+    unsubscribe: 'Unsubscribe from the newsletter',
+  },
+}
 
 const BROADCAST_NOTE: Record<Locale, { trip: (label: string) => string; upcoming: string }> = {
   pl: {
@@ -257,10 +272,13 @@ export interface BroadcastEmailData {
 
 /** A message Agata writes in the panel ("Wysyłki") to the participants. */
 export function broadcastEmail(lang: Locale, data: BroadcastEmailData): Email {
+  const reason = data.reason
   const note =
-    data.reason.kind === 'trip'
-      ? BROADCAST_NOTE[lang].trip(data.reason.label)
-      : BROADCAST_NOTE[lang].upcoming
+    reason.kind === 'trip'
+      ? BROADCAST_NOTE[lang].trip(reason.label)
+      : reason.kind === 'newsletter'
+        ? NEWSLETTER_NOTE[lang].note
+        : BROADCAST_NOTE[lang].upcoming
   // A subject is one line — a line break typed into it would be a header injection risk.
   const subject = data.subject.replace(/\s+/g, ' ').trim()
   return {
@@ -272,6 +290,50 @@ export function broadcastEmail(lang: Locale, data: BroadcastEmailData): Email {
       paragraphs: [],
       body: data.body,
       note,
+      ...(reason.kind === 'newsletter'
+        ? { noteLink: { label: NEWSLETTER_NOTE[lang].unsubscribe, href: reason.unsubscribeUrl } }
+        : {}),
+    }),
+  }
+}
+
+const CONFIRM: Record<
+  Locale,
+  { subject: string; heading: string; paragraphs: string[]; action: string; note: string }
+> = {
+  pl: {
+    subject: `Potwierdź zapis na newsletter ${BRAND}`,
+    heading: 'Potwierdź zapis na newsletter',
+    paragraphs: [
+      'Ktoś (mamy nadzieję, że Ty) zapisał ten adres na newsletter: informacje o nowych wyjazdach, terminach i promocjach.',
+      'Kliknij przycisk, a na stronie potwierdź zapis. Bez tego nie wyślemy Ci żadnej wiadomości.',
+    ],
+    action: 'Przejdź do potwierdzenia',
+    note: 'To nie Ty? Zignoruj tę wiadomość — bez potwierdzenia adres zniknie z naszej listy po 7 dniach.',
+  },
+  en: {
+    subject: `Confirm your ${BRAND} newsletter sign-up`,
+    heading: 'Confirm your newsletter sign-up',
+    paragraphs: [
+      'Someone (we hope it was you) signed this address up for our newsletter: news of new trips, dates and offers.',
+      'Click the button and confirm on the page. Until then we will not send you anything.',
+    ],
+    action: 'Go to the confirmation',
+    note: 'Not you? Ignore this email — without a confirmation the address leaves our list in 7 days.',
+  },
+}
+
+/** Double opt-in: the link to the page with the "confirm" BUTTON (a scanner opens links). */
+export function newsletterConfirmEmail(lang: Locale, data: { url: string }): Email {
+  const t = CONFIRM[lang]
+  return {
+    subject: t.subject,
+    ...renderEmail({
+      lang,
+      heading: t.heading,
+      paragraphs: t.paragraphs,
+      action: { label: t.action, href: data.url },
+      note: t.note,
     }),
   }
 }

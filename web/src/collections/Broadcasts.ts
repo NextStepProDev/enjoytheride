@@ -76,7 +76,7 @@ export const Broadcasts: CollectionConfig = {
     defaultColumns: ['subject', 'audience', 'status', 'sentCount', 'startedAt'],
     group: 'Zapisy',
     description:
-      'Wiadomości do uczestników: zapisanych na jeden wyjazd albo wszystkich z nadchodzącymi wyjazdami. Zapisz, wyślij próbnie do siebie, potem „Wyślij”. Gdy Brevo wyczerpie dzienny limit, wysyłka czeka i co godzinę próbuje dalej — sama. Tylko sprawy organizacyjne wyjazdów: reklama nowych wyjazdów wymaga osobnej zgody (newsletter — jeszcze go nie ma).',
+      'Wiadomości do uczestników: zapisanych na jeden wyjazd albo wszystkich z nadchodzącymi wyjazdami. Zapisz, wyślij próbnie do siebie, potem „Wyślij”. Gdy Brevo wyczerpie dzienny limit, wysyłka czeka i co godzinę próbuje dalej — sama. Do uczestników — tylko sprawy organizacyjne wyjazdów. Reklama nowych wyjazdów i promocje idą wyłącznie do odbiorców „newsletter”: osób, które same się zapisały i potwierdziły adres.',
   },
   access: {
     read: isAdmin,
@@ -224,6 +224,7 @@ export const Broadcasts: CollectionConfig = {
       defaultValue: false,
       label: 'Także lista rezerwowa',
       admin: {
+        condition: (data) => data?.audience !== 'newsletter',
         description:
           'Domyślnie wiadomość dostają tylko osoby z miejscem. Zaznacz np. przy odwołaniu wyjazdu albo zmianie dat.',
       },

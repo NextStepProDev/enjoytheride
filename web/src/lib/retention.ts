@@ -2,7 +2,12 @@ import type { Where } from 'payload'
 
 import type { BookingStatus } from '@/lib/bookings'
 import { polishDate, startOfPolishDay } from '@/lib/polishDay'
-import { CONTRACT_RETENTION_YEARS, UNREALISED_BOOKING_MONTHS } from '@/lib/privacy'
+import {
+  CONTRACT_RETENTION_YEARS,
+  NEWSLETTER_PROOF_YEARS,
+  PENDING_NEWSLETTER_DAYS,
+  UNREALISED_BOOKING_MONTHS,
+} from '@/lib/privacy'
 
 /**
  * How long bookings are kept — the periods the privacy policy promises
@@ -103,4 +108,41 @@ export function msUntilDailySweep(now: Date, hour = DAILY_SWEEP_HOUR): number {
   }
   // Unreachable: tomorrow's hour is always more than a minute away.
   return 24 * 60 * 60 * 1000
+}
+
+/*
+ * The newsletter: a sign-up waits `PENDING_NEWSLETTER_DAYS` for its click —
+ * an address nobody confirmed was perhaps typed by someone else, and there
+ * is no consent to keep it for. An unsubscribed one is kept
+ * `NEWSLETTER_PROOF_YEARS` as proof, then deleted.
+ */
+
+/**
+ * Sign-ups still unconfirmed `PENDING_NEWSLETTER_DAYS` after they were made
+ * (`consentDate`, set anew by every sign-up — `createdAt` is the address's
+ * FIRST one). `wasConfirmed` splits them: an address never confirmed is
+ * deleted; one that was subscribed before, unsubscribed and signed up again
+ * goes back to `unsubscribed` — its row is the proof of that withdrawal.
+ */
+export function stalePendingNewsletterWhere(now: Date, wasConfirmed: boolean): Where {
+  const cutoff = new Date(now.getTime() - PENDING_NEWSLETTER_DAYS * 86_400_000).toISOString()
+  return {
+    and: [
+      { status: { equals: 'pending' } },
+      { consentDate: { less_than: cutoff } },
+      { confirmedAt: { exists: wasConfirmed } },
+    ],
+  }
+}
+
+/** Unsubscribed addresses past `NEWSLETTER_PROOF_YEARS` — deleted by the sweep. */
+export function expiredNewsletterProofWhere(now: Date): Where {
+  const cutoff = new Date(now)
+  cutoff.setUTCFullYear(cutoff.getUTCFullYear() - NEWSLETTER_PROOF_YEARS)
+  return {
+    and: [
+      { status: { equals: 'unsubscribed' } },
+      { unsubscribedAt: { less_than: cutoff.toISOString() } },
+    ],
+  }
 }

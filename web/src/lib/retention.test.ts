@@ -5,8 +5,10 @@ import { CONTRACT_RETENTION_YEARS, UNREALISED_BOOKING_MONTHS } from '@/lib/priva
 import {
   bookingRetentionCutoffs,
   expiredBookingsWhere,
+  expiredNewsletterProofWhere,
   msUntilDailySweep,
   RETAINED_AS_CONTRACT,
+  stalePendingNewsletterWhere,
 } from '@/lib/retention'
 
 const NOW = new Date('2027-06-15T10:00:00.000Z') // 12:00 in Poland (summer)
@@ -54,4 +56,20 @@ test('retention: a contract is kept until 31 December of the third year after th
   const lastDay = '2027-12-30T23:00:00.000Z' // 31.12.2027
   assert.equal(lastDay < bookingRetentionCutoffs(new Date('2030-12-31T12:00:00Z')).contract, false)
   assert.equal(lastDay < bookingRetentionCutoffs(new Date('2031-01-01T12:00:00Z')).contract, true)
+})
+
+test('retention: newsletter — 7 days to confirm, proof of withdrawal for 3 years', () => {
+  const now = new Date('2027-06-15T10:00:00.000Z')
+  const never = JSON.stringify(stalePendingNewsletterWhere(now, false))
+  assert.match(never, /"status":\{"equals":"pending"\}/)
+  // From the latest sign-up's consent, not the address's first row.
+  assert.match(never, /"consentDate":\{"less_than":"2027-06-08T10:00:00\.000Z"\}/)
+  assert.match(never, /"confirmedAt":\{"exists":false\}/)
+  assert.match(
+    JSON.stringify(stalePendingNewsletterWhere(now, true)),
+    /"confirmedAt":\{"exists":true\}/,
+  )
+  const proof = JSON.stringify(expiredNewsletterProofWhere(now))
+  assert.match(proof, /"status":\{"equals":"unsubscribed"\}/)
+  assert.match(proof, /"unsubscribedAt":\{"less_than":"2024-06-15T10:00:00\.000Z"\}/)
 })

@@ -7,15 +7,17 @@ import { hasText, type RichTextValue } from '@/lib/email/richText'
  * recipient, which language version they get, what a failed send means for
  * the queue. No Payload imports, tested under `node --test`; the queries and
  * the sending live in `broadcastSender.ts`. From abcwspinania
- * (`lib/broadcasts.ts`), cut down: no newsletter (it needs its own consent).
+ * (`lib/broadcasts.ts`). The newsletter (18.12.2026) is one more audience:
+ * only confirmed sign-ups, each with a way out in the email.
  */
 
-export const BROADCAST_AUDIENCES = ['trip', 'upcoming'] as const
+export const BROADCAST_AUDIENCES = ['trip', 'upcoming', 'newsletter'] as const
 export type BroadcastAudience = (typeof BROADCAST_AUDIENCES)[number]
 
 export const BROADCAST_AUDIENCE_OPTIONS = [
   { label: 'zapisani na jeden wyjazd', value: 'trip' },
   { label: 'wszyscy z nadchodzącymi wyjazdami', value: 'upcoming' },
+  { label: 'newsletter (potwierdzone adresy)', value: 'newsletter' },
 ] satisfies { label: string; value: BroadcastAudience }[]
 
 export const BROADCAST_STATUSES = ['draft', 'sending', 'sent'] as const
@@ -27,18 +29,22 @@ export const BROADCAST_STATUS_OPTIONS = [
   { label: 'wysłana', value: 'sent' },
 ] satisfies { label: string; value: BroadcastStatus }[]
 
-export const DELIVERY_STATUSES = ['pending', 'sent', 'failed'] as const
+export const DELIVERY_STATUSES = ['pending', 'sent', 'failed', 'skipped'] as const
 export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number]
 
 export const DELIVERY_STATUS_OPTIONS = [
   { label: 'czeka', value: 'pending' },
   { label: 'wysłany', value: 'sent' },
   { label: 'nie doszedł', value: 'failed' },
+  // A newsletter address unsubscribed between "Wyślij" and its turn.
+  { label: 'pominięty (wypisał się)', value: 'skipped' },
 ] satisfies { label: string; value: DeliveryStatus }[]
 
 export interface Recipient {
   email: string
   language: Locale
+  /** The newsletter only: the sign-up, for its unsubscribe link and a last check. */
+  newsletterId?: number
 }
 
 /**

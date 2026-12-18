@@ -27,10 +27,11 @@ import {
 } from '@/lib/broadcasts'
 import { publicUrl, SERVICE_EMAILS_UNSUBSCRIBE_PATH } from '@/lib/email/links'
 import { renderRichText } from '@/lib/email/richText'
+import { newToken, oneClickUnsubscribeUrl, unsubscribeUrl } from '@/lib/newsletter'
 import { broadcastEmail, type BroadcastReason } from '@/lib/email/templates'
 import { startOfPolishDay } from '@/lib/polishDay'
 import { formatDateRange } from '@/lib/tripFormat'
-import type { Broadcast, BroadcastDelivery } from '@/payload-types'
+import type { Broadcast, BroadcastDelivery, Newsletter } from '@/payload-types'
 
 /**
  * Broadcasts ("Wysyłki", stage 6) — who gets one, putting it in the queue,
@@ -88,6 +89,22 @@ export async function recipientsOf(
   broadcast: Pick<Broadcast, 'audience' | 'trip' | 'includeWaitlist'>,
   req?: Req,
 ): Promise<Recipient[]> {
+  if (broadcast.audience === 'newsletter') {
+    // Confirmed sign-ups only: `pending` never clicked, `unsubscribed` left.
+    const { docs } = await payload.find({
+      collection: 'newsletter',
+      where: { status: { equals: 'subscribed' } },
+      sort: 'createdAt',
+      pagination: false,
+      depth: 0,
+      select: { email: true, locale: true },
+      req,
+      overrideAccess: true,
+    })
+    return dedupeRecipients(
+      docs.map((d) => ({ email: d.email, language: d.locale ?? 'pl', newsletterId: d.id })),
+    )
+  }
   const statuses: string[] = [...ACTIVE_STATUSES]
   if (broadcast.includeWaitlist) statuses.push('waitlist')
   const where: Where =
@@ -138,11 +155,47 @@ async function tripLabel(payload: Payload, tripId: number | null, lang: Locale):
   return title ? `${title}, ${formatDateRange(lang, trip.startDate, trip.endDate)}` : ''
 }
 
+/**
+ * The newsletter's sender: its own address on the domain (`NEWSLETTER_FROM`,
+ * default `newsletter@` + the domain of `EMAIL_FROM`), so "spam" clicks on a
+ * promotion do not weigh on the address booking emails come from. Brevo
+ * accepts any address on the authenticated domain. Without `EMAIL_FROM`
+ * (local, CI) the adapter's default.
+ */
+export function newsletterSender(): { address: string; name: string } | undefined {
+  const explicit = process.env.NEWSLETTER_FROM?.trim()
+  const domain = process.env.EMAIL_FROM?.split('@')[1]?.trim()
+  const address = explicit || (domain ? `newsletter@${domain}` : '')
+  if (!address) return undefined
+  return { address, name: process.env.EMAIL_FROM_NAME?.trim() || 'Enjoy the Ride' }
+}
+
+/**
+ * The token of a confirmed sign-up. Every one gets one at sign-up; a row
+ * added by hand in the panel has none — the first newsletter draws it.
+ */
+async function tokenOf(payload: Payload, entry: Pick<Newsletter, 'id' | 'token'>) {
+  if (entry.token) return entry.token
+  const token = newToken()
+  await payload.update({
+    collection: 'newsletter',
+    id: entry.id,
+    data: { token },
+    overrideAccess: true,
+  })
+  return token
+}
+
 async function reasonFor(
   payload: Payload,
   broadcast: Broadcast,
   lang: Locale,
+  token?: string,
 ): Promise<BroadcastReason> {
+  if (broadcast.audience === 'newsletter') {
+    // A test send has no sign-up: the link opens the page's "link expired".
+    return { kind: 'newsletter', unsubscribeUrl: unsubscribeUrl(lang, token ?? 'test') }
+  }
   if (broadcast.audience === 'trip') {
     const label = await tripLabel(payload, idOf(broadcast.trip), lang)
     // The trip deleted after "Wyślij": the general note, not "booked on: ."
@@ -154,32 +207,44 @@ async function reasonFor(
 async function sendOne(
   payload: Payload,
   broadcast: Broadcast,
-  to: { email: string; language: Locale },
+  to: { email: string; language: Locale; token?: string },
   subjectPrefix = '',
 ): Promise<void> {
   const version = versionFor(to.language, broadcast)
+  const newsletter = broadcast.audience === 'newsletter'
   const email = broadcastEmail(version.lang, {
     subject: subjectPrefix + version.subject,
     body: renderRichText(version.content),
-    reason: await reasonFor(payload, broadcast, version.lang),
+    reason: await reasonFor(payload, broadcast, version.lang, to.token),
   })
   const replyTo = owner()
+  const sender = newsletter ? newsletterSender() : undefined
   await payload.sendEmail({
     to: to.email,
+    ...(sender ? { from: { address: sender.address, name: sender.name } } : {}),
     // The note says replies come to us; the sender address has no mailbox.
     ...(replyTo ? { replyTo } : {}),
     subject: email.subject,
     html: email.html,
     text: email.text,
-    // Service mail, not marketing: the unsubscribe header leads to the page
-    // explaining these emails (CLAUDE.md "Emails"), in the reader's language.
-    ...(version.lang === 'en'
+    ...(newsletter
       ? {
+          // A real way out (RFC 8058): the inbox's own "Unsubscribe" button
+          // POSTs to our endpoint, which unsubscribes at once.
           headers: {
-            'List-Unsubscribe': `<${publicUrl()}${localePath('en', SERVICE_EMAILS_UNSUBSCRIBE_PATH)}>`,
+            'List-Unsubscribe': `<${oneClickUnsubscribeUrl(to.token ?? 'test')}>`,
+            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
           },
         }
-      : {}),
+      : version.lang === 'en'
+        ? {
+            // Service mail, not marketing: the unsubscribe header leads to the
+            // page explaining these emails (CLAUDE.md "Emails"), in English.
+            headers: {
+              'List-Unsubscribe': `<${publicUrl()}${localePath('en', SERVICE_EMAILS_UNSUBSCRIBE_PATH)}>`,
+            },
+          }
+        : {}),
   })
 }
 
@@ -244,15 +309,18 @@ export const summaryHandler: PayloadHandler = async (req) => {
       unreviewedCopy: Boolean(broadcast.copyUnreviewed),
     })
   }
-  const [sent, failed, pending] = await Promise.all(
-    ['sent', 'failed', 'pending'].map((s) => countDeliveries(req.payload, broadcast.id, s)),
+  const [sent, failed, pending, skipped] = await Promise.all(
+    ['sent', 'failed', 'pending', 'skipped'].map((s) =>
+      countDeliveries(req.payload, broadcast.id, s),
+    ),
   )
   return Response.json({
     status: broadcast.status,
-    recipients: broadcast.recipientsCount ?? sent + failed + pending,
+    recipients: broadcast.recipientsCount ?? sent + failed + pending + skipped,
     sent,
     failed,
     pending,
+    skipped,
     pausedUntil: broadcast.pausedUntil ?? null,
     paused: Boolean(broadcast.pausedUntil && Date.parse(broadcast.pausedUntil) > Date.now()),
   })
@@ -324,7 +392,13 @@ export async function queueBroadcast(payload: Payload, id: number): Promise<Queu
     for (const r of recipients) {
       await payload.create({
         collection: 'broadcast-deliveries',
-        data: { broadcast: id, email: r.email, language: r.language, status: 'pending' },
+        data: {
+          broadcast: id,
+          email: r.email,
+          language: r.language,
+          status: 'pending',
+          ...(r.newsletterId ? { newsletter: r.newsletterId } : {}),
+        },
         req: txReq,
         overrideAccess: true,
       })
@@ -388,10 +462,26 @@ async function sendDelivery(
       data,
       overrideAccess: true,
     })
+  let token: string | undefined
+  if (broadcast.audience === 'newsletter') {
+    // Unsubscribed (or deleted) between "Wyślij" and this row's turn: skipped.
+    const entryId = idOf(delivery.newsletter)
+    const entry = entryId
+      ? await payload
+          .findByID({ collection: 'newsletter', id: entryId, depth: 0, overrideAccess: true })
+          .catch(() => null)
+      : null
+    if (!entry || entry.status !== 'subscribed') {
+      await done({ status: 'skipped' })
+      return 'ok'
+    }
+    token = await tokenOf(payload, entry)
+  }
   try {
     await sendOne(payload, broadcast, {
       email: delivery.email,
       language: delivery.language ?? 'pl',
+      token,
     })
     await done({ status: 'sent', sentAt: new Date().toISOString(), error: null })
     return 'ok'

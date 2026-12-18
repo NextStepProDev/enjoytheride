@@ -8,6 +8,8 @@ import { BOOKING_SOURCES } from '@/lib/bookings'
 import { MAX_LENGTH, type TextField } from '@/lib/bookingForm'
 import { HONEYPOT_FIELD, STAMP_FIELD } from '@/lib/formGuard'
 
+import { withPolicyLink } from './withPolicyLink'
+
 type Texts = Dictionary['booking']
 type Action = (state: BookingState, form: FormData) => Promise<BookingState>
 
@@ -27,25 +29,6 @@ const AUTOCOMPLETE: Record<TextField, string> = {
   country: 'country-name',
   companion: 'off',
   message: 'off',
-}
-
-/**
- * The clause with its words about the privacy policy as a link. The stored
- * text stays plain (rule 16); only the form shows the link. A clause
- * without the words shows as it is.
- */
-function withPolicyLink(text: string, link: { words: string; href: string }): ReactNode {
-  const at = text.indexOf(link.words)
-  if (at < 0) return text
-  return (
-    <>
-      {text.slice(0, at)}
-      <a href={link.href} target="_blank" className="text-accent-dark underline underline-offset-4">
-        {link.words}
-      </a>
-      {text.slice(at + link.words.length)}
-    </>
-  )
 }
 
 /**

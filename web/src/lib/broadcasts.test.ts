@@ -108,3 +108,29 @@ test('broadcasts: the email says why it came, in its language, with the body esc
   assert.match(en.text, /you are booked on an upcoming trip/)
   assert.match(en.html, /<html lang="en">/)
 })
+
+test('newsletter: the email carries its way out — a note and an escaped unsubscribe link', () => {
+  const body = renderRichText(doc(paragraph(text('Ruszyły zapisy.'))))
+  const url = 'https://example.test/newsletter/wypisz?token=abc&x="1"'
+  for (const [lang, label] of [
+    ['pl', 'Wypisz się z newslettera'],
+    ['en', 'Unsubscribe from the newsletter'],
+  ] as const) {
+    const email = broadcastEmail(lang, {
+      subject: 'Nowe wyjazdy',
+      body,
+      reason: { kind: 'newsletter', unsubscribeUrl: url },
+    })
+    assert.ok(email.text.includes(`${label}: ${url}`), email.text)
+    assert.ok(
+      email.html.includes(
+        `href="https://example.test/newsletter/wypisz?token=abc&amp;x=&quot;1&quot;"`,
+      ),
+      'the link is not escaped',
+    )
+    assert.ok(email.html.includes(`>${label}</a>`))
+  }
+  // A participant's broadcast has no unsubscribe link: it is service mail.
+  const service = broadcastEmail('pl', { subject: 'Zbiórka', body, reason: { kind: 'upcoming' } })
+  assert.ok(!service.text.includes('Wypisz'))
+})

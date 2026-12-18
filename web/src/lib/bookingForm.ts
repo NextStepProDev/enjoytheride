@@ -63,6 +63,11 @@ export interface BookingCheck {
 export const MIN_AGE = 18
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** The same check for every form that takes an address (the booking, the newsletter). */
+export function looksLikeEmail(value: string): boolean {
+  return value.length <= MAX_LENGTH.email && EMAIL.test(value)
+}
 // Digits with the usual separators, an optional leading "+": 7–15 digits.
 const PHONE = /^\+?[\d\s()./-]+$/
 

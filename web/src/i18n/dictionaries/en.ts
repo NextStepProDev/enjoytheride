@@ -155,6 +155,44 @@ const en: Dictionary = {
     doneTitle: 'Thank you — booking received!',
     done: 'We have sent a confirmation to {email}. Cannot see it? Check your spam folder, or reply to it once it arrives.',
   },
+  newsletter: {
+    heading: 'Newsletter',
+    lead: 'New trips, dates and offers — straight to your inbox. No spam.',
+    email: 'Your email',
+    submit: 'Sign me up',
+    sending: 'Signing you up…',
+    honeypot: 'Do not fill in this field',
+    done: 'Check your inbox — we have sent you a link to confirm. Until you click it, you will get nothing from us.',
+    errors: {
+      email: 'Enter an email address, e.g. name@example.com.',
+      consent: 'Tick the box so that we may send you the newsletter.',
+      failed: 'We could not sign you up. Please try again in a moment.',
+    },
+    confirm: {
+      title: 'Confirm your newsletter sign-up',
+      lead: 'The address {email} — click to receive news of new trips, dates and offers.',
+      button: 'I confirm',
+      busy: 'Confirming…',
+      doneTitle: 'Thank you — you are on the list!',
+      doneLead:
+        'We will be in touch when new trips come up. Every message has an unsubscribe link at the bottom.',
+    },
+    unsubscribe: {
+      title: 'Unsubscribe from the newsletter',
+      lead: 'The address {email} will stop receiving the newsletter. Emails about trips you book will come as before.',
+      button: 'Unsubscribe me',
+      busy: 'Unsubscribing…',
+      doneTitle: 'You are unsubscribed',
+      doneLead:
+        'You will not get our newsletter any more. Changed your mind? Sign up again with the form at the bottom of the page.',
+    },
+    invalidTitle: 'This link does not work',
+    invalidLead:
+      'The link is invalid or has expired. Unconfirmed sign-ups are removed after 7 days — sign up again with the form at the bottom of the page.',
+    errorTitle: 'Something went wrong',
+    errorLead: 'Please try again in a moment — the link in the email still works.',
+    back: 'Back to the home page',
+  },
   forms: {
     tooManyAttempts: 'Too many attempts in a short time. Wait a minute and try again.',
   },

@@ -1,6 +1,11 @@
 import type { Payload } from 'payload'
 
-import { expiredBookingsWhere, msUntilDailySweep } from '@/lib/retention'
+import {
+  expiredBookingsWhere,
+  expiredNewsletterProofWhere,
+  msUntilDailySweep,
+  stalePendingNewsletterWhere,
+} from '@/lib/retention'
 
 /**
  * The nightly sweep (stage 4, 18.12.2026; from abcwspinania's
@@ -59,10 +64,42 @@ export async function anonymizeExpiredBookings(payload: Payload, now = new Date(
   return docs.length
 }
 
+/**
+ * Newsletter sign-ups nobody confirmed within `PENDING_NEWSLETTER_DAYS`:
+ * deleted, or — for an address confirmed once before — back to
+ * `unsubscribed`, its proof of withdrawal kept; and unsubscribed addresses
+ * past `NEWSLETTER_PROOF_YEARS`, deleted (`lib/retention.ts`).
+ * Returns how many rows it touched.
+ */
+export async function sweepPendingNewsletter(payload: Payload, now = new Date()): Promise<number> {
+  const deleted = await payload.delete({
+    collection: 'newsletter',
+    where: stalePendingNewsletterWhere(now, false),
+    overrideAccess: true,
+  })
+  const reverted = await payload.update({
+    collection: 'newsletter',
+    where: stalePendingNewsletterWhere(now, true),
+    data: { status: 'unsubscribed' },
+    overrideAccess: true,
+  })
+  const expired = await payload.delete({
+    collection: 'newsletter',
+    where: expiredNewsletterProofWhere(now),
+    overrideAccess: true,
+  })
+  const count = deleted.docs.length + reverted.docs.length + expired.docs.length
+  if (count) payload.logger.info(`Newsletter: ${count} stale sign-up(s) cleared`)
+  return count
+}
+
 /** Every step of the sweep, each failing on its own. Resolves when all are done. */
 export async function runDailySweep(payload: Payload): Promise<void> {
   await anonymizeExpiredBookings(payload).catch((error: unknown) => {
     console.warn('Booking anonymisation failed, will retry tomorrow:', error)
+  })
+  await sweepPendingNewsletter(payload).catch((error: unknown) => {
+    console.warn('Newsletter sweep failed, will retry tomorrow:', error)
   })
 }
 

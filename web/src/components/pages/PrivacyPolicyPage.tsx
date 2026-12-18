@@ -223,9 +223,11 @@ function PolicyPl({ c }: { c: Controller }) {
         <List>
           <li>
             <strong>Zapis z wpłatą lub zakończony rezygnacją</strong> — przez czas wykonania umowy,
-            a potem przez {CONTRACT_RETENTION_YEARS} lata od zakończenia wyjazdu, czyli do
-            przedawnienia roszczeń z umowy o udział w imprezie turystycznej (także o opłaty i zwroty
-            po rezygnacji).
+            a potem do przedawnienia roszczeń z umowy o udział w imprezie turystycznej (także o
+            opłaty i zwroty po rezygnacji): {CONTRACT_RETENTION_YEARS} lata od zakończenia wyjazdu,
+            a ponieważ termin przedawnienia kończy się z ostatnim dniem roku kalendarzowego (
+            {'art.\u00A0118 Kodeksu cywilnego'}) — do 31 grudnia roku, w którym te{' '}
+            {CONTRACT_RETENTION_YEARS} lata upływają.
           </li>
           <li>
             <strong>Zapis bez wpłaty</strong> (zgłoszenie, za którym nie poszła wpłata, oraz lista
@@ -574,9 +576,11 @@ function PolicyEn({ c }: { c: Controller }) {
         <List>
           <li>
             <strong>A booking with a payment, or ended by cancellation</strong> — while the contract
-            is performed, then for {CONTRACT_RETENTION_YEARS} years after the trip ends, until
-            claims under the package travel contract become time-barred (including fees and refunds
-            after a cancellation).
+            is performed, then until claims under the package travel contract become time-barred
+            (including fees and refunds after a cancellation): {CONTRACT_RETENTION_YEARS} years
+            after the trip ends and, as the limitation period ends on the last day of a calendar
+            year (Art. 118 of the Polish Civil Code), until 31 December of the year in which those{' '}
+            {CONTRACT_RETENTION_YEARS} years run out.
           </li>
           <li>
             <strong>A booking with no payment</strong> (a booking never followed by a payment, and

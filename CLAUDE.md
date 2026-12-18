@@ -311,9 +311,11 @@ the panel.
   process, as in abcwspinania — not Payload's job queue) bookings past
   their period are ANONYMISED: names, contact, address, birth date, notes
   and the stored clause cleared, `fullName` = "Dane usunięte",
-  `anonymizedAt` set; trip, status, language and amounts stay. With a
-  payment or cancelled — 3 years after the trip; no payment ("zgłoszony",
-  waiting list) — 12 months. Through `payload.db.updateOne` (the
+  `anonymizedAt` set; trip, status, language, amounts and the "Skąd o nas
+  wiesz?" answer stay. With a payment or cancelled — to 31 December of the
+  third year after the trip (art. 118 KC: the limitation ends with the
+  calendar year — Agata, 18.12.2026); no payment ("zgłoszony", waiting
+  list) — 12 months. Through `payload.db.updateOne` (the
   collection would refuse the empty names). The Excel export leaves them
   out. `npm run sweep` runs it now. Covered by `retention.int.ts`.
 - Covered by `tests/integration/privacy.int.ts`.

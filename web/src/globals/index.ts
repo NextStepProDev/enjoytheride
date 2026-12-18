@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { AboutPage } from './AboutPage'
 import { ContactPage } from './ContactPage'
+import { ContractConfig } from './ContractConfig'
 import { FaqPage } from './FaqPage'
 import { HomePage } from './HomePage'
 import { FinancialGuarantee, TermsOfParticipation, TermsOfService } from './legalDocuments'
@@ -22,4 +23,5 @@ export const globals: GlobalConfig[] = [
   FinancialGuarantee,
   TermsOfService,
   SiteConfig,
+  ContractConfig,
 ]

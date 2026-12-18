@@ -7,6 +7,7 @@ import * as migration_20261217_235735_page_drafts from './20261217_235735_page_d
 import * as migration_20261218_012153_home_page from './20261218_012153_home_page';
 import * as migration_20261218_014532_about_second_photo from './20261218_014532_about_second_photo';
 import * as migration_20261218_023054_bookings from './20261218_023054_bookings';
+import * as migration_20261218_103932_bookings_anonymized_at from './20261218_103932_bookings_anonymized_at';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261218_023054_bookings.up,
     down: migration_20261218_023054_bookings.down,
-    name: '20261218_023054_bookings'
+    name: '20261218_023054_bookings',
+  },
+  {
+    up: migration_20261218_103932_bookings_anonymized_at.up,
+    down: migration_20261218_103932_bookings_anonymized_at.down,
+    name: '20261218_103932_bookings_anonymized_at'
   },
 ];

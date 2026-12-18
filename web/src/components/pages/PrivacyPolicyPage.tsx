@@ -215,13 +215,14 @@ function PolicyPl({ c }: { c: Controller }) {
       <Section title="5. Jak długo przechowujemy dane">
         <List>
           <li>
-            <strong>Zapis, z którego powstała umowa</strong> — przez czas jej wykonania, a potem
-            przez {CONTRACT_RETENTION_YEARS} lata od zakończenia wyjazdu, czyli do przedawnienia
-            roszczeń z umowy o udział w imprezie turystycznej.
+            <strong>Zapis z wpłatą lub zakończony rezygnacją</strong> — przez czas wykonania umowy,
+            a potem przez {CONTRACT_RETENTION_YEARS} lata od zakończenia wyjazdu, czyli do
+            przedawnienia roszczeń z umowy o udział w imprezie turystycznej (także o opłaty i zwroty
+            po rezygnacji).
           </li>
           <li>
-            <strong>Zapis, z którego nie powstała umowa</strong> (lista rezerwowa, rezygnacja przed
-            wpłatą) — do {UNREALISED_BOOKING_MONTHS} miesięcy od zakończenia wyjazdu.
+            <strong>Zapis bez wpłaty</strong> (zgłoszenie, za którym nie poszła wpłata, oraz lista
+            rezerwowa) — do {UNREALISED_BOOKING_MONTHS} miesięcy od zakończenia wyjazdu.
           </li>
           <li>
             <strong>Dokumenty rozliczeniowe</strong> (dane z przelewów i dokumentów księgowych) —
@@ -248,7 +249,8 @@ function PolicyPl({ c }: { c: Controller }) {
         </List>
         <p>
           Jeśli przetwarzanie opiera się na Twojej zgodzie, kończy się z chwilą jej wycofania. Gdy
-          okres przechowywania się kończy, dane usuwamy albo trwale anonimizujemy.
+          okres przechowywania zapisu się kończy, system automatycznie usuwa z niego dane osobowe —
+          zostaje tylko anonimowa informacja o wyjeździe, statusie i kwocie, do statystyk.
         </p>
       </Section>
 
@@ -556,13 +558,14 @@ function PolicyEn({ c }: { c: Controller }) {
       <Section title="5. How long we keep the data">
         <List>
           <li>
-            <strong>A booking that became a contract</strong> — while the contract is performed,
-            then for {CONTRACT_RETENTION_YEARS} years after the trip ends, until claims under the
-            package travel contract become time-barred.
+            <strong>A booking with a payment, or ended by cancellation</strong> — while the contract
+            is performed, then for {CONTRACT_RETENTION_YEARS} years after the trip ends, until
+            claims under the package travel contract become time-barred (including fees and refunds
+            after a cancellation).
           </li>
           <li>
-            <strong>A booking that did not become a contract</strong> (waiting list, withdrawn
-            before paying) — up to {UNREALISED_BOOKING_MONTHS} months after the trip ends.
+            <strong>A booking with no payment</strong> (a booking never followed by a payment, and
+            the waiting list) — up to {UNREALISED_BOOKING_MONTHS} months after the trip ends.
           </li>
           <li>
             <strong>Accounting records</strong> (transfer and accounting document data) — for{' '}
@@ -588,8 +591,9 @@ function PolicyEn({ c }: { c: Controller }) {
           </li>
         </List>
         <p>
-          Processing based on your consent ends when you withdraw it. When a retention period ends,
-          we delete the data or anonymise it permanently.
+          Processing based on your consent ends when you withdraw it. When a booking’s retention
+          period ends, the system removes the personal data from it automatically — only an
+          anonymous record of the trip, status and amount stays, for statistics.
         </p>
       </Section>
 

@@ -14,16 +14,17 @@
 export const PRIVACY_POLICY_VERSION = '2026-12-18'
 
 /**
- * A booking that became a contract: kept until the claims under the package
- * travel contract expire — three years (the Polish package travel act) —
- * counted from the end of the trip.
+ * A booking with a payment (deposit, paid) or ended by cancellation: kept
+ * until the claims under the package travel contract expire — three years
+ * (the Polish package travel act) — counted from the end of the trip.
+ * Enforced by `lib/retention.ts`.
  */
 export const CONTRACT_RETENTION_YEARS = 3
 
 /** Payment records: five years from the end of the year the tax was due (tax law). */
 export const ACCOUNTING_RETENTION_YEARS = 5
 
-/** A booking that never became a contract (waiting list, withdrawn before paying): after the trip ends. */
+/** A booking with no payment ("zgłoszony", the waiting list): months after the trip ends. */
 export const UNREALISED_BOOKING_MONTHS = 12
 
 /** Encrypted database copies — `deploy/RESTORE.md` (40 days remote, 7 locally). */

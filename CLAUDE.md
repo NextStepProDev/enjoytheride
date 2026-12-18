@@ -56,7 +56,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026), in the design's look (17.12.2026); home page (18.12.2026) — the photo until the drone video in January |
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | form, collection, counted places, emails, bot traps, failed-email note (18.12.2026, #25); the trip's "Zapisy" tab and the CSV export (18.12.2026) — rule 39. Extra fields (diet, T-shirt, bike) wait for Agata (`pytania.md`) |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
-| **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | policy done (18.12.2026, "Privacy policy" below); still to do: automatic retention of bookings (the periods in `lib/privacy.ts`) — until then Agata deletes by hand. `abcwspinania/.claude/rules/accounts-and-privacy.md` |
+| **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | policy and automatic retention of bookings done (18.12.2026, "Privacy policy" below). `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | optional |
 | **6 — broadcasts and newsletter** | "Wysyłki" in the panel: a message (PL + EN, each recipient gets their booking's language) to the participants of one trip or of all upcoming trips, a test send first; optionally a newsletter with its own consent (TEXT + version) and a real unsubscribe | after stage 2 (no recipients before it); the newsletter sign-up form may come earlier, to collect a list from day one. Copy the shape from `abcwspinania` (`Broadcasts`, `BroadcastDeliveries`, `.claude/rules/broadcasts-and-emails.md`): a fixed recipient list per send, a queue that pauses at Brevo's daily limit (300 on the free plan, shared with every other email of the site), `replyTo` = Agata's mailbox, the newsletter from its own sender address (e.g. `newsletter@`) so spam reports do not hurt booking emails |
 
@@ -301,6 +301,16 @@ the panel.
 - **Health data** (art. 9): the form does not ask; the "Uwagi" hint says not
   to write it there. Collecting diet/allergies properly needs a separate
   explicit consent — part of the extra fields in `pytania.md`.
+- **Retention is automatic** (`lib/retention.ts`, `lib/dailySweep.ts`): every
+  night at 04:00 Polish time (`instrumentation.ts` → a timer in the server
+  process, as in abcwspinania — not Payload's job queue) bookings past
+  their period are ANONYMISED: names, contact, address, birth date, notes
+  and the stored clause cleared, `fullName` = "Dane usunięte",
+  `anonymizedAt` set; trip, status, language and amounts stay. With a
+  payment or cancelled — 3 years after the trip; no payment ("zgłoszony",
+  waiting list) — 12 months. Through `payload.db.updateOne` (the
+  collection would refuse the empty names). The Excel export leaves them
+  out. `npm run sweep` runs it now. Covered by `retention.int.ts`.
 - Covered by `tests/integration/privacy.int.ts`.
 
 ## Code rules

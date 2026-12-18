@@ -9,16 +9,17 @@ import { contentMetadata, type PageDefinition } from './pageRoute'
 
 /** "Dlaczego z nami?" ↔ "Why ride with us?" — the `why-us-page` global. */
 export const whyUsPage: PageDefinition = {
-  async metadata(lang) {
-    const page = await getPageContent('why-us-page', lang)
+  preview: 'why-us-page',
+  async metadata(lang, draft) {
+    const page = await getPageContent('why-us-page', lang, draft)
     const title = headingOr(page?.heading, getDictionary(lang).nav.whyUs)
     return contentMetadata(lang, WHY_US, title, {
       description: page?.metaDescription,
       empty: filledRows(page?.reasons, ['title']).length === 0 && !hasText(page?.intro),
     })
   },
-  async render(lang) {
-    const page = await getPageContent('why-us-page', lang)
+  async render(lang, draft) {
+    const page = await getPageContent('why-us-page', lang, draft)
     const reasons = filledRows(page?.reasons, ['title'])
     return (
       <ContentPage

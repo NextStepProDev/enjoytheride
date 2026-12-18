@@ -159,25 +159,42 @@ export type PageSlug =
 // `cache`: a page reads its global twice per request — for `generateMetadata`
 // and for the page itself. React dedupes the two within one render.
 const findPage = cache(
-  (slug: PageSlug, locale: Locale): Promise<DataFromGlobalSlug<PageSlug> | null> =>
+  (slug: PageSlug, locale: Locale, draft: boolean): Promise<DataFromGlobalSlug<PageSlug> | null> =>
     withPayloadSafe(
       slug,
-      // depth 1: photos (`Media`) come as documents, not ids.
-      (payload) => payload.findGlobal({ slug, locale, fallbackLocale: false, depth: 1 }),
+      async (payload) => {
+        // depth 1: photos (`Media`) come as documents, not ids.
+        const page = await payload.findGlobal({
+          slug,
+          locale,
+          fallbackLocale: false,
+          depth: 1,
+          draft,
+        })
+        // "Unpublish" in the panel marks the global's own row `draft` and
+        // keeps the text in it: off the site, as a draft trip is (rule 23).
+        // Only globals with drafts have `_status`; the preview shows it anyway.
+        return !draft && '_status' in page && page._status === 'draft' ? null : page
+      },
       null,
     ),
 )
 
 /**
- * A content page's global in one language, or null without a database. A
- * global never saved still comes back (with empty fields), so null means
- * only "unavailable" — the page renders its empty state either way.
+ * A content page's global in one language, or null without a database or
+ * when the page was unpublished in the panel. A global never saved still comes
+ * back (with empty fields) — the page renders its empty state either way.
+ *
+ * Without `draft` this is the global's own row — the PUBLISHED text (a draft
+ * save writes only a version). `draft: true` is the panel's preview only,
+ * decided by `pageRoute` from `isPreviewRequest()`, never by the visitor.
  */
 export function getPageContent<S extends PageSlug>(
   slug: S,
   locale: Locale,
+  draft = false,
 ): Promise<DataFromGlobalSlug<S> | null> {
-  return findPage(slug, locale) as Promise<DataFromGlobalSlug<S> | null>
+  return findPage(slug, locale, draft) as Promise<DataFromGlobalSlug<S> | null>
 }
 
 /**

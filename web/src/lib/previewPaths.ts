@@ -1,14 +1,15 @@
 import { hasLocale, localePath, type Locale } from '@/i18n/config'
-import { tripPaths } from '@/lib/seo'
+import { ABOUT, CONTACT, FAQ, tripPaths, WHY_US, type LocalizedPaths } from '@/lib/seo'
 
 /**
  * Draft preview — the pure part (no Payload import, so `node --test` runs it).
  *
- * The panel's "Podgląd" button on a trip opens `PREVIEW_ROUTE` with the slug
- * and the language being edited. The route (`app/(frontend)/api/draft-preview`)
- * checks the panel session, turns on Next's draft mode and redirects to the
- * trip's page, which then shows the latest draft — to a panel account only
- * (`lib/preview.ts`). Under `/api/`, so the language proxy leaves it alone.
+ * The panel's "Podgląd" button on a trip (`?slug=`) or on a content page
+ * (`?page=`) opens `PREVIEW_ROUTE` with the language being edited. The route
+ * (`app/(frontend)/api/draft-preview`) checks the panel session, turns on
+ * Next's draft mode and redirects to the page, which then shows the latest
+ * draft — to a panel account only (`lib/preview.ts`). Under `/api/`, so the
+ * language proxy leaves it alone.
  */
 export const PREVIEW_ROUTE = '/api/draft-preview'
 export const PREVIEW_EXIT_ROUTE = `${PREVIEW_ROUTE}/exit`
@@ -20,16 +21,59 @@ export function isTripSlug(value: unknown): value is string {
   return typeof value === 'string' && SLUG.test(value)
 }
 
-/** What the panel's button opens; null while the trip has no valid slug yet. */
+/**
+ * The content pages with drafts (`globals/`, `versions.drafts`) and their
+ * addresses. A global without drafts publishes on save — nothing to preview.
+ * The documents (terms etc.) are deliberately not here: their version history
+ * is the record of what a participant accepted.
+ */
+export const PREVIEW_PAGES = {
+  'why-us-page': WHY_US,
+  'faq-page': FAQ,
+  'about-page': ABOUT,
+  'contact-page': CONTACT,
+} satisfies Record<string, LocalizedPaths>
+
+export type PreviewPage = keyof typeof PREVIEW_PAGES
+
+export function isPreviewPage(value: unknown): value is PreviewPage {
+  return typeof value === 'string' && Object.hasOwn(PREVIEW_PAGES, value)
+}
+
+function languageOf(locale: unknown): Locale {
+  return typeof locale === 'string' && hasLocale(locale) ? locale : 'pl'
+}
+
+/** What a trip's button opens; null while the trip has no valid slug yet. */
 export function tripPreviewUrl(slug: unknown, locale: unknown): string | null {
   if (!isTripSlug(slug)) return null
-  const lang = typeof locale === 'string' && hasLocale(locale) ? locale : 'pl'
-  return `${PREVIEW_ROUTE}?${new URLSearchParams({ slug, locale: lang })}`
+  return `${PREVIEW_ROUTE}?${new URLSearchParams({ slug, locale: languageOf(locale) })}`
+}
+
+/** What a content page's button opens. */
+export function pagePreviewUrl(page: PreviewPage, locale: unknown): string {
+  return `${PREVIEW_ROUTE}?${new URLSearchParams({ page, locale: languageOf(locale) })}`
 }
 
 /** The trip's visible address in `locale` — where the preview lands. */
 export function tripPreviewTarget(slug: string, locale: Locale): string {
   return localePath(locale, tripPaths(slug)[locale])
+}
+
+/**
+ * Where the preview route sends the browser, from its query: a trip
+ * (`slug`) or a content page (`page`), in `locale`. Null for anything else —
+ * the route answers 400.
+ */
+export function previewTarget(params: URLSearchParams): string | null {
+  const locale = params.get('locale') ?? 'pl'
+  if (!hasLocale(locale)) return null
+  const slug = params.get('slug')
+  const page = params.get('page')
+  if (slug !== null && page !== null) return null
+  if (isTripSlug(slug)) return tripPreviewTarget(slug, locale)
+  if (isPreviewPage(page)) return localePath(locale, PREVIEW_PAGES[page][locale])
+  return null
 }
 
 /**

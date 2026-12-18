@@ -4,6 +4,7 @@
  */
 import './access.int'
 import './companyDetails.int'
+import './pageDrafts.int'
 import './pages.int'
 import './panelAccount.int'
 import './preview.int'

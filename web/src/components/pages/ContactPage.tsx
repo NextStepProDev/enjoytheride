@@ -16,9 +16,10 @@ import { contentMetadata, type PageDefinition } from './pageRoute'
  * a rate limit and an email (stage 2 territory).
  */
 export const contactPage: PageDefinition = {
-  async metadata(lang) {
+  preview: 'contact-page',
+  async metadata(lang, draft) {
     const [page, site] = await Promise.all([
-      getPageContent('contact-page', lang),
+      getPageContent('contact-page', lang, draft),
       getSiteConfig(lang),
     ])
     return contentMetadata(
@@ -31,10 +32,10 @@ export const contactPage: PageDefinition = {
       },
     )
   },
-  async render(lang) {
+  async render(lang, draft) {
     const t = getDictionary(lang)
     const [page, site] = await Promise.all([
-      getPageContent('contact-page', lang),
+      getPageContent('contact-page', lang, draft),
       getSiteConfig(lang),
     ])
     return (

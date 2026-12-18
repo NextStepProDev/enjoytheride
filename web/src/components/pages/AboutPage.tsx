@@ -10,15 +10,16 @@ import { contentMetadata, type PageDefinition } from './pageRoute'
 
 /** "O nas" ↔ "About us" — Agata's bio and photo, the `about-page` global. */
 export const aboutPage: PageDefinition = {
-  async metadata(lang) {
-    const page = await getPageContent('about-page', lang)
+  preview: 'about-page',
+  async metadata(lang, draft) {
+    const page = await getPageContent('about-page', lang, draft)
     return contentMetadata(lang, ABOUT, headingOr(page?.heading, getDictionary(lang).nav.about), {
       description: page?.metaDescription,
       empty: !hasRichText(page?.content) && !hasText(page?.intro),
     })
   },
-  async render(lang) {
-    const page = await getPageContent('about-page', lang)
+  async render(lang, draft) {
+    const page = await getPageContent('about-page', lang, draft)
     return (
       <ContentPage
         lang={lang}

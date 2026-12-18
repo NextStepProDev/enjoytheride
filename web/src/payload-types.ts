@@ -625,6 +625,7 @@ export interface WhyUsPage {
    * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
    */
   metaDescription?: string | null;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -672,6 +673,7 @@ export interface FaqPage {
    * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
    */
   metaDescription?: string | null;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -714,6 +716,7 @@ export interface AboutPage {
    * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
    */
   metaDescription?: string | null;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -748,6 +751,7 @@ export interface ContactPage {
    * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
    */
   metaDescription?: string | null;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -902,6 +906,7 @@ export interface WhyUsPageSelect<T extends boolean = true> {
         id?: T;
       };
   metaDescription?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -921,6 +926,7 @@ export interface FaqPageSelect<T extends boolean = true> {
         id?: T;
       };
   metaDescription?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -935,6 +941,7 @@ export interface AboutPageSelect<T extends boolean = true> {
   photo?: T;
   content?: T;
   metaDescription?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -947,6 +954,7 @@ export interface ContactPageSelect<T extends boolean = true> {
   heading?: T;
   content?: T;
   metaDescription?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

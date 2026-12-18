@@ -6,11 +6,12 @@ import { notFound } from 'next/navigation'
 import { hasLocale, LOCALES, localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { CoverImage } from '@/components/CoverImage'
+import { PreviewBanner } from '@/components/PreviewBanner'
 import { tripEyebrow, TripStatus } from '@/components/TripStatus'
 import { RichText } from '@/components/RichText'
 import { getTripBySlug } from '@/lib/content'
 import { isPreviewRequest } from '@/lib/preview'
-import { previewExitUrl, tripPreviewTarget } from '@/lib/previewPaths'
+import { tripPreviewTarget } from '@/lib/previewPaths'
 import { filledRows, hasRichText, hasText, textLines } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
 import { alternates, CONTACT, TRIPS, tripPaths } from '@/lib/seo'
@@ -84,27 +85,6 @@ export function tripRoute(only: Locale) {
       )
     },
   }
-}
-
-/**
- * Above a previewed trip: says what this is and ends the preview. A plain
- * `<a>` — a `<Link>` prefetch would call the exit route by itself.
- */
-function PreviewBanner({ lang, path }: { lang: Locale; path: string }) {
-  const t = getDictionary(lang).preview
-  return (
-    <div role="status" className="bg-ink text-bg">
-      <div className={`${WRAP} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3`}>
-        <p className="text-[15px]">{t.banner}</p>
-        <a
-          href={previewExitUrl(path)}
-          className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
-        >
-          {t.exit}
-        </a>
-      </div>
-    </div>
-  )
 }
 
 /** "72 km · 1 500 m" for a day of the programme; empty for a day without riding. */

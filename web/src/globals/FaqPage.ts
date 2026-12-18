@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { anyone, isAdmin } from '../lib/access'
+import { draftablePage } from './draftablePage'
 import { introField, metaDescriptionField, pageHeadingField } from './pageFields'
 
 /**
@@ -9,14 +9,12 @@ import { introField, metaDescriptionField, pageHeadingField } from './pageFields
  * click through. The questions render as `<details>`, so the answers are in
  * the HTML for search engines (rule 8).
  */
-export const FaqPage: GlobalConfig = {
-  slug: 'faq-page',
+export const FaqPage: GlobalConfig = draftablePage('faq-page', {
   label: 'FAQ',
   admin: {
     group: 'Treść stron',
     description: 'Najczęściej zadawane pytania. Teksty wpisz w obu językach (przełącznik u góry).',
   },
-  access: { read: anyone, update: isAdmin },
   fields: [
     pageHeadingField,
     introField,
@@ -40,4 +38,4 @@ export const FaqPage: GlobalConfig = {
     },
     metaDescriptionField,
   ],
-}
+})

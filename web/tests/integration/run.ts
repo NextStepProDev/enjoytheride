@@ -18,6 +18,7 @@ import './retention.int'
 import './routing.int'
 import './serviceEmails.int'
 import './trips.int'
+import './waitlist.int'
 import { run } from './harness'
 
 await run()

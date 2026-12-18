@@ -457,7 +457,17 @@ Carried over from `abcwspinania` (its rule number in brackets):
       `bookingStatus` says; Agata's own "Brak miejsc" closes a trip too,
       "Ostatnie miejsca" stays hers (`tripBookingStatus`). Lists are ISR, so
       their label lags up to 5 minutes; the trip page and the form count live.
-      Nobody is moved up from the waiting list automatically.
+      Nobody is moved up from the waiting list automatically: **"Zwolniło się
+      miejsce"** (`lib/waitlistNotice.ts`, 18.12.2026, from abcwspinania) emails
+      Agata the waiting list in order when a place comes back while people
+      wait — a booking that stops holding a place (`tripWithFreedPlace`:
+      cancellation, waiting list, another trip, deletion), more places or
+      "Brak miejsc" lifted on a PUBLISHED trip. Not for her own "Brak
+      miejsc", a trip already over, or without `ADMIN_NOTIFY_EMAIL`. The
+      trip hook compares with the trip AS PUBLISHED, read in `beforeChange`
+      and passed on `req.context` (after a draft, `previousDoc` is the draft;
+      a nested `findByID` replaces the hook's `context` object — both seen
+      red). Covered by `waitlist.int.ts`.
     - **The same address twice on one trip** answers like a new booking, with
       no new entry and no emails — a different answer would tell anyone who
       typed an address whether its owner is going. The email is normalised

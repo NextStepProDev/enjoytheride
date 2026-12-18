@@ -3,6 +3,7 @@ import { APIError, type CollectionConfig } from 'payload'
 import { isAdmin, publishedOrAdmin } from '../lib/access'
 import { tripPreviewUrl } from '../lib/previewPaths'
 import { exportTripHandler } from '../lib/tripExport'
+import { announceFreedPlace } from '../lib/waitlistNotice'
 import {
   validateDeposit,
   validatePlaces,
@@ -27,6 +28,9 @@ import {
  * the site ignored the status and drafts went public). Every site query for
  * this collection filters on `_status: published` in `lib/content.ts`.
  */
+/** Where the trip's published state waits between its two hooks (`req.context`). */
+const publishedKey = (id: number | string) => `trips:publishedBefore:${id}`
+
 export const Trips: CollectionConfig = {
   slug: 'trips',
   labels: {
@@ -46,6 +50,49 @@ export const Trips: CollectionConfig = {
   // The participant list for Excel — the button in the "Zapisy" tab.
   endpoints: [{ path: '/:id/export', method: 'get', handler: exportTripHandler }],
   hooks: {
+    // More places, or Agata's "Brak miejsc" lifted, while people wait:
+    // "Zwolniło się miejsce" (`lib/waitlistNotice.ts`). Only a PUBLISHED
+    // change — the site counts places from the published trip, and a draft
+    // with more places gives nobody a place yet.
+    //
+    // Compared with the trip AS PUBLISHED, read before the save: after a
+    // draft with more places, `previousDoc` at publishing is that draft, the
+    // places look unchanged and the email never went (seen red in
+    // `waitlist.int.ts`). A trip never published before frees nothing.
+    beforeChange: [
+      async ({ data, operation, originalDoc, req }) => {
+        if (operation !== 'update' || data._status !== 'published' || !originalDoc?.id) return
+        const live = await req.payload.findByID({
+          collection: 'trips',
+          id: originalDoc.id,
+          depth: 0,
+          joins: false,
+          req,
+          overrideAccess: true,
+          disableErrors: true,
+        })
+        // On `req.context`, AFTER the read: the nested `findByID` puts a new
+        // object there, and a value set on the hook's `context` argument
+        // never reached `afterChange` (seen with a probe). Keyed by the trip,
+        // so one request saving several trips never mixes them up.
+        req.context[publishedKey(originalDoc.id)] =
+          live?._status === 'published'
+            ? { places: live.places, bookingStatus: live.bookingStatus }
+            : undefined
+      },
+    ],
+    afterChange: [
+      async ({ doc, operation, req, context }) => {
+        if (operation !== 'update' || doc._status !== 'published') return
+        const before = context[publishedKey(doc.id)] as
+          { places: number; bookingStatus?: string | null } | undefined
+        delete context[publishedKey(doc.id)]
+        if (!before) return
+        const morePlaces = doc.places > before.places
+        const reopened = before.bookingStatus === 'full' && doc.bookingStatus !== 'full'
+        if (morePlaces || reopened) await announceFreedPlace(req.payload, doc.id, req)
+      },
+    ],
     // A booking needs its trip (the contract is built from both). Postgres
     // would refuse anyway, with "Failed query"; this says what to do.
     beforeDelete: [

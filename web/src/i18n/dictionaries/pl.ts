@@ -122,6 +122,16 @@ const pl = {
       companion: 'Z kim jedziesz (opcjonalnie)',
       message: 'Uwagi (opcjonalnie)',
     },
+    source: 'Skąd o nas wiesz? (opcjonalnie)',
+    sourceChoose: '— wybierz —',
+    sources: {
+      google: 'Z Google',
+      instagram: 'Z Instagrama',
+      facebook: 'Z Facebooka',
+      friend: 'Z polecenia znajomych',
+      returning: 'Jechałam / jechałem już z Wami',
+      other: 'Skądinąd',
+    },
     hints: {
       birthDate: 'Wyjazdy są dla osób pełnoletnich.',
       companion: 'Np. imię i nazwisko osoby, z którą chcesz mieszkać w pokoju.',

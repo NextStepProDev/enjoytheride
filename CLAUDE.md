@@ -300,8 +300,9 @@ the panel.
   GDPR. A withdrawable "consent" pretended the trip depended on it. Its words
   `PRIVACY_LINK_TEXT` become the policy's link on the form; the stored text
   stays plain (rule 16). The field is still named `consent`.
-- **The policy quotes the form's labels** („Z kim jedziesz”, „Uwagi”) — a
-  test compares them with the dictionaries. Rename a field, re-read the policy.
+- **The policy quotes the form's labels** („Z kim jedziesz”, „Skąd o nas
+  wiesz?”, „Uwagi”) — a test compares them with the dictionaries. Rename a
+  field, re-read the policy.
 - **Health data** (art. 9): the form does not ask; the "Uwagi" hint says not
   to write it there. Collecting diet/allergies properly needs a separate
   explicit consent — part of the extra fields in `pytania.md`.
@@ -518,6 +519,12 @@ Carried over from `abcwspinania` (its rule number in brackets):
       component given `trip` would put them in the page (seen red in
       `bookings.int.ts` before the guard). REST for visitors is safe (no
       read access to bookings), the server's own queries are not.
+    - **"Skąd o nas wiesz?"** (`source`, 18.12.2026, Agata's wish): an
+      optional list (`BOOKING_SOURCES` in `lib/bookings.ts` — one list for the
+      form, the panel, Agata's email and the export; the visitor's words in
+      the dictionaries' `booking.sources`). An answer off the list is no
+      answer, never an error. It survives anonymisation (the policy says so):
+      alone it names nobody, and it is what the statistics are for.
     - Not yet: retention (stage 4); extra fields — diet, T-shirt, bike
       (waiting for Agata).
 

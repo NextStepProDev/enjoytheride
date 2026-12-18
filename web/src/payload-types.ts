@@ -189,6 +189,10 @@ export interface Booking {
    */
   companion?: string | null;
   /**
+   * Odpowiedź z formularza (nieobowiązkowa) — do liczenia, skąd przychodzą uczestnicy.
+   */
+  source?: ('google' | 'instagram' | 'facebook' | 'friend' | 'returning' | 'other') | null;
+  /**
    * Dieta, rower, pytania — z formularza.
    */
   message?: string | null;
@@ -669,6 +673,7 @@ export interface BookingsSelect<T extends boolean = true> {
   city?: T;
   country?: T;
   companion?: T;
+  source?: T;
   message?: T;
   notes?: T;
   emailIssue?: T;

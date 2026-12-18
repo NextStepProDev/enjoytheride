@@ -191,6 +191,8 @@ export interface BookingNoticeData extends BookingEmailData {
   birthDate: string
   address: string
   companion?: string | null
+  /** "Skąd o nas wiesz?" in the panel's words (`bookingSourceLabel`), or empty. */
+  source?: string | null
   message?: string | null
   /** The booking in the panel. */
   panelUrl: string
@@ -210,6 +212,7 @@ export function bookingNoticeEmail(data: BookingNoticeData): Email {
     ['Adres', data.address],
   ]
   if (data.companion) details.push(['Z kim jedzie', data.companion])
+  if (data.source) details.push(['Skąd o nas wie', data.source])
   if (data.message) details.push(['Uwagi', data.message])
   details.push(['Język', data.lang === 'pl' ? 'polski' : 'angielski'])
   return {

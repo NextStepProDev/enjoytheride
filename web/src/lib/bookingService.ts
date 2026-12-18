@@ -165,6 +165,7 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
         city: values.city,
         country: values.country,
         companion: values.companion || null,
+        source: values.source || null,
         message: values.message || null,
         locale: input.locale,
         price: trip.price,

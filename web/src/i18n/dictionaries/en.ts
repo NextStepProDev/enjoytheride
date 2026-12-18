@@ -116,6 +116,16 @@ const en: Dictionary = {
       companion: 'Who are you travelling with (optional)',
       message: 'Notes (optional)',
     },
+    source: 'How did you hear about us? (optional)',
+    sourceChoose: '— choose —',
+    sources: {
+      google: 'Google',
+      instagram: 'Instagram',
+      facebook: 'Facebook',
+      friend: 'A friend recommended you',
+      returning: 'I have travelled with you before',
+      other: 'Somewhere else',
+    },
     hints: {
       birthDate: 'Our trips are for adults.',
       companion: 'E.g. the name of the person you would like to share a room with.',

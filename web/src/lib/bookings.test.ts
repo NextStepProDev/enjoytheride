@@ -2,7 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { ageOn, checkBooking, birthDateForStorage, parseDay } from '@/lib/bookingForm'
+import en from '@/i18n/dictionaries/en'
+import pl from '@/i18n/dictionaries/pl'
 import {
+  BOOKING_SOURCES,
+  bookingSourceLabel,
   newBookingStatus,
   normalizeEmail,
   placesLeft,
@@ -138,4 +142,22 @@ test('a place comes back when a booking stops holding it on its trip — and onl
   assert.equal(tripWithFreedPlace(on('waitlist'), null), null)
   assert.equal(tripWithFreedPlace(on('waitlist'), on('new')), null)
   assert.equal(tripWithFreedPlace(on('cancelled'), on('cancelled')), null)
+})
+
+test('"Skąd o nas wiesz?": an answer off the list is no answer, never an error', () => {
+  assert.equal(check({ source: 'instagram' }).values.source, 'instagram')
+  assert.equal(check({}).values.source, '', 'not asked = no answer')
+  for (const forged of ['tiktok', 'Instagram', ' google', '<b>']) {
+    const { values, errors } = check({ source: forged })
+    assert.equal(values.source, '', forged)
+    assert.deepEqual(errors, {}, forged)
+  }
+  assert.equal(bookingSourceLabel('friend'), 'polecenie znajomych')
+  assert.equal(bookingSourceLabel(null), '')
+  assert.equal(bookingSourceLabel('gone-from-the-list'), '')
+  // Every answer has a word for Agata and for the visitor in both languages.
+  for (const source of BOOKING_SOURCES) {
+    assert.ok(bookingSourceLabel(source), source)
+    assert.ok(pl.booking.sources[source] && en.booking.sources[source], source)
+  }
 })

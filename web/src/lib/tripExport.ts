@@ -1,7 +1,7 @@
 import type { PayloadRequest } from 'payload'
 
 import { isAdmin } from '@/lib/access'
-import { BOOKING_STATUS_OPTIONS, type BookingStatus } from '@/lib/bookings'
+import { BOOKING_STATUS_OPTIONS, bookingSourceLabel, type BookingStatus } from '@/lib/bookings'
 import { csvCell, csvPhone, toCsv } from '@/lib/csv'
 import type { Booking } from '@/payload-types'
 
@@ -54,6 +54,7 @@ const HEADER = [
   'Miejscowość',
   'Kraj',
   'Z kim jedzie',
+  'Skąd o nas wie',
   'Status',
   'Cena (zł)',
   'Zaliczka (zł)',
@@ -81,6 +82,7 @@ export function bookingRows(bookings: Booking[]): string[][] {
     csvCell(b.city),
     csvCell(b.country),
     csvCell(b.companion),
+    csvCell(bookingSourceLabel(b.source)),
     csvCell(LABEL[b.status as BookingStatus] ?? b.status),
     b.price == null ? '' : String(b.price),
     b.deposit == null ? '' : String(b.deposit),

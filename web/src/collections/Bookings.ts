@@ -4,7 +4,12 @@ import { isAdmin } from '../lib/access'
 import { MAX_LENGTH } from '../lib/bookingForm'
 import { resendConfirmation } from '../lib/bookingEmails'
 import { bookingContract } from '../lib/contractService'
-import { BOOKING_STATUS_OPTIONS, normalizeEmail, tripWithFreedPlace } from '../lib/bookings'
+import {
+  BOOKING_SOURCE_OPTIONS,
+  BOOKING_STATUS_OPTIONS,
+  normalizeEmail,
+  tripWithFreedPlace,
+} from '../lib/bookings'
 import { announceFreedPlace } from '../lib/waitlistNotice'
 
 /**
@@ -259,6 +264,16 @@ export const Bookings: CollectionConfig = {
       label: 'Z kim jedzie',
       maxLength: MAX_LENGTH.companion,
       admin: { description: 'Wpisane przez uczestnika — np. do przydziału pokoi.' },
+    },
+    {
+      name: 'source',
+      type: 'select',
+      label: 'Skąd o nas wie',
+      options: BOOKING_SOURCE_OPTIONS,
+      admin: {
+        description:
+          'Odpowiedź z formularza (nieobowiązkowa) — do liczenia, skąd przychodzą uczestnicy.',
+      },
     },
     {
       name: 'message',

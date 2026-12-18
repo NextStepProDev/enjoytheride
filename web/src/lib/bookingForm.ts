@@ -1,4 +1,4 @@
-import { normalizeEmail } from '@/lib/bookings'
+import { normalizeEmail, parseBookingSource, type BookingSource } from '@/lib/bookings'
 
 /**
  * The booking form's fields and their check — pure, so `node --test` covers
@@ -48,7 +48,11 @@ export const MAX_LENGTH: Record<TextField, number> = {
 export type FieldError =
   'required' | 'tooLong' | 'email' | 'phone' | 'birthDate' | 'adult' | 'consent' | 'terms'
 
-export type BookingValues = Record<TextField, string>
+/**
+ * `source` — "Skąd o nas wiesz?", a list, not a text: an answer off the list
+ * (a tampered form) counts as no answer and never stops a booking.
+ */
+export type BookingValues = Record<TextField, string> & { source: BookingSource | '' }
 
 export interface BookingCheck {
   values: BookingValues
@@ -105,6 +109,7 @@ export function checkBooking(
     }),
   ) as BookingValues
   values.email = normalizeEmail(values.email)
+  values.source = parseBookingSource(read('source'))
 
   const errors: BookingCheck['errors'] = {}
   for (const name of TEXT_FIELDS) {

@@ -4,6 +4,7 @@ import { useActionState, type ReactNode } from 'react'
 
 import type { Dictionary } from '@/i18n/dictionaries/pl'
 import type { BookingState } from '@/lib/bookingAction'
+import { BOOKING_SOURCES } from '@/lib/bookings'
 import { MAX_LENGTH, type TextField } from '@/lib/bookingForm'
 import { HONEYPOT_FIELD, STAMP_FIELD } from '@/lib/formGuard'
 
@@ -207,6 +208,19 @@ export function BookingForm({
       <fieldset className="flex flex-col gap-5">
         <legend className="mb-5 font-display text-[22px] font-bold">{t.more}</legend>
         {field('companion', 'text', true)}
+        <div className="flex flex-col gap-1.5 sm:max-w-sm">
+          <label htmlFor="source" className="font-medium">
+            {t.source}
+          </label>
+          <select id="source" name="source" defaultValue={values.source ?? ''} className={INPUT}>
+            <option value="">{t.sourceChoose}</option>
+            {BOOKING_SOURCES.map((source) => (
+              <option key={source} value={source}>
+                {t.sources[source]}
+              </option>
+            ))}
+          </select>
+        </div>
         {field('message', 'text', true)}
       </fieldset>
 

@@ -34,6 +34,7 @@ function values(changes: Partial<BookingValues> = {}): BookingValues {
     country: 'Polska',
     companion: '',
     message: '',
+    source: '',
     ...changes,
   }
 }
@@ -176,7 +177,7 @@ test('bookings: emails — the participant in their language, Agata with the det
     data: { title: `Test trip ${tag}` },
     overrideAccess: true,
   })
-  const result = await book(trip.id, {}, 'en' as 'pl')
+  const result = await book(trip.id, { source: 'friend' }, 'en' as 'pl')
   assert.equal(result.kind, 'created')
   if (result.kind !== 'created') return
 
@@ -201,6 +202,7 @@ test('bookings: emails — the participant in their language, Agata with the det
   assert.equal(notice.replyTo, result.booking.email)
   assert.match(notice.text, /01\.03\.1990/)
   assert.match(notice.text, /ul\. Długa 5, 00-001 Warszawa, Polska/)
+  assert.match(notice.text, /Skąd o nas wie: polecenie znajomych/)
   assert.match(notice.text, new RegExp(`/admin/collections/bookings/${result.booking.id}`))
 })
 
@@ -288,7 +290,10 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
   // The dictionary travels to the form as a prop, so EVERY message is in the
   // page's data whatever happened — assert the rendered elements instead.
   // A minor and no consent: nothing saved, the errors shown.
-  const wrong = { ...values({ birthDate: '2015-01-01' }) } as Record<string, string>
+  const wrong = { ...values({ birthDate: '2015-01-01', source: 'facebook' }) } as Record<
+    string,
+    string
+  >
   // `fixOrphans` binds one-letter words with a no-break space ("W\u00A0dniu").
   const refused = (await (await send(wrong)).text()).replaceAll('\u00A0', ' ')
   assert.match(
@@ -300,16 +305,18 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
     /<p id="consent-error"[^>]*>Bez tego potwierdzenia nie możemy przyjąć zapisu\./,
   )
   assert.match(refused, /value="2015-01-01"/, 'the form forgot what was typed')
+  assert.match(refused, /<option value="facebook" selected=""/, 'the form forgot the answer')
   assert.ok(!refused.includes('role="status"'), 'a thank-you for a refused booking')
   assert.equal((await bookingsOf(trip.id)).length, 0)
 
-  const good = { ...values(), consent: 'on' } as Record<string, string>
+  const good = { ...values(), consent: 'on', source: 'instagram' } as Record<string, string>
   const answer = (await (await send(good)).text()).replaceAll('<!-- -->', '')
   assert.match(answer, /<div role="status"[^>]*><h2[^>]*>Dziękujemy — zapis przyjęty!<\/h2>/)
   assert.ok(!answer.includes('id="firstName"'), 'the form is still there')
   const [saved] = await bookingsOf(trip.id)
   assert.ok(saved, 'nothing saved')
   assert.equal(saved.email, good.email)
+  assert.equal(saved.source, 'instagram', '"Skąd o nas wiesz?" not saved')
   assert.ok(
     (saved.consentText ?? '').startsWith(
       `[${BOOKING_CONSENT_VERSION} pl] Zapoznałem(-am) się z polityką prywatności.`,
@@ -487,7 +494,11 @@ test('bookings: a trip never carries its bookings outside the panel', async () =
 test('bookings: the trip list for Excel — panel only, places first, nothing runs as a formula', async () => {
   const trip = await makeTrip(true, { places: 1 })
   dropBookingsOf(trip.id)
-  const first = await book(trip.id, { firstName: 'Żaneta', lastName: '=HYPERLINK("x")' })
+  const first = await book(trip.id, {
+    firstName: 'Żaneta',
+    lastName: '=HYPERLINK("x")',
+    source: 'returning',
+  })
   assert.equal(first.kind, 'created')
   // Booked BEFORE the waiting list, then cancelled: listed last all the same.
   const gone = await book(trip.id, { firstName: 'Zrezygnowała' })
@@ -520,6 +531,8 @@ test('bookings: the trip list for Excel — panel only, places first, nothing ru
   assert.equal(lines.length, 4)
   assert.match(lines[1]!, /^1;Żaneta;"'=HYPERLINK\(""x""\)";01\.03\.1990;="/)
   assert.match(lines[1]!, /;zgłoszony;/)
+  assert.match(lines[0]!, /;Z kim jedzie;Skąd o nas wie;Status;/)
+  assert.match(lines[1]!, /;już z nami jechał\(a\);zgłoszony;/)
   assert.match(lines[2]!, /^2;Rezerwowa;.*;lista rezerwowa;/)
   assert.match(lines[3]!, /^3;Zrezygnowała;.*;rezygnacja;/)
 

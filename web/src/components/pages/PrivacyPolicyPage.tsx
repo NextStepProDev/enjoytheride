@@ -145,6 +145,13 @@ function PolicyPl({ c }: { c: Controller }) {
             zorganizowaniu wyjazdu zgodnie z Waszą prośbą (art. 6 ust. 1 lit. f RODO).
           </li>
           <li>
+            <strong>Skąd o nas wiesz.</strong> Jeśli w polu „Skąd o nas wiesz?” wybierzesz
+            odpowiedź, użyjemy jej tylko w zbiorczych zestawieniach — żeby wiedzieć, które sposoby
+            docierania do uczestników (np. reklamy, media społecznościowe, polecenia) działają. Nie
+            łączymy jej z danymi z innych źródeł ani nie przekazujemy nikomu. Podstawa: nasz prawnie
+            uzasadniony interes w ocenie skuteczności promocji (art. 6 ust. 1 lit. f RODO).
+          </li>
+          <li>
             <strong>Informacje o zdrowiu.</strong> Nie prosimy o nie w formularzu i prosimy nie
             wpisywać ich w polu „Uwagi” (np. alergii, chorób, przyjmowanych leków) — jeśli będą
             potrzebne, ustalimy je osobno. Zwykłe preferencje żywieniowe (np. dieta wegetariańska)
@@ -200,7 +207,7 @@ function PolicyPl({ c }: { c: Controller }) {
         <p>
           Podanie danych w formularzu jest dobrowolne, ale niezbędne do przyjęcia zapisu i zawarcia
           umowy — bez nich nie możemy zapisać Cię na wyjazd. Podanie danych w polach „Z kim
-          jedziesz” i „Uwagi” jest w pełni dobrowolne.
+          jedziesz”, „Skąd o nas wiesz?” i „Uwagi” jest w pełni dobrowolne.
         </p>
       </Section>
 
@@ -250,7 +257,8 @@ function PolicyPl({ c }: { c: Controller }) {
         <p>
           Jeśli przetwarzanie opiera się na Twojej zgodzie, kończy się z chwilą jej wycofania. Gdy
           okres przechowywania zapisu się kończy, system automatycznie usuwa z niego dane osobowe —
-          zostaje tylko anonimowa informacja o wyjeździe, statusie i kwocie, do statystyk.
+          zostaje tylko anonimowa informacja o wyjeździe, statusie, kwocie i odpowiedzi „Skąd o nas
+          wiesz?”, do statystyk.
         </p>
       </Section>
 
@@ -491,6 +499,13 @@ function PolicyEn({ c }: { c: Controller }) {
             organising the trip as you both asked (Art. 6(1)(f) GDPR).
           </li>
           <li>
+            <strong>How you heard about us.</strong> If you choose an answer under “How did you hear
+            about us?”, we use it only in totals — to learn which ways of reaching participants
+            (e.g. ads, social media, recommendations) work. We do not combine it with data from
+            other sources or pass it to anyone. Legal basis: our legitimate interest in assessing
+            how well our promotion works (Art. 6(1)(f) GDPR).
+          </li>
+          <li>
             <strong>Health information.</strong> The form does not ask for it, and please do not
             write it in the “Notes” field (e.g. allergies, conditions, medication) — if it is
             needed, we will arrange it separately. Ordinary food preferences (e.g. a vegetarian
@@ -542,8 +557,8 @@ function PolicyEn({ c }: { c: Controller }) {
         </List>
         <p>
           Giving the data in the form is voluntary but necessary to take your booking and conclude
-          the contract — without it we cannot book you on a trip. The “Who are you travelling with”
-          and “Notes” fields are entirely optional.
+          the contract — without it we cannot book you on a trip. The “Who are you travelling with”,
+          “How did you hear about us?” and “Notes” fields are entirely optional.
         </p>
       </Section>
 
@@ -593,7 +608,8 @@ function PolicyEn({ c }: { c: Controller }) {
         <p>
           Processing based on your consent ends when you withdraw it. When a booking’s retention
           period ends, the system removes the personal data from it automatically — only an
-          anonymous record of the trip, status and amount stays, for statistics.
+          anonymous record of the trip, status, amount and the answer to “How did you hear about
+          us?” stays, for statistics.
         </p>
       </Section>
 

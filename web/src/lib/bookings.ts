@@ -23,6 +23,43 @@ export const BOOKING_STATUS_OPTIONS = [
 ] satisfies { label: string; value: BookingStatus }[]
 
 /**
+ * "Skąd o nas wiesz?" (Agata, 18.12.2026) — an optional answer on the form,
+ * for counting which way of reaching people works. One list for the form,
+ * the panel, the email to Agata and the export; the visitor's wording of
+ * each answer is in the dictionaries (`booking.sources`).
+ */
+export const BOOKING_SOURCES = [
+  'google',
+  'instagram',
+  'facebook',
+  'friend',
+  'returning',
+  'other',
+] as const
+
+export type BookingSource = (typeof BOOKING_SOURCES)[number]
+
+/** For the panel, the email to Agata and the export — Agata reads these. */
+export const BOOKING_SOURCE_OPTIONS = [
+  { label: 'Google', value: 'google' },
+  { label: 'Instagram', value: 'instagram' },
+  { label: 'Facebook', value: 'facebook' },
+  { label: 'polecenie znajomych', value: 'friend' },
+  { label: 'już z nami jechał(a)', value: 'returning' },
+  { label: 'inne', value: 'other' },
+] satisfies { label: string; value: BookingSource }[]
+
+/** The panel's word for an answer, or '' for none (or one no longer on the list). */
+export function bookingSourceLabel(source: string | null | undefined): string {
+  return BOOKING_SOURCE_OPTIONS.find((o) => o.value === source)?.label ?? ''
+}
+
+/** A value the form sent, if it is one of the answers — anything else is no answer. */
+export function parseBookingSource(raw: unknown): BookingSource | '' {
+  return (BOOKING_SOURCES as readonly unknown[]).includes(raw) ? (raw as BookingSource) : ''
+}
+
+/**
  * Bookings that TAKE A PLACE. The waiting list waits for one and a
  * cancellation gave one back — neither counts against the trip's places.
  */

@@ -87,8 +87,9 @@ test('privacy: the policy names the controller from the panel, in both languages
     ['en', '/en/privacy-policy', '“', '”'],
   ] as const) {
     const html = await text(path)
-    for (const field of ['companion', 'message'] as const) {
-      const label = getDictionary(lang).booking.fields[field].replace(/\s*\(.*\)$/, '')
+    const { booking } = getDictionary(lang)
+    for (const text of [booking.fields.companion, booking.fields.message, booking.source]) {
+      const label = text.replace(/\s*\(.*\)$/, '')
       assert.ok(html.includes(`${open}${label}${close}`), `${path}: no ${open}${label}${close}`)
     }
   }

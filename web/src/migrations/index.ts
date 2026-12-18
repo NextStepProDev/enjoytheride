@@ -5,6 +5,7 @@ import * as migration_20261217_170535_editable_pages from './20261217_170535_edi
 import * as migration_20261217_183816_trip_design_fields from './20261217_183816_trip_design_fields';
 import * as migration_20261217_235735_page_drafts from './20261217_235735_page_drafts';
 import * as migration_20261218_012153_home_page from './20261218_012153_home_page';
+import * as migration_20261218_014532_about_second_photo from './20261218_014532_about_second_photo';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261218_012153_home_page.up,
     down: migration_20261218_012153_home_page.down,
-    name: '20261218_012153_home_page'
+    name: '20261218_012153_home_page',
+  },
+  {
+    up: migration_20261218_014532_about_second_photo.up,
+    down: migration_20261218_014532_about_second_photo.down,
+    name: '20261218_014532_about_second_photo'
   },
 ];

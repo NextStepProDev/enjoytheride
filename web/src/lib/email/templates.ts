@@ -272,3 +272,48 @@ export function broadcastEmail(lang: Locale, data: BroadcastEmailData): Email {
     }),
   }
 }
+
+// --- The waiting list ------------------------------------------------------------
+
+export interface PlaceFreedData {
+  tripTitle: string
+  startDate: string
+  endDate: string
+  placesLeft: number
+  /** In order of booking — the first one is next in line. */
+  waiting: { name: string; phone: string | null; email: string | null }[]
+  /** The trip in the panel — its "Zapisy" tab lists everyone. */
+  panelUrl: string
+}
+
+/**
+ * To Agata: a place freed up on a trip with a waiting list (from
+ * abcwspinania, decided 18.12.2026). Nobody is moved up automatically — she
+ * may want to call first; changing a status sends the participant nothing,
+ * so she tells the person herself.
+ */
+export function placeFreedEmail(data: PlaceFreedData): Email {
+  const dates = formatDateRange('pl', data.startDate, data.endDate)
+  const details: [string, string][] = [
+    ['Wyjazd', data.tripTitle],
+    ['Termin', dates],
+    ['Wolne miejsca', String(data.placesLeft)],
+    ...data.waiting.map((w, i): [string, string] => [
+      `${i + 1}. na liście`,
+      [w.name, w.phone, w.email].filter(Boolean).join(', '),
+    ]),
+  ]
+  return {
+    subject: `Zwolniło się miejsce: ${data.tripTitle}, ${dates}`.replace(/\s+/g, ' ').trim(),
+    ...renderEmail({
+      lang: 'pl',
+      heading: 'Zwolniło się miejsce',
+      paragraphs: [
+        'Na tym wyjeździe jest wolne miejsce, a na liście rezerwowej czekają osoby — w kolejności zapisu. Nikt nie jest przesuwany sam: wybierz, kogo wpisać, i zmień tej osobie status z „lista rezerwowa” na „zgłoszony”.',
+        'Zmiana statusu nie wysyła uczestnikowi maila — daj tej osobie znać sama (telefon albo odpowiedź na jej mail).',
+      ],
+      details,
+      action: { label: 'Otwórz wyjazd w panelu', href: data.panelUrl },
+    }),
+  }
+}

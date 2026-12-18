@@ -67,3 +67,32 @@ export function newBookingStatus(
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase()
 }
+
+interface PlaceHolder {
+  status?: string | null
+  /** The trip's id, or the trip itself when populated. */
+  trip?: number | { id: number } | null
+}
+
+const tripIdOf = (trip: PlaceHolder['trip']): number | null =>
+  typeof trip === 'number' ? trip : (trip?.id ?? null)
+
+const holdsPlace = (b: PlaceHolder | null | undefined): boolean =>
+  Boolean(b?.status && (ACTIVE_STATUSES as readonly string[]).includes(b.status))
+
+/**
+ * The trip that got a place back from this change of a booking, or null —
+ * for the "Zwolniło się miejsce" email to Agata (`lib/waitlistNotice.ts`,
+ * from abcwspinania). A place comes back when a booking that held one stops
+ * holding it there: a cancellation, a move to the waiting list, a move to
+ * another trip, a deletion (`after` = null). A new booking frees nothing.
+ */
+export function tripWithFreedPlace(
+  before: PlaceHolder | null | undefined,
+  after: PlaceHolder | null,
+): number | null {
+  if (!before || !holdsPlace(before)) return null
+  const trip = tripIdOf(before.trip)
+  if (after && holdsPlace(after) && tripIdOf(after.trip) === trip) return null
+  return trip
+}

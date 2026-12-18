@@ -4,7 +4,8 @@ import { isAdmin } from '../lib/access'
 import { MAX_LENGTH } from '../lib/bookingForm'
 import { resendConfirmation } from '../lib/bookingEmails'
 import { bookingContract } from '../lib/contractService'
-import { BOOKING_STATUS_OPTIONS, normalizeEmail } from '../lib/bookings'
+import { BOOKING_STATUS_OPTIONS, normalizeEmail, tripWithFreedPlace } from '../lib/bookings'
+import { announceFreedPlace } from '../lib/waitlistNotice'
 
 /**
  * Bookings — stage 2 (18.12.2026). ONE PERSON = ONE BOOKING: a couple books
@@ -87,6 +88,22 @@ export const Bookings: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    // "Zwolniło się miejsce" to Agata when a booking stops holding a place
+    // and someone waits (`lib/waitlistNotice.ts`, from abcwspinania). The
+    // retention sweep writes through the adapter and wakes neither hook.
+    afterChange: [
+      async ({ doc, previousDoc, operation, req }) => {
+        if (operation !== 'update') return
+        const tripId = tripWithFreedPlace(previousDoc, doc)
+        if (tripId) await announceFreedPlace(req.payload, tripId, req)
+      },
+    ],
+    afterDelete: [
+      async ({ doc, req }) => {
+        const tripId = tripWithFreedPlace(doc, null)
+        if (tripId) await announceFreedPlace(req.payload, tripId, req)
+      },
+    ],
     beforeChange: [
       async ({ data, operation, req }) => {
         if (typeof data.email === 'string') data.email = normalizeEmail(data.email) || null

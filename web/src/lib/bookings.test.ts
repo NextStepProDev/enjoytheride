@@ -2,7 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { ageOn, checkBooking, birthDateForStorage, parseDay } from '@/lib/bookingForm'
-import { newBookingStatus, normalizeEmail, placesLeft, tripBookingStatus } from '@/lib/bookings'
+import {
+  newBookingStatus,
+  normalizeEmail,
+  placesLeft,
+  tripBookingStatus,
+  tripWithFreedPlace,
+} from '@/lib/bookings'
 import {
   BOOKING_CONSENT_VERSION,
   bookingConsentForStorage,
@@ -115,4 +121,21 @@ test('the clause points at the privacy policy and does not rest the booking on c
     assert.doesNotMatch(text, /wyrażam zgodę|I agree to the processing|withdraw/i, lang)
   }
   assert.notEqual(BOOKING_CONSENT_VERSION, '2026-12-18', 'the wording changed: a new version')
+})
+
+test('a place comes back when a booking stops holding it on its trip — and only then', () => {
+  const on = (status: string, trip: number | { id: number } = 7) => ({ status, trip })
+  // Cancellation, waiting list, deletion: trip 7 has a place again.
+  assert.equal(tripWithFreedPlace(on('deposit'), on('cancelled')), 7)
+  assert.equal(tripWithFreedPlace(on('new'), on('waitlist')), 7)
+  assert.equal(tripWithFreedPlace(on('paid'), null), 7)
+  // Moved to another trip: the OLD one has the place.
+  assert.equal(tripWithFreedPlace(on('new'), on('new', 8)), 7)
+  // Still holding it (status moves along the path, a populated trip): nothing.
+  assert.equal(tripWithFreedPlace(on('new'), on('deposit', { id: 7 })), null)
+  // It never held one: a new booking, a waiting-list entry deleted or promoted.
+  assert.equal(tripWithFreedPlace(null, on('new')), null)
+  assert.equal(tripWithFreedPlace(on('waitlist'), null), null)
+  assert.equal(tripWithFreedPlace(on('waitlist'), on('new')), null)
+  assert.equal(tripWithFreedPlace(on('cancelled'), on('cancelled')), null)
 })

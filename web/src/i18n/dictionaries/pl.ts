@@ -37,6 +37,8 @@ const pl = {
     gallery: 'Zdjęcia',
     facts: 'Najważniejsze informacje',
     past: 'Ten wyjazd już się odbył. Aktualne terminy znajdziesz na liście wyjazdów.',
+    dates: 'Termin',
+    details: 'Zobacz szczegóły',
     pricePerPerson: 'Cena za osobę',
     onBooking: 'przy zapisie',
     included: 'W cenie',

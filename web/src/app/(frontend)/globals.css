@@ -25,7 +25,8 @@
   --color-on-ink-muted: #b8ae9f;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-display: var(--font-archivo), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --radius-card: 6px;
   --radius-field: 10px;
@@ -45,9 +46,33 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: -0.02em;
     text-wrap: balance;
+  }
+
+  /* The display face is Archivo EXPANDED: the width comes from its `wdth`
+     axis, so every use of the face (headings and `font-display` — prices,
+     the logo) asks for it. */
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-stretch: 125%;
+  }
+
+  /* A long Polish word is wide at this stretch: a heading longer than the
+     screen breaks rather than pushing the page sideways (a 19-letter word in
+     a trip's title made a 390 px phone 473 px wide). `anywhere`, not
+     `break-word`: only it lowers the min-content width, and headings sit in
+     flex items, which never shrink below it. Headings only — a price
+     (`font-display`) must never break inside the number. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    overflow-wrap: anywhere;
   }
 
   a:focus-visible,
@@ -58,10 +83,12 @@
   }
 }
 
-/* The small uppercase line above a heading ("Szosa · Dolomity"). */
+/* The small uppercase label ("Szosa · Dolomity", "Termin", a booking status):
+   the monospaced face with wide tracking. */
 @utility eyebrow {
+  font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.14em;
   line-height: 1.3;
   text-transform: uppercase;

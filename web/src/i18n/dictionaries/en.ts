@@ -34,6 +34,8 @@ const en: Dictionary = {
     gallery: 'Photos',
     facts: 'Key facts',
     past: 'This trip has already taken place. Current dates are on the trips list.',
+    dates: 'Dates',
+    details: 'See details',
     pricePerPerson: 'Price per person',
     onBooking: 'when booking',
     included: 'Included',

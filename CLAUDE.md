@@ -33,7 +33,9 @@ are not in the repo.
 
 Design: **in progress** (17.12.2026) — a Claude Design project ("Enjoy the
 Ride — strona www", the owner's claude.ai account): warm neutral base, ONE
-accent, Bricolage Grotesque headings + Inter text. Done in code: tokens
+accent; headings in Archivo Expanded (replaced the design's Bricolage
+Grotesque on 18.12.2026, after the reference sites the owner picked), text in
+Inter, small labels in JetBrains Mono. Done in code: tokens
 (`app/(frontend)/globals.css`), header with the phone menu, footer, trip card,
 list and page. Still a placeholder: the home page (hero video comes mid-January)
 and the content pages' own layouts. The accent waits for Agata's logo — see
@@ -397,7 +399,16 @@ design's other candidates were forest `#2E6A4E` / `#1F4C37` and Adriatic
 file's comment (white on accent and accent-dark on `bg` must stay ≥ 4.5:1).
 Base: `bg` `#FAF7F2`, `surface` `#F2ECE3`, `line` `#DDD4C6`, `muted`
 `#5C554C`, `ink` `#1E1B17`. Radii: 6 px photos and cards, 10 px form fields,
-full pills for buttons and labels. Utilities: `eyebrow`, `btn`, `link-more`.
+full pills for buttons and labels. Utilities: `eyebrow` (the monospaced
+uppercase label), `btn`, `link-more`.
+
+Faces (`[lang]/layout.tsx`, all through `next/font` with `latin-ext`):
+**Archivo with its `wdth` axis** for `h1`–`h4` and `font-display` — the base
+layer sets `font-stretch: 125%` on both; drop the axis and every heading
+silently goes back to normal width. Headings (not prices) also get
+`overflow-wrap: anywhere`: at this width one long word in a trip's title
+pushed a 390 px phone sideways (measured 18.12.2026). Inter for text,
+JetBrains Mono for `eyebrow`.
 
 Screenshots for a look: headless Chrome's window is at least 500 px wide, so
 `--window-size=390,…` renders at 500 and crops — use the DevTools protocol

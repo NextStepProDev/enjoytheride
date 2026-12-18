@@ -16,24 +16,31 @@ import { CoverImage } from './CoverImage'
 import { tripEyebrow, TripStatus } from './TripStatus'
 
 /**
- * A trip on a list (design 17.12.2026): no frame or shadow — a 4:3 photo with
- * the booking status on it, then kind · region, name, dates and numbers, and
- * the price under a line. Editorial, not a shop tile.
+ * A trip on a list (18.12.2026, after the reference sites Agata picked): no
+ * frame or shadow — a 4:3 photo with the booking status on it, kind · region,
+ * the name, then the facts as rows under hairlines (dates, route, price),
+ * each with a monospaced label, the price in the display face.
  *
  * The whole card is clickable, but the only link is the name (stretched over
  * the card with `after:`), so a screen reader hears one link with the trip's
- * name rather than the whole card read out as a link text.
+ * name rather than the whole card read out as a link text. "See details" is
+ * therefore a picture of a link, hidden from screen readers.
  * Lists only show trips that have not ended, hence `ended={false}`.
  */
 export function TripCard({ trip, lang }: { trip: Trip; lang: Locale }) {
   const t = getDictionary(lang).trips
   const eyebrow = tripEyebrow(trip, lang)
-  const numbers = [
-    formatDateRange(lang, trip.startDate, trip.endDate),
-    formatDayCount(lang, tripDays(trip.startDate, trip.endDate)),
+  const route = [
     typeof trip.distanceKm === 'number' ? formatMeasure(lang, trip.distanceKm, 'km') : null,
     typeof trip.elevationGainM === 'number' ? formatMeasure(lang, trip.elevationGainM, 'm') : null,
   ].filter(Boolean)
+  const rows: [label: string, value: string][] = [
+    [
+      t.dates,
+      `${formatDateRange(lang, trip.startDate, trip.endDate)} · ${formatDayCount(lang, tripDays(trip.startDate, trip.endDate))}`,
+    ],
+    ...(route.length > 0 ? [[t.route, route.join(' · ')] as [string, string]] : []),
+  ]
 
   return (
     <article className="group relative flex flex-col gap-[18px]">
@@ -45,9 +52,9 @@ export function TripCard({ trip, lang }: { trip: Trip; lang: Locale }) {
         />
         <TripStatus trip={trip} lang={lang} ended={false} className="absolute top-3.5 left-3.5" />
       </div>
-      <div className="flex flex-col gap-2">
-        {eyebrow && <p className="eyebrow text-muted">{eyebrow}</p>}
-        <h2 className="text-[26px] leading-tight group-hover:text-accent-dark">
+      <div className="flex flex-col">
+        {eyebrow && <p className="eyebrow mb-2 text-muted">{eyebrow}</p>}
+        <h2 className="mb-4 text-[24px] leading-tight group-hover:text-accent-dark">
           <Link
             href={localePath(lang, tripPaths(trip.slug)[lang])}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-card focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
@@ -55,12 +62,25 @@ export function TripCard({ trip, lang }: { trip: Trip; lang: Locale }) {
             {trip.title}
           </Link>
         </h2>
-        <p className="text-[15px] text-muted">{numbers.join(' · ')}</p>
-        <p className="mt-1.5 flex items-baseline justify-between gap-3 border-t border-line pt-3.5">
-          <span className="text-[15px] text-muted">{t.pricePerPerson}</span>
-          <span className="font-display text-[22px] font-semibold">
-            {formatPrice(lang, trip.price)}
-          </span>
+        <dl>
+          {rows.map(([label, value]) => (
+            <div
+              key={label}
+              className="flex items-baseline justify-between gap-4 border-t border-line py-2.5"
+            >
+              <dt className="eyebrow shrink-0 text-muted">{label}</dt>
+              <dd className="text-right text-[15px]">{value}</dd>
+            </div>
+          ))}
+          <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
+            <dt className="eyebrow shrink-0 text-muted">{t.pricePerPerson}</dt>
+            <dd className="font-display text-[24px] font-bold whitespace-nowrap">
+              {formatPrice(lang, trip.price)}
+            </dd>
+          </div>
+        </dl>
+        <p aria-hidden="true" className="mt-3 font-semibold text-accent-dark">
+          {t.details} →
         </p>
       </div>
     </article>

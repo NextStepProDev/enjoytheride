@@ -68,6 +68,8 @@ export interface Config {
   blocks: {};
   collections: {
     bookings: Booking;
+    broadcasts: Broadcast;
+    'broadcast-deliveries': BroadcastDelivery;
     trips: Trip;
     media: Media;
     'gallery-photos': GalleryPhoto;
@@ -78,12 +80,17 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
+    broadcasts: {
+      deliveries: 'broadcast-deliveries';
+    };
     trips: {
       bookings: 'bookings';
     };
   };
   collectionsSelect: {
     bookings: BookingsSelect<false> | BookingsSelect<true>;
+    broadcasts: BroadcastsSelect<false> | BroadcastsSelect<true>;
+    'broadcast-deliveries': BroadcastDeliveriesSelect<false> | BroadcastDeliveriesSelect<true>;
     trips: TripsSelect<false> | TripsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'gallery-photos': GalleryPhotosSelect<false> | GalleryPhotosSelect<true>;
@@ -374,6 +381,92 @@ export interface Media {
   };
 }
 /**
+ * Wiadomości do uczestników: zapisanych na jeden wyjazd albo wszystkich z nadchodzącymi wyjazdami. Zapisz, wyślij próbnie do siebie, potem „Wyślij”. Gdy Brevo wyczerpie dzienny limit, wysyłka czeka i co godzinę próbuje dalej — sama. Tylko sprawy organizacyjne wyjazdów: reklama nowych wyjazdów wymaga osobnej zgody (newsletter — jeszcze go nie ma).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "broadcasts".
+ */
+export interface Broadcast {
+  id: number;
+  subject: string;
+  /**
+   * Na górze maila pojawi się temat jako nagłówek, na dole — skąd ktoś ma tę wiadomość. Odpowiedzi trafiają na Twoją skrzynkę.
+   */
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  subjectEn?: string | null;
+  contentEn?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  audience: 'trip' | 'upcoming';
+  trip?: (number | null) | Trip;
+  /**
+   * Domyślnie wiadomość dostają tylko osoby z miejscem. Zaznacz np. przy odwołaniu wyjazdu albo zmianie dat.
+   */
+  includeWaitlist?: boolean | null;
+  status: 'draft' | 'sending' | 'sent';
+  copyUnreviewed?: boolean | null;
+  recipientsCount?: number | null;
+  sentCount?: number | null;
+  failedCount?: number | null;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  pausedUntil?: string | null;
+  lastError?: string | null;
+  /**
+   * Lista ustalona w chwili „Wyślij” — kto zapisze się później, tej wiadomości nie dostanie.
+   */
+  deliveries?: {
+    docs?: (number | BroadcastDelivery)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "broadcast-deliveries".
+ */
+export interface BroadcastDelivery {
+  id: number;
+  broadcast: number | Broadcast;
+  email: string;
+  language?: ('pl' | 'en') | null;
+  status: 'pending' | 'sent' | 'failed';
+  attempts?: number | null;
+  nextAttemptAt?: string | null;
+  sentAt?: string | null;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Zdjęcia na podstronie „Galeria”, najnowsze u góry. Możesz wgrać wiele naraz. Uwaga: zapisane przycięcie zastępuje oryginał — żeby go odzyskać, trzeba wgrać zdjęcie ponownie. Pliki JPG, PNG, WebP lub AVIF. Zdjęcie z iPhone’a w formacie HEIC najpierw zapisz jako JPG (np. „Eksportuj” w Zdjęciach na Macu) — HEIC pokazuje tylko Safari.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -463,6 +556,14 @@ export interface PayloadLockedDocument {
         value: number | Booking;
       } | null)
     | ({
+        relationTo: 'broadcasts';
+        value: number | Broadcast;
+      } | null)
+    | ({
+        relationTo: 'broadcast-deliveries';
+        value: number | BroadcastDelivery;
+      } | null)
+    | ({
         relationTo: 'trips';
         value: number | Trip;
       } | null)
@@ -550,6 +651,47 @@ export interface BookingsSelect<T extends boolean = true> {
   consentDate?: T;
   termsVersion?: T;
   anonymizedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "broadcasts_select".
+ */
+export interface BroadcastsSelect<T extends boolean = true> {
+  subject?: T;
+  content?: T;
+  subjectEn?: T;
+  contentEn?: T;
+  audience?: T;
+  trip?: T;
+  includeWaitlist?: T;
+  status?: T;
+  copyUnreviewed?: T;
+  recipientsCount?: T;
+  sentCount?: T;
+  failedCount?: T;
+  startedAt?: T;
+  finishedAt?: T;
+  pausedUntil?: T;
+  lastError?: T;
+  deliveries?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "broadcast-deliveries_select".
+ */
+export interface BroadcastDeliveriesSelect<T extends boolean = true> {
+  broadcast?: T;
+  email?: T;
+  language?: T;
+  status?: T;
+  attempts?: T;
+  nextAttemptAt?: T;
+  sentAt?: T;
+  error?: T;
   updatedAt?: T;
   createdAt?: T;
 }

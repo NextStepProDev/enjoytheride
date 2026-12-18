@@ -226,3 +226,49 @@ export function bookingNoticeEmail(data: BookingNoticeData): Email {
     }),
   }
 }
+
+// --- Broadcasts (stage 6) ----------------------------------------------------------
+
+/** Why this person got a broadcast — the note under it. */
+export type BroadcastReason = { kind: 'trip'; label: string } | { kind: 'upcoming' }
+
+const BROADCAST_NOTE: Record<Locale, { trip: (label: string) => string; upcoming: string }> = {
+  pl: {
+    trip: (label) =>
+      `Dostajesz tę wiadomość, bo masz zapis na wyjazd: ${label}. Odpowiedź na nią trafi wprost do nas.`,
+    upcoming: `Dostajesz tę wiadomość, bo masz zapis na nadchodzący wyjazd ${BRAND}. Odpowiedź na nią trafi wprost do nas.`,
+  },
+  en: {
+    trip: (label) =>
+      `You are receiving this because you are booked on the trip: ${label}. Replies come straight to us.`,
+    upcoming: `You are receiving this because you are booked on an upcoming trip with ${BRAND}. Replies come straight to us.`,
+  },
+}
+
+export interface BroadcastEmailData {
+  subject: string
+  /** Rendered by `renderRichText` (`email/richText.ts`) — escaped there. */
+  body: { html: string; text: string }
+  reason: BroadcastReason
+}
+
+/** A message Agata writes in the panel ("Wysyłki") to the participants. */
+export function broadcastEmail(lang: Locale, data: BroadcastEmailData): Email {
+  const note =
+    data.reason.kind === 'trip'
+      ? BROADCAST_NOTE[lang].trip(data.reason.label)
+      : BROADCAST_NOTE[lang].upcoming
+  // A subject is one line — a line break typed into it would be a header injection risk.
+  const subject = data.subject.replace(/\s+/g, ' ').trim()
+  return {
+    subject,
+    ...renderEmail({
+      lang,
+      preheader: data.body.text.slice(0, 120),
+      heading: subject,
+      paragraphs: [],
+      body: data.body,
+      note,
+    }),
+  }
+}

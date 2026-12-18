@@ -1,0 +1,304 @@
+import assert from 'node:assert/strict'
+
+import { sendBookingEmails } from '@/lib/bookingEmails'
+import type { BookingValues } from '@/lib/bookingForm'
+import { createBooking } from '@/lib/bookingService'
+import type { Booking } from '@/payload-types'
+
+import { cleanup, email, http, makeTrip, outbox, payload, tag, test } from './harness'
+
+/**
+ * Bookings (stage 2): the transaction that counts places under a lock
+ * (`lib/bookingService.ts`), the emails after it, the form's page, and one
+ * booking sent through the real form the way a browser without JavaScript
+ * sends it.
+ */
+
+const DAY = 86_400_000
+
+let person = 0
+
+function values(changes: Partial<BookingValues> = {}): BookingValues {
+  person += 1
+  return {
+    firstName: 'Anna',
+    lastName: `Testowa ${tag}`,
+    email: email(`booking-${person}`),
+    phone: '+48 600 100 200',
+    birthDate: '1990-03-01',
+    street: 'ul. Długa 5',
+    postalCode: '00-001',
+    city: 'Warszawa',
+    country: 'Polska',
+    companion: '',
+    message: '',
+    ...changes,
+  }
+}
+
+/** Every booking of a trip, deleted before the trip (cleanups run newest first). */
+function dropBookingsOf(tripId: number) {
+  cleanup(() =>
+    payload.delete({
+      collection: 'bookings',
+      where: { trip: { equals: tripId } },
+      overrideAccess: true,
+    }),
+  )
+}
+
+async function book(tripId: number, changes: Partial<BookingValues> = {}, locale = 'pl' as const) {
+  return createBooking(payload, {
+    tripId,
+    values: values(changes),
+    locale,
+    consentText: `[test] zgoda ${tag}`,
+    termsVersion: null,
+  })
+}
+
+async function bookingsOf(tripId: number): Promise<Booking[]> {
+  return (
+    await payload.find({
+      collection: 'bookings',
+      where: { trip: { equals: tripId } },
+      sort: 'createdAt',
+      limit: 100,
+      depth: 0,
+      overrideAccess: true,
+    })
+  ).docs
+}
+
+test('bookings: a booking keeps the person, the consent and the price of the day', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const result = await book(trip.id, { email: `  Anna.${tag}@Example.INVALID ` })
+  assert.equal(result.kind, 'created')
+  const [saved] = await bookingsOf(trip.id)
+  assert.ok(saved)
+  assert.equal(saved.status, 'new')
+  assert.equal(saved.email, `anna.${tag}@example.invalid`.toLowerCase())
+  assert.equal(saved.fullName, `Anna Testowa ${tag}`)
+  assert.equal(saved.consentText, `[test] zgoda ${tag}`)
+  assert.equal(saved.birthDate?.slice(0, 10), '1990-03-01')
+  assert.equal(saved.price, 4990)
+  assert.equal(saved.deposit, 1000)
+
+  // A later price change does not touch what this person agreed to pay.
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    data: { price: 5990 },
+    overrideAccess: true,
+  })
+  const again = await payload.findByID({
+    collection: 'bookings',
+    id: saved.id,
+    depth: 0,
+    overrideAccess: true,
+  })
+  assert.equal(again.price, 4990)
+})
+
+test('bookings: the same address twice is one booking', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const first = values()
+  assert.equal((await book(trip.id, first)).kind, 'created')
+  const second = await book(trip.id, { ...first, email: first.email.toUpperCase() })
+  assert.equal(second.kind, 'duplicate')
+  assert.equal((await bookingsOf(trip.id)).length, 1)
+})
+
+test('bookings: past the places a booking goes on the waiting list, and the trip shows full', async () => {
+  const trip = await makeTrip(true, { places: 1 })
+  dropBookingsOf(trip.id)
+  const first = await book(trip.id)
+  const second = await book(trip.id)
+  assert.equal(first.kind === 'created' && first.status, 'new')
+  assert.equal(second.kind === 'created' && second.status, 'waitlist')
+
+  const page = await (await http(`/wyjazdy/${trip.slug}`)).text()
+  assert.ok(page.includes('Brak miejsc'), 'the label is not counted')
+  assert.ok(page.includes('Zapisz się na listę rezerwową'), 'the button does not say waiting list')
+
+  // A cancellation gives the place back.
+  const [taken] = await bookingsOf(trip.id)
+  await payload.update({
+    collection: 'bookings',
+    id: taken!.id,
+    data: { status: 'cancelled' },
+    overrideAccess: true,
+  })
+  const third = await book(trip.id)
+  assert.equal(third.kind === 'created' && third.status, 'new')
+})
+
+test('bookings: five people at once for the last place — one gets it', async () => {
+  const trip = await makeTrip(true, { places: 1 })
+  dropBookingsOf(trip.id)
+  const results = await Promise.all(Array.from({ length: 5 }, () => book(trip.id)))
+  const statuses = results.map((r) => (r.kind === 'created' ? r.status : r.kind)).sort()
+  assert.deepEqual(statuses, ['new', 'waitlist', 'waitlist', 'waitlist', 'waitlist'])
+
+  // And one person clicking five times is one booking.
+  const twice = values()
+  const clicks = await Promise.all(Array.from({ length: 5 }, () => book(trip.id, twice)))
+  assert.equal(clicks.filter((r) => r.kind === 'created').length, 1)
+})
+
+test('bookings: no booking on a draft, a started or an untranslated trip', async () => {
+  const draft = await makeTrip(false)
+  const started = await makeTrip(true, {
+    startDate: new Date(Date.now() - 2 * DAY).toISOString(),
+    endDate: new Date(Date.now() + 5 * DAY).toISOString(),
+  })
+  for (const trip of [draft, started]) {
+    dropBookingsOf(trip.id)
+    assert.equal((await book(trip.id)).kind, 'unavailable', trip.slug)
+  }
+  const polishOnly = await makeTrip()
+  dropBookingsOf(polishOnly.id)
+  assert.equal((await book(polishOnly.id, {}, 'en' as 'pl')).kind, 'unavailable')
+  assert.equal((await bookingsOf(draft.id)).length + (await bookingsOf(started.id)).length, 0)
+})
+
+test('bookings: emails — the participant in their language, Agata with the details', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    locale: 'en',
+    data: { title: `Test trip ${tag}` },
+    overrideAccess: true,
+  })
+  const result = await book(trip.id, {}, 'en' as 'pl')
+  assert.equal(result.kind, 'created')
+  if (result.kind !== 'created') return
+
+  const owner = email('owner')
+  const before = process.env.ADMIN_NOTIFY_EMAIL
+  process.env.ADMIN_NOTIFY_EMAIL = owner
+  try {
+    await sendBookingEmails(payload, result.booking, result.trip)
+  } finally {
+    process.env.ADMIN_NOTIFY_EMAIL = before
+  }
+
+  const toParticipant = outbox.find((m) => m.to === result.booking.email)
+  assert.ok(toParticipant, 'no email to the participant')
+  assert.match(toParticipant.subject, new RegExp(`^Booking received: Test trip ${tag}`))
+  assert.equal(toParticipant.replyTo, owner, 'replies must reach Agata')
+  assert.match(toParticipant.headers['List-Unsubscribe'] ?? '', /\/en\/o-mailach\/wypisz>$/)
+
+  const notice = outbox.find((m) => m.to === owner)
+  assert.ok(notice, 'no email to Agata')
+  assert.match(notice.subject, /^Nowy zapis: Anna Testowa/)
+  assert.equal(notice.replyTo, result.booking.email)
+  assert.match(notice.text, /01\.03\.1990/)
+  assert.match(notice.text, /ul\. Długa 5, 00-001 Warszawa, Polska/)
+  assert.match(notice.text, new RegExp(`/admin/collections/bookings/${result.booking.id}`))
+})
+
+test('bookings: nobody outside the panel reads or creates them through the API', async () => {
+  assert.equal((await http('/api/bookings')).status, 403)
+  const post = await http('/api/bookings', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ firstName: 'x', lastName: 'y', trip: 1 }),
+  })
+  assert.equal(post.status, 403)
+})
+
+test('bookings: a trip with bookings cannot be deleted', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  await book(trip.id)
+  await assert.rejects(
+    payload.delete({ collection: 'trips', id: trip.id, overrideAccess: true }),
+    /ma zapisy/,
+  )
+})
+
+test('bookings: the form page in both languages; closed once the trip has started', async () => {
+  const trip = await makeTrip()
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    locale: 'en',
+    data: { title: `Test trip ${tag}` },
+    overrideAccess: true,
+  })
+  const pl = await http(`/wyjazdy/${trip.slug}/zapis`)
+  assert.equal(pl.status, 200)
+  const plHtml = (await pl.text()).replaceAll('<!-- -->', '')
+  assert.equal(plHtml.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1')
+  assert.match(plHtml, /<meta name="robots" content="noindex, follow"/)
+  assert.ok(plHtml.includes('Wyrażam zgodę na przetwarzanie moich danych osobowych'))
+  assert.ok(plHtml.includes('name="birthDate"'))
+
+  const en = await http(`/en/trips/${trip.slug}/book`)
+  assert.equal(en.status, 200)
+  assert.ok((await en.text()).includes('I agree to the processing of my personal data'))
+  assert.equal((await http(`/en/trips/${trip.slug}/zapis`)).status, 404)
+
+  const draft = await makeTrip(false)
+  assert.equal((await http(`/wyjazdy/${draft.slug}/zapis`)).status, 404)
+
+  const started = await makeTrip(true, {
+    startDate: new Date(Date.now() - 2 * DAY).toISOString(),
+    endDate: new Date(Date.now() + 5 * DAY).toISOString(),
+  })
+  const closed = await (await http(`/wyjazdy/${started.slug}/zapis`)).text()
+  assert.ok(closed.includes('Zapisy na ten wyjazd są zamknięte.'))
+  assert.ok(!closed.includes('name="birthDate"'), 'a form on a started trip')
+})
+
+/** The form's hidden inputs (the action's reference and bound arguments), as a browser posts them. */
+function hiddenInputs(html: string): [string, string][] {
+  return [...html.matchAll(/<input type="hidden" name="([^"]+)"(?: value="([^"]*)")?/g)].map(
+    (m) => [m[1]!, (m[2] ?? '').replaceAll('&quot;', '"').replaceAll('&amp;', '&')],
+  )
+}
+
+test('bookings: the real form, posted without JavaScript, books and answers', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const page = await (await http(`/wyjazdy/${trip.slug}/zapis`)).text()
+  const hidden = hiddenInputs(page)
+  assert.ok(hidden.length > 0, 'no action reference in the form')
+
+  const send = async (fields: Record<string, string>) => {
+    const form = new FormData()
+    for (const [name, value] of hidden) form.append(name, value)
+    for (const [name, value] of Object.entries(fields)) form.append(name, value)
+    return http(`/wyjazdy/${trip.slug}/zapis`, { method: 'POST', body: form })
+  }
+
+  // The dictionary travels to the form as a prop, so EVERY message is in the
+  // page's data whatever happened — assert the rendered elements instead.
+  // A minor and no consent: nothing saved, the errors shown.
+  const wrong = { ...values({ birthDate: '2015-01-01' }) } as Record<string, string>
+  // `fixOrphans` binds one-letter words with a no-break space ("W\u00A0dniu").
+  const refused = (await (await send(wrong)).text()).replaceAll('\u00A0', ' ')
+  assert.match(
+    refused,
+    /<p id="birthDate-error"[^>]*>W dniu wyjazdu trzeba mieć ukończone 18 lat\./,
+  )
+  assert.match(refused, /<p id="consent-error"[^>]*>Bez tej zgody nie możemy przyjąć zapisu\./)
+  assert.match(refused, /value="2015-01-01"/, 'the form forgot what was typed')
+  assert.ok(!refused.includes('role="status"'), 'a thank-you for a refused booking')
+  assert.equal((await bookingsOf(trip.id)).length, 0)
+
+  const good = { ...values(), consent: 'on' } as Record<string, string>
+  const answer = (await (await send(good)).text()).replaceAll('<!-- -->', '')
+  assert.match(answer, /<div role="status"[^>]*><h2[^>]*>Dziękujemy — zapis przyjęty!<\/h2>/)
+  assert.ok(!answer.includes('id="firstName"'), 'the form is still there')
+  const [saved] = await bookingsOf(trip.id)
+  assert.ok(saved, 'nothing saved')
+  assert.equal(saved.email, good.email)
+  assert.match(saved.consentText ?? '', /^\[\d{4}-\d{2}-\d{2} pl\] Wyrażam zgodę/)
+  assert.equal(saved.locale, 'pl')
+})

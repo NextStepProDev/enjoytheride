@@ -3,7 +3,10 @@ import config from '@payload-config'
 import { cache } from 'react'
 
 import type { Locale } from '@/i18n/config'
+import { takenPlaces } from '@/lib/bookingService'
+import { tripBookingStatus } from '@/lib/bookings'
 import { startOfPolishDay } from '@/lib/polishDay'
+import { hasRichText } from '@/lib/pageContent'
 import type { GalleryPhoto, SiteConfig, Trip } from '@/payload-types'
 
 /**
@@ -53,6 +56,23 @@ export function getSiteConfig(locale: Locale): Promise<SiteConfig> {
 }
 
 /**
+ * The label each trip shows, with its places COUNTED: no place left is
+ * "Brak miejsc" whatever the panel says (`tripBookingStatus`). One count per
+ * trip — the offer is a handful of trips. The bookings themselves never reach
+ * a page: only the number.
+ */
+async function withCountedPlaces(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  trips: Trip[],
+): Promise<Trip[]> {
+  const taken = await Promise.all(trips.map((trip) => takenPlaces(payload, trip.id)))
+  return trips.map((trip, index) => ({
+    ...trip,
+    bookingStatus: tripBookingStatus(trip.bookingStatus, trip.places, taken[index]!),
+  }))
+}
+
+/**
  * Published trips that have not ended yet, soonest first. "Not ended" is
  * measured against the POLISH day (`lib/polishDay.ts`): a trip stays on the
  * list through its last day and drops off at Polish midnight after it.
@@ -63,22 +83,25 @@ export function getUpcomingTrips(locale: Locale, now: Date = new Date()): Promis
   return withPayloadSafe(
     'trips',
     async (payload) =>
-      (
-        await payload.find({
-          collection: 'trips',
-          where: {
-            and: [
-              { _status: { equals: 'published' } },
-              { endDate: { greater_than_equal: startOfPolishDay(now).toISOString() } },
-            ],
-          },
-          sort: 'startDate',
-          limit: 100,
-          depth: 1,
-          locale,
-          fallbackLocale: false,
-        })
-      ).docs,
+      withCountedPlaces(
+        payload,
+        (
+          await payload.find({
+            collection: 'trips',
+            where: {
+              and: [
+                { _status: { equals: 'published' } },
+                { endDate: { greater_than_equal: startOfPolishDay(now).toISOString() } },
+              ],
+            },
+            sort: 'startDate',
+            limit: 100,
+            depth: 1,
+            locale,
+            fallbackLocale: false,
+          })
+        ).docs,
+      ),
     [],
   )
 }
@@ -96,8 +119,8 @@ export const getTripBySlug = cache(
   (locale: Locale, slug: string, draft = false): Promise<Trip | null> =>
     withPayloadSafe(
       'trip',
-      async (payload) =>
-        (
+      async (payload) => {
+        const trip = (
           await payload.find({
             collection: 'trips',
             where: draft
@@ -109,7 +132,9 @@ export const getTripBySlug = cache(
             locale,
             fallbackLocale: false,
           })
-        ).docs[0] ?? null,
+        ).docs[0]
+        return trip ? ((await withCountedPlaces(payload, [trip]))[0] ?? null) : null
+      },
       null,
     ),
 )
@@ -221,3 +246,40 @@ export const getGalleryPhotos = cache((locale: Locale): Promise<GalleryPhoto[]> 
     [],
   ),
 )
+
+/**
+ * The terms of participation a booking accepts, in `locale` — null until they
+ * are published there (the form then does not ask). `label` goes into the
+ * booking: which version, in force from when, in which language — the
+ * version history (`versions.max: 0`) keeps that text for good.
+ */
+export function getTermsInForce(locale: Locale): Promise<{ label: string } | null> {
+  return withPayloadSafe(
+    'terms-in-force',
+    async (payload) => {
+      const terms = await payload.findGlobal({
+        slug: 'terms-of-participation',
+        locale,
+        fallbackLocale: false,
+        depth: 0,
+      })
+      if (!hasRichText(terms.content)) return null
+      const { docs } = await payload.findGlobalVersions({
+        slug: 'terms-of-participation',
+        sort: '-createdAt',
+        limit: 1,
+        depth: 0,
+      })
+      const version = docs[0]
+      const from = terms.effectiveFrom
+        ? new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw' }).format(
+            new Date(terms.effectiveFrom),
+          )
+        : 'bez daty'
+      return {
+        label: `wersja ${version?.id ?? '—'} z ${version?.createdAt?.slice(0, 10) ?? '—'}, obowiązuje od ${from}, język ${locale}`,
+      }
+    },
+    null,
+  )
+}

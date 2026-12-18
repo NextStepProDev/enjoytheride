@@ -1,5 +1,7 @@
+import type { Locale } from '@/i18n/config'
 import { renderEmail, type RenderedEmail } from '@/lib/email/layout'
 import { BRAND } from '@/lib/site'
+import { formatDateRange, formatPrice } from '@/lib/tripFormat'
 
 /**
  * Email templates — one function per email, each returning a subject and the
@@ -83,6 +85,144 @@ export function panelAccountChangedEmail(data: PanelAccountChangedData): Email {
         ? undefined
         : { label: 'Nie pamiętasz hasła? Ustaw nowe', href: data.forgotUrl },
       note: 'Ten mail przychodzi przy każdej zmianie hasła lub adresu konta w panelu — także po Twojej własnej.',
+    }),
+  }
+}
+
+// --- Bookings (stage 2) ----------------------------------------------------------
+
+export interface BookingEmailData {
+  lang: Locale
+  firstName: string
+  lastName: string
+  tripTitle: string
+  startDate: string
+  endDate: string
+  price: number
+  deposit: number
+  /** A place, or the waiting list. */
+  waitlist: boolean
+}
+
+const BOOKING_TEXT: Record<
+  Locale,
+  {
+    subject: (trip: string, waitlist: boolean) => string
+    greeting: (name: string) => string
+    callout: (waitlist: boolean) => string
+    paragraphs: (trip: string, waitlist: boolean) => string[]
+    trip: string
+    dates: string
+    price: string
+    deposit: string
+    note: string
+  }
+> = {
+  pl: {
+    subject: (trip, waitlist) =>
+      waitlist ? `Lista rezerwowa: ${trip}` : `Zapis przyjęty: ${trip}`,
+    greeting: (name) => `Cześć ${name}!`,
+    callout: (waitlist) =>
+      waitlist ? 'Jesteś na liście rezerwowej.' : 'Twoje miejsce jest zarezerwowane.',
+    paragraphs: (trip, waitlist) =>
+      waitlist
+        ? [
+            `Dziękujemy za zapis na wyjazd „${trip}”. Wszystkie miejsca są już zajęte, więc wpisaliśmy Cię na listę rezerwową.`,
+            'Gdy zwolni się miejsce, odezwiemy się — wtedy prześlemy umowę i dane do wpłaty zaliczki.',
+          ]
+        : [
+            `Dziękujemy za zapis na wyjazd „${trip}”.`,
+            'Wkrótce prześlemy umowę i dane do wpłaty zaliczki.',
+          ],
+    trip: 'Wyjazd',
+    dates: 'Termin',
+    price: 'Cena',
+    deposit: 'Zaliczka',
+    note: 'Chcesz coś zmienić albo zrezygnować? Odpowiedz na tego maila — trafi prosto do nas.',
+  },
+  en: {
+    subject: (trip, waitlist) => (waitlist ? `Waiting list: ${trip}` : `Booking received: ${trip}`),
+    greeting: (name) => `Hi ${name}!`,
+    callout: (waitlist) => (waitlist ? 'You are on the waiting list.' : 'Your place is reserved.'),
+    paragraphs: (trip, waitlist) =>
+      waitlist
+        ? [
+            `Thank you for booking “${trip}”. All places are taken, so we have put you on the waiting list.`,
+            'When a place frees up, we will get in touch and send you the contract and the deposit details.',
+          ]
+        : [
+            `Thank you for booking “${trip}”.`,
+            'We will send you the contract and the deposit details shortly.',
+          ],
+    trip: 'Trip',
+    dates: 'Dates',
+    price: 'Price',
+    deposit: 'Deposit',
+    note: 'Want to change something or cancel? Reply to this email — it comes straight to us.',
+  },
+}
+
+/** To the participant, in their language, right after booking. */
+export function bookingReceivedEmail(data: BookingEmailData): Email {
+  const t = BOOKING_TEXT[data.lang]
+  const details: [string, string][] = [
+    [t.trip, data.tripTitle],
+    [t.dates, formatDateRange(data.lang, data.startDate, data.endDate)],
+    [t.price, formatPrice(data.lang, data.price)],
+  ]
+  if (data.deposit > 0) details.push([t.deposit, formatPrice(data.lang, data.deposit)])
+  return {
+    subject: `${t.subject(data.tripTitle, data.waitlist)} — ${BRAND}`,
+    ...renderEmail({
+      lang: data.lang,
+      preheader: t.callout(data.waitlist),
+      heading: t.greeting(data.firstName),
+      callout: t.callout(data.waitlist),
+      paragraphs: t.paragraphs(data.tripTitle, data.waitlist),
+      details,
+      note: t.note,
+    }),
+  }
+}
+
+export interface BookingNoticeData extends BookingEmailData {
+  email: string
+  phone: string
+  birthDate: string
+  address: string
+  companion?: string | null
+  message?: string | null
+  /** The booking in the panel. */
+  panelUrl: string
+}
+
+/** To Agata, in Polish: who booked what, with everything the form had. */
+export function bookingNoticeEmail(data: BookingNoticeData): Email {
+  const name = `${data.firstName} ${data.lastName}`
+  const details: [string, string][] = [
+    ['Wyjazd', data.tripTitle],
+    ['Termin', formatDateRange('pl', data.startDate, data.endDate)],
+    ['Status', data.waitlist ? 'lista rezerwowa (brak miejsc)' : 'zgłoszony — miejsce zajęte'],
+    ['Imię i nazwisko', name],
+    ['E-mail', data.email],
+    ['Telefon', data.phone],
+    ['Data urodzenia', data.birthDate],
+    ['Adres', data.address],
+  ]
+  if (data.companion) details.push(['Z kim jedzie', data.companion])
+  if (data.message) details.push(['Uwagi', data.message])
+  details.push(['Język', data.lang === 'pl' ? 'polski' : 'angielski'])
+  return {
+    subject: `${data.waitlist ? 'Lista rezerwowa' : 'Nowy zapis'}: ${name} — ${data.tripTitle}`,
+    ...renderEmail({
+      lang: 'pl',
+      heading: data.waitlist ? 'Zapis na listę rezerwową' : 'Nowy zapis',
+      paragraphs: [
+        `${name} zapisuje się na wyjazd „${data.tripTitle}”. Uczestnik dostał potwierdzenie mailem.`,
+      ],
+      details,
+      action: { label: 'Otwórz zapis w panelu', href: data.panelUrl },
+      note: 'Odpowiedź na tego maila trafi do uczestnika.',
     }),
   }
 }

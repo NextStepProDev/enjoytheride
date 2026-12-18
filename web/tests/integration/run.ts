@@ -4,6 +4,7 @@
  */
 import './about.int'
 import './access.int'
+import './bookings.int'
 import './companyDetails.int'
 import './home.int'
 import './pageDrafts.int'

@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
 
 import { isAdmin, publishedOrAdmin } from '../lib/access'
 import { tripPreviewUrl } from '../lib/previewPaths'
@@ -42,6 +42,28 @@ export const Trips: CollectionConfig = {
   },
   defaultSort: 'startDate',
   versions: { drafts: true },
+  hooks: {
+    // A booking needs its trip (the contract is built from both). Postgres
+    // would refuse anyway, with "Failed query"; this says what to do.
+    beforeDelete: [
+      async ({ id, req }) => {
+        const { totalDocs } = await req.payload.count({
+          collection: 'bookings',
+          where: { trip: { equals: id } },
+          req,
+          overrideAccess: true,
+        })
+        if (totalDocs > 0) {
+          throw new APIError(
+            `Ten wyjazd ma zapisy (${totalDocs}) — nie można go usunąć. Zamiast tego ustaw „Brak miejsc” albo cofnij publikację.`,
+            400,
+            undefined,
+            true,
+          )
+        }
+      },
+    ],
+  },
   access: {
     read: publishedOrAdmin,
     readVersions: isAdmin,

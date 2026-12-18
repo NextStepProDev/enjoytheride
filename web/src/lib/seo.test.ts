@@ -34,6 +34,10 @@ test("a trip's page switches to the same trip in the other language", () => {
   assert.equal(translatedPath('/wyjazdy/dolomity-2027', 'en'), '/en/trips/dolomity-2027')
   assert.equal(translatedPath('/en/trips/dolomity-2027', 'pl'), '/wyjazdy/dolomity-2027')
   assert.equal(translatedPath('/wyjazdy', 'en'), '/en/trips')
+  // The booking form keeps the visitor on the same trip's form.
+  assert.equal(translatedPath('/wyjazdy/dolomity-2027/zapis', 'en'), '/en/trips/dolomity-2027/book')
+  assert.equal(translatedPath('/en/trips/dolomity-2027/book', 'pl'), '/wyjazdy/dolomity-2027/zapis')
+  assert.equal(translatedPath('/wyjazdy/dolomity-2027/book', 'en'), '/en')
   // Deeper or foreign-named addresses are not trips.
   assert.equal(translatedPath('/wyjazdy/a/b', 'en'), '/en')
   assert.equal(translatedPath('/en/wyjazdy/dolomity-2027', 'pl'), '/')

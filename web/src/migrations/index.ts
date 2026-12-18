@@ -6,6 +6,7 @@ import * as migration_20261217_183816_trip_design_fields from './20261217_183816
 import * as migration_20261217_235735_page_drafts from './20261217_235735_page_drafts';
 import * as migration_20261218_012153_home_page from './20261218_012153_home_page';
 import * as migration_20261218_014532_about_second_photo from './20261218_014532_about_second_photo';
+import * as migration_20261218_020840_bookings from './20261218_020840_bookings';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261218_014532_about_second_photo.up,
     down: migration_20261218_014532_about_second_photo.down,
-    name: '20261218_014532_about_second_photo'
+    name: '20261218_014532_about_second_photo',
+  },
+  {
+    up: migration_20261218_020840_bookings.up,
+    down: migration_20261218_020840_bookings.down,
+    name: '20261218_020840_bookings'
   },
 ];

@@ -15,7 +15,8 @@ test('retention: a booking with a contract waits years, one without waits months
   const { contract, noContract } = bookingRetentionCutoffs(NOW)
   // Counted from the start of the Polish day, so a run at 04:00 and one at
   // 23:00 agree on which trips are past.
-  assert.equal(contract, '2024-06-14T22:00:00.000Z', `${CONTRACT_RETENTION_YEARS} years back`)
+  // Up to the end of the year (art. 118 KC): midnight of 1.01.2024 in Poland.
+  assert.equal(contract, '2023-12-31T23:00:00.000Z', `${CONTRACT_RETENTION_YEARS} years back`)
   assert.equal(noContract, '2026-06-14T22:00:00.000Z', `${UNREALISED_BOOKING_MONTHS} months back`)
   // A cancellation may still bring claims (fees, refunds): kept as a contract.
   assert.deepEqual([...RETAINED_AS_CONTRACT].sort(), ['cancelled', 'deposit', 'paid'])
@@ -24,7 +25,7 @@ test('retention: a booking with a contract waits years, one without waits months
 test('retention: the query skips what is already anonymised and splits by status', () => {
   const where = JSON.stringify(expiredBookingsWhere(NOW))
   assert.match(where, /"anonymizedAt":\{"exists":false\}/)
-  assert.match(where, /"trip\.endDate":\{"less_than":"2024-06-14T22:00:00\.000Z"\}/)
+  assert.match(where, /"trip\.endDate":\{"less_than":"2023-12-31T23:00:00\.000Z"\}/)
   assert.match(where, /"trip\.endDate":\{"less_than":"2026-06-14T22:00:00\.000Z"\}/)
   assert.match(where, /"status":\{"in":\["deposit","paid","cancelled"\]\}/)
   assert.match(where, /"status":\{"not_in":\["deposit","paid","cancelled"\]\}/)
@@ -40,4 +41,17 @@ test('retention: the sweep runs at 04:00 Polish time, never twice in a morning',
   assert.equal(msUntilDailySweep(at('2027-01-10T02:00:00.000Z')), 60 * 60 * 1000)
   // A timer firing a moment early does not schedule the same 04:00 again.
   assert.ok(msUntilDailySweep(at('2027-06-15T01:59:59.500Z')) > 23 * 3600 * 1000)
+})
+
+test('retention: a contract is kept until 31 December of the third year after the trip (art. 118 KC)', () => {
+  // A trip ended on 5.01.2027 (stored as the Polish midnight that day).
+  const end = '2027-01-04T23:00:00.000Z'
+  const past = (now: string) => end < bookingRetentionCutoffs(new Date(now)).contract
+  assert.equal(past('2030-01-05T10:00:00.000Z'), false, 'three years to the day: still kept')
+  assert.equal(past('2030-12-31T22:30:00.000Z'), false, '23:30 on 31.12.2030 in Poland: still kept')
+  assert.equal(past('2030-12-31T23:30:00.000Z'), true, '00:30 on 1.01.2031 in Poland: past')
+  // The last day of a year: the same end of the period, not a year more.
+  const lastDay = '2027-12-30T23:00:00.000Z' // 31.12.2027
+  assert.equal(lastDay < bookingRetentionCutoffs(new Date('2030-12-31T12:00:00Z')).contract, false)
+  assert.equal(lastDay < bookingRetentionCutoffs(new Date('2031-01-01T12:00:00Z')).contract, true)
 })

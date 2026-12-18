@@ -8,7 +8,8 @@ import { cleanup, email, http, makeAdmin, makeTrip, payload, test } from './harn
 /**
  * The nightly sweep keeps what the privacy policy promises: a booking
  * without a contract goes 12 months after its trip, one with a contract
- * (deposit, paid, cancelled) 3 years after — anonymised, not deleted.
+ * (deposit, paid, cancelled) to 31 December of the third year after —
+ * anonymised, not deleted.
  */
 
 const DAY = 86_400_000

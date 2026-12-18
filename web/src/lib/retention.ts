@@ -1,7 +1,7 @@
 import type { Where } from 'payload'
 
 import type { BookingStatus } from '@/lib/bookings'
-import { startOfPolishDay } from '@/lib/polishDay'
+import { polishDate, startOfPolishDay } from '@/lib/polishDay'
 import { CONTRACT_RETENTION_YEARS, UNREALISED_BOOKING_MONTHS } from '@/lib/privacy'
 
 /**
@@ -12,8 +12,10 @@ import { CONTRACT_RETENTION_YEARS, UNREALISED_BOOKING_MONTHS } from '@/lib/priva
  * Counted from the END of the trip:
  * - a booking that became a contract — deposit paid, paid in full, or
  *   cancelled (a cancellation may still bring claims: fees, refunds) —
- *   `CONTRACT_RETENTION_YEARS`, until claims under the package travel
- *   contract are time-barred;
+ *   until claims under the package travel contract are time-barred:
+ *   `CONTRACT_RETENTION_YEARS` from the trip's end, and the period ends on
+ *   the LAST DAY OF THAT YEAR (art. 118 KC — Agata, 18.12.2026). A trip
+ *   ended on 5.01.2027 is kept through 31.12.2030, nearly four years;
  * - one that never did — "zgłoszony" with nothing paid, the waiting list —
  *   `UNREALISED_BOOKING_MONTHS`.
  *
@@ -26,8 +28,10 @@ export const RETAINED_AS_CONTRACT: readonly BookingStatus[] = ['deposit', 'paid'
 /** Trips that ended before these instants are past their retention. */
 export function bookingRetentionCutoffs(now: Date): { contract: string; noContract: string } {
   const day = startOfPolishDay(now)
-  const contract = new Date(day)
-  contract.setUTCFullYear(contract.getUTCFullYear() - CONTRACT_RETENTION_YEARS)
+  // A trip that ended in year Y is kept through 31 December of Y + 3, so in
+  // Polish year P everything that ended before 1 January of P - 3 is past.
+  const year = Number(polishDate(now).slice(0, 4)) - CONTRACT_RETENTION_YEARS
+  const contract = startOfPolishDay(new Date(Date.UTC(year, 0, 1, 12)))
   const noContract = new Date(day)
   noContract.setUTCMonth(noContract.getUTCMonth() - UNREALISED_BOOKING_MONTHS)
   return { contract: contract.toISOString(), noContract: noContract.toISOString() }

@@ -16,7 +16,8 @@ export const PRIVACY_POLICY_VERSION = '2026-12-18'
 /**
  * A booking with a payment (deposit, paid) or ended by cancellation: kept
  * until the claims under the package travel contract expire — three years
- * (the Polish package travel act) — counted from the end of the trip.
+ * (the Polish package travel act) from the end of the trip, to 31 December
+ * of the year they run out (art. 118 KC).
  * Enforced by `lib/retention.ts`.
  */
 export const CONTRACT_RETENTION_YEARS = 3

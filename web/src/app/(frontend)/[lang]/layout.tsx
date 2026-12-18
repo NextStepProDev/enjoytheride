@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Bricolage_Grotesque, Inter } from 'next/font/google'
+import { Archivo, Inter, JetBrains_Mono } from 'next/font/google'
 import { notFound } from 'next/navigation'
 
 import { hasLocale, LOCALES, OG_LOCALE } from '@/i18n/config'
@@ -9,17 +9,26 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { BRAND, SITE_URL } from '@/lib/site'
 import '../globals.css'
 
-// The design's two faces (17.12.2026): Bricolage Grotesque for headings,
-// Inter for text. `latin-ext` on both, or Polish diacritics fall back to
+// The site's faces: Archivo EXPANDED for headings and prices (chosen 18.12.2026
+// from three samples — wide and heavy, the look Agata liked on a reference
+// site), Inter for text, JetBrains Mono for the small uppercase labels
+// (`eyebrow`). `latin-ext` on all three, or Polish diacritics fall back to
 // another typeface mid-word (rule 9). next/font serves the files from our
 // own server — no request to Google from the visitor, so no cookie question.
-// Bricolage's `opsz` axis lets large headings draw tighter than small ones.
+// Archivo's `wdth` axis is what makes it expanded: `font-stretch: 125%` on the
+// display face (globals.css) — without the axis the browser fakes nothing
+// and the headings come out in the normal width.
 const inter = Inter({ subsets: ['latin', 'latin-ext'], display: 'swap', variable: '--font-inter' })
-const bricolage = Bricolage_Grotesque({
+const archivo = Archivo({
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
-  axes: ['opsz'],
-  variable: '--font-bricolage',
+  axes: ['wdth'],
+  variable: '--font-archivo',
+})
+const mono = JetBrains_Mono({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-jetbrains',
 })
 
 /**
@@ -63,7 +72,7 @@ export default async function RootLayout({
   const { lang } = await params
   if (!hasLocale(lang)) notFound()
   return (
-    <html lang={lang} className={`${inter.variable} ${bricolage.variable}`}>
+    <html lang={lang} className={`${inter.variable} ${archivo.variable} ${mono.variable}`}>
       <body>
         <SiteHeader lang={lang} />
         {children}

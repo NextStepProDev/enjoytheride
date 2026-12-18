@@ -4,7 +4,12 @@ import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getSiteConfig } from '@/lib/content'
 import { BRAND } from '@/lib/site'
-import { FINANCIAL_GUARANTEE, TERMS_OF_PARTICIPATION, TERMS_OF_SERVICE } from '@/lib/seo'
+import {
+  FINANCIAL_GUARANTEE,
+  PRIVACY_POLICY,
+  TERMS_OF_PARTICIPATION,
+  TERMS_OF_SERVICE,
+} from '@/lib/seo'
 
 import { SocialLinks } from './SocialLinks'
 
@@ -45,6 +50,7 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
     [TERMS_OF_PARTICIPATION, t.documents.termsOfParticipation],
     [FINANCIAL_GUARANTEE, t.documents.financialGuarantee],
     [TERMS_OF_SERVICE, t.documents.termsOfService],
+    [PRIVACY_POLICY, t.documents.privacyPolicy],
   ] as const
   const heading = 'mb-3 eyebrow text-on-ink-muted'
 

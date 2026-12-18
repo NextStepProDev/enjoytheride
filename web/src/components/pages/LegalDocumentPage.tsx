@@ -17,7 +17,7 @@ type DocumentSlug = Extract<
   PageSlug,
   'terms-of-participation' | 'financial-guarantee' | 'terms-of-service'
 >
-type DocumentName = Exclude<keyof Dictionary['documents'], 'label'>
+type DocumentName = Exclude<keyof Dictionary['documents'], 'label' | 'privacyPolicy'>
 
 /** "Obowiązuje od 1 stycznia 2027" — the calendar day in Polish time (rule 25). */
 function effectiveDate(lang: Locale, value: string): string {

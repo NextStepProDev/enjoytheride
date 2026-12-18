@@ -7,6 +7,7 @@ import {
   BOOKING_CONSENT_VERSION,
   bookingConsentForStorage,
   bookingConsentText,
+  PRIVACY_LINK_TEXT,
 } from '@/lib/consent'
 
 test('places are counted: none left means full, whatever the panel says', () => {
@@ -102,4 +103,16 @@ test('the consent names the organiser and is stored with its version and languag
   assert.ok(bookingConsentText('en', company).includes('controller is Firma Agaty'))
   assert.equal(bookingConsentForStorage('pl', company), `[${BOOKING_CONSENT_VERSION} pl] ${pl}`)
   assert.ok(bookingConsentText('pl', null).includes('Administratorem danych jest Enjoy the Ride.'))
+})
+
+test('the clause points at the privacy policy and does not rest the booking on consent', () => {
+  for (const lang of ['pl', 'en'] as const) {
+    const text = bookingConsentText(lang, { name: 'Firma Agaty' })
+    // The phrase the form turns into a link — exactly once, or the link breaks.
+    assert.equal(text.split(PRIVACY_LINK_TEXT[lang]).length, 2, lang)
+    // The booking is a CONTRACT (art. 6(1)(b) GDPR): a "consent" one could
+    // withdraw would pretend the trip depends on it.
+    assert.doesNotMatch(text, /wyrażam zgodę|I agree to the processing|withdraw/i, lang)
+  }
+  assert.notEqual(BOOKING_CONSENT_VERSION, '2026-12-18', 'the wording changed: a new version')
 })

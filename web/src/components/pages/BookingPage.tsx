@@ -6,12 +6,12 @@ import { BookingForm } from '@/components/BookingForm'
 import { hasLocale, localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { bookTrip } from '@/lib/bookingAction'
-import { bookingConsentText } from '@/lib/consent'
+import { bookingConsentText, PRIVACY_LINK_TEXT } from '@/lib/consent'
 import { issueFormStamp } from '@/lib/formGuard'
 import { getSiteConfig, getTermsInForce, getTripBySlug } from '@/lib/content'
 import { hasText } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
-import { bookingPaths, TERMS_OF_PARTICIPATION, tripPaths } from '@/lib/seo'
+import { bookingPaths, PRIVACY_POLICY, TERMS_OF_PARTICIPATION, tripPaths } from '@/lib/seo'
 import { formatDateRange, formatPrice } from '@/lib/tripFormat'
 
 type Params = Promise<{ lang: string; slug: string }>
@@ -80,6 +80,10 @@ export function bookingRoute(only: Locale) {
                   tooManyAttempts={t.forms.tooManyAttempts}
                   action={bookTrip.bind(null, lang, trip.slug)}
                   consentText={bookingConsentText(lang, siteConfig.company)}
+                  privacyLink={{
+                    words: PRIVACY_LINK_TEXT[lang],
+                    href: localePath(lang, PRIVACY_POLICY[lang]),
+                  }}
                   termsHref={terms ? localePath(lang, TERMS_OF_PARTICIPATION[lang]) : null}
                   stamp={issueFormStamp(process.env.PAYLOAD_SECRET ?? '', Date.now())}
                 />

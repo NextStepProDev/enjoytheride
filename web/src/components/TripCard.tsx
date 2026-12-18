@@ -27,7 +27,16 @@ import { tripEyebrow, TripStatus } from './TripStatus'
  * therefore a picture of a link, hidden from screen readers.
  * Lists only show trips that have not ended, hence `ended={false}`.
  */
-export function TripCard({ trip, lang }: { trip: Trip; lang: Locale }) {
+export function TripCard({
+  trip,
+  lang,
+  heading: Heading = 'h2',
+}: {
+  trip: Trip
+  lang: Locale
+  /** `h3` under a section's own `h2` (the home page); `h2` on the list. */
+  heading?: 'h2' | 'h3'
+}) {
   const t = getDictionary(lang).trips
   const eyebrow = tripEyebrow(trip, lang)
   const route = [
@@ -54,14 +63,14 @@ export function TripCard({ trip, lang }: { trip: Trip; lang: Locale }) {
       </div>
       <div className="flex flex-col">
         {eyebrow && <p className="eyebrow mb-2 text-muted">{eyebrow}</p>}
-        <h2 className="mb-4 text-[24px] leading-tight group-hover:text-accent-dark">
+        <Heading className="mb-4 text-[24px] leading-tight group-hover:text-accent-dark">
           <Link
             href={localePath(lang, tripPaths(trip.slug)[lang])}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-card focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
           >
             {trip.title}
           </Link>
-        </h2>
+        </Heading>
         <dl>
           {rows.map(([label, value]) => (
             <div

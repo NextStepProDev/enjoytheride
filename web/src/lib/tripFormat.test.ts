@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 
 import {
   formatDateRange,
+  formatDateRangeShort,
   formatDayCount,
   formatMeasure,
   formatPrice,
@@ -24,6 +25,26 @@ test('a date range in each language', () => {
   assert.match(
     formatDateRange('en', '2027-06-14T12:00:00Z', '2027-06-21T12:00:00Z'),
     /^14\s?–\s?21 June 2027$/,
+  )
+})
+
+test('a short date range for the home page strip', () => {
+  assert.equal(
+    formatDateRangeShort('pl', '2027-03-20T12:00:00Z', '2027-03-27T12:00:00Z'),
+    '20–27.03.2027',
+  )
+  assert.equal(
+    plain(formatDateRangeShort('pl', '2027-06-28T12:00:00Z', '2027-07-05T12:00:00Z')),
+    '28.06–05.07.2027',
+  )
+  assert.match(
+    plain(formatDateRangeShort('en', '2027-03-20T12:00:00Z', '2027-03-27T12:00:00Z')),
+    /^20 ?– ?27 Mar 2027$/,
+  )
+  // Polish day, not UTC: 23:30 UTC on 19 March is already 20 March in Poland.
+  assert.equal(
+    formatDateRangeShort('pl', '2027-03-19T23:30:00Z', '2027-03-27T12:00:00Z'),
+    '20–27.03.2027',
   )
 })
 

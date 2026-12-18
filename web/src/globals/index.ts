@@ -3,6 +3,7 @@ import type { GlobalConfig } from 'payload'
 import { AboutPage } from './AboutPage'
 import { ContactPage } from './ContactPage'
 import { FaqPage } from './FaqPage'
+import { HomePage } from './HomePage'
 import { FinancialGuarantee, TermsOfParticipation, TermsOfService } from './legalDocuments'
 import { SiteConfig } from './SiteConfig'
 import { WhyUsPage } from './WhyUsPage'
@@ -12,6 +13,7 @@ import { WhyUsPage } from './WhyUsPage'
  * in the order the panel lists them within a group.
  */
 export const globals: GlobalConfig[] = [
+  HomePage,
   WhyUsPage,
   FaqPage,
   AboutPage,

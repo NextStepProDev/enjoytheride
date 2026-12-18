@@ -148,6 +148,7 @@ export function getPublishedTripSlugs(
 
 /** The globals that hold a page's content (`globals/`), each read by its page. */
 export type PageSlug =
+  | 'home-page'
   | 'why-us-page'
   | 'faq-page'
   | 'about-page'

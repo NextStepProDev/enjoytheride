@@ -92,6 +92,7 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('pl' | 'en') | ('pl' | 'en')[];
   globals: {
+    'home-page': HomePage;
     'why-us-page': WhyUsPage;
     'faq-page': FaqPage;
     'about-page': AboutPage;
@@ -102,6 +103,7 @@ export interface Config {
     'site-config': SiteConfig;
   };
   globalsSelect: {
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'why-us-page': WhyUsPageSelect<false> | WhyUsPageSelect<true>;
     'faq-page': FaqPageSelect<false> | FaqPageSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
@@ -595,6 +597,38 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Pierwszy ekran strony: duży napis na zdjęciu i krótki tekst. Teksty wpisz w obu językach (przełącznik u góry). Najbliższe wyjazdy pokazują się same.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  /**
+   * Np. „Kolarskie wyjazdy,”. Puste = nazwa strony „Enjoy the Ride”.
+   */
+  heading?: string | null;
+  /**
+   * Dalszy ciąg tego samego zdania, np. „po których chce się wracać.”
+   */
+  headingAccent?: string | null;
+  /**
+   * Jedno, dwa zdania.
+   */
+  lead?: string | null;
+  /**
+   * Poziome, w dobrej jakości. Napis leży w lewej dolnej części — ustaw punkt skupienia (w Mediach) na tym, co ma być widać. Do czasu filmu z drona.
+   */
+  heroImage?: (number | null) | Media;
+  /**
+   * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
+   */
+  metaDescription?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Teksty wpisz w obu językach (przełącznik u góry).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -889,6 +923,21 @@ export interface SiteConfig {
   };
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  heading?: T;
+  headingAccent?: T;
+  lead?: T;
+  heroImage?: T;
+  metaDescription?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

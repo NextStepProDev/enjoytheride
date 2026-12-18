@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { escapeHtml, renderEmail } from '@/lib/email/layout'
-import { panelAccountChangedEmail } from '@/lib/email/templates'
+import { bookingReceivedEmail, panelAccountChangedEmail } from '@/lib/email/templates'
 
 const panelChange = {
   name: 'Agata Kowalska',
@@ -66,4 +66,29 @@ test('every value in the layout is escaped', () => {
   assert.ok(!html.includes('<script>x'))
   assert.ok(!html.includes('<img src=x'))
   assert.equal(escapeHtml(`<&>"'`), '&lt;&amp;&gt;&quot;&#39;')
+})
+
+const booking = {
+  lang: 'pl' as const,
+  firstName: 'Anna',
+  lastName: 'Kowalska',
+  tripTitle: 'Dolomity',
+  startDate: '2027-06-20T12:00:00Z',
+  endDate: '2027-06-27T12:00:00Z',
+  price: 6490,
+  deposit: 1500,
+  waitlist: false,
+}
+
+test('the booking email says place or waiting list, in the participant’s language', () => {
+  const placed = bookingReceivedEmail(booking)
+  assert.match(placed.subject, /^Zapis przyjęty: Dolomity/)
+  assert.match(placed.text, /Twoje miejsce jest zarezerwowane\./)
+  assert.match(placed.text, /Zaliczka: 1\s500\szł/)
+  const waiting = bookingReceivedEmail({ ...booking, waitlist: true })
+  assert.match(waiting.subject, /^Lista rezerwowa: Dolomity/)
+  assert.match(waiting.text, /liście rezerwowej/)
+  const english = bookingReceivedEmail({ ...booking, lang: 'en', deposit: 0 })
+  assert.match(english.subject, /^Booking received: Dolomity/)
+  assert.doesNotMatch(english.text, /Deposit/, 'no deposit row without a deposit')
 })

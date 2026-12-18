@@ -1,0 +1,105 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+import { ageOn, checkBooking, birthDateForStorage, parseDay } from '@/lib/bookingForm'
+import { newBookingStatus, normalizeEmail, placesLeft, tripBookingStatus } from '@/lib/bookings'
+import {
+  BOOKING_CONSENT_VERSION,
+  bookingConsentForStorage,
+  bookingConsentText,
+} from '@/lib/consent'
+
+test('places are counted: none left means full, whatever the panel says', () => {
+  assert.equal(placesLeft(10, 3), 7)
+  assert.equal(placesLeft(10, 12), 0, 'never below zero')
+  assert.equal(tripBookingStatus('open', 10, 10), 'full')
+  assert.equal(tripBookingStatus('last_places', 10, 11), 'full')
+  assert.equal(tripBookingStatus('open', 10, 9), 'open')
+  assert.equal(tripBookingStatus('last_places', 10, 2), 'last_places', 'Agata’s label stays')
+  assert.equal(tripBookingStatus('full', 10, 0), 'full', 'Agata may close a trip by hand')
+  assert.equal(tripBookingStatus(null, 10, 0), 'open')
+})
+
+test('a new booking gets a place or the waiting list', () => {
+  assert.equal(newBookingStatus('open', 2, 1), 'new')
+  assert.equal(newBookingStatus('open', 2, 2), 'waitlist')
+  assert.equal(newBookingStatus('full', 20, 0), 'waitlist')
+})
+
+test('an email is compared in lower case, trimmed', () => {
+  assert.equal(normalizeEmail('  Ania.Kowalska@Example.PL '), 'ania.kowalska@example.pl')
+})
+
+test('days and ages', () => {
+  assert.deepEqual(parseDay('2000-02-29'), { year: 2000, month: 2, day: 29 })
+  assert.equal(parseDay('2001-02-29'), null, 'not a leap year')
+  assert.equal(parseDay('2001-13-01'), null)
+  assert.equal(parseDay('1.05.2001'), null)
+  assert.equal(ageOn('2009-06-14', '2027-06-13'), 17, 'the day before the 18th birthday')
+  assert.equal(ageOn('2009-06-14', '2027-06-14'), 18, 'on the birthday')
+  assert.equal(birthDateForStorage('1990-03-01'), '1990-03-01T12:00:00.000Z')
+})
+
+const GOOD: Record<string, string> = {
+  firstName: ' Anna ',
+  lastName: 'Kowalska',
+  email: 'Anna@Example.pl',
+  phone: '+48 600 100 200',
+  birthDate: '1990-03-01',
+  street: 'ul. Długa 5/2',
+  postalCode: '00-001',
+  city: 'Warszawa',
+  country: 'Polska',
+  companion: '',
+  message: '',
+  consent: 'on',
+  terms: 'on',
+}
+
+function check(changes: Record<string, string | undefined>, withTerms = true) {
+  const form = { ...GOOD, ...changes }
+  return checkBooking((name) => form[name], '2027-06-14', withTerms)
+}
+
+test('a complete form passes, trimmed, the email in lower case', () => {
+  const { values, errors } = check({})
+  assert.deepEqual(errors, {})
+  assert.equal(values.firstName, 'Anna')
+  assert.equal(values.email, 'anna@example.pl')
+})
+
+test('each required field, the format checks and the two boxes', () => {
+  for (const name of ['firstName', 'lastName', 'street', 'postalCode', 'city', 'country']) {
+    assert.equal(check({ [name]: '  ' }).errors[name as 'city'], 'required', name)
+  }
+  assert.equal(check({ companion: '', message: '' }).errors.companion, undefined, 'optional')
+  assert.equal(check({ email: 'anna@example' }).errors.email, 'email')
+  assert.equal(check({ phone: '600 100' }).errors.phone, 'phone', 'too few digits')
+  assert.equal(check({ phone: 'zadzwoń 600100200' }).errors.phone, 'phone')
+  assert.equal(check({ lastName: 'x'.repeat(81) }).errors.lastName, 'tooLong')
+  assert.equal(check({ consent: undefined }).errors.consent, 'consent')
+  assert.equal(check({ terms: undefined }).errors.terms, 'terms')
+  assert.equal(check({ terms: undefined }, false).errors.terms, undefined, 'no terms published')
+})
+
+test('adults only: 18 on the first day of the trip', () => {
+  assert.equal(check({ birthDate: '2009-06-15' }).errors.birthDate, 'adult')
+  assert.equal(check({ birthDate: '2009-06-14' }).errors.birthDate, undefined)
+  assert.equal(check({ birthDate: '1890-01-01' }).errors.birthDate, 'birthDate', 'a typo')
+  assert.equal(check({ birthDate: '2030-01-01' }).errors.birthDate, 'birthDate', 'future')
+  assert.equal(check({ birthDate: '14.06.1990' }).errors.birthDate, 'birthDate')
+})
+
+test('the consent names the organiser and is stored with its version and language', () => {
+  const company = {
+    name: 'Firma Agaty',
+    street: 'ul. Polna 1',
+    postalCode: '30-001',
+    city: 'Kraków',
+  }
+  const pl = bookingConsentText('pl', company)
+  assert.ok(pl.includes('Administratorem danych jest Firma Agaty, ul. Polna 1, 30-001 Kraków.'))
+  assert.ok(bookingConsentText('en', company).includes('controller is Firma Agaty'))
+  assert.equal(bookingConsentForStorage('pl', company), `[${BOOKING_CONSENT_VERSION} pl] ${pl}`)
+  assert.ok(bookingConsentText('pl', null).includes('Administratorem danych jest Enjoy the Ride.'))
+})

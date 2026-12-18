@@ -21,6 +21,13 @@ export function tripPaths(slug: string): LocalizedPaths {
   return { pl: `${TRIPS.pl}/${slug}`, en: `${TRIPS.en}/${slug}` }
 }
 
+/** A trip's booking form (stage 2) — not in the sitemap (noindex). */
+export function bookingPaths(slug: string): LocalizedPaths {
+  return { pl: `${TRIPS.pl}/${slug}/zapis`, en: `${TRIPS.en}/${slug}/book` }
+}
+
+const BOOKING_SEGMENT: LocalizedPaths = { pl: 'zapis', en: 'book' }
+
 // Pages whose content Agata writes in the panel (`globals/`). The route name
 // is translated, so each language has its own folder under `[lang]` — FAQ is
 // the one name both languages share.
@@ -92,8 +99,11 @@ export function translatedPath(pathname: string, target: Locale): string {
   const inside = rest.length > 1 ? rest.replace(/\/$/, '') : '/'
   const page = TRANSLATED_PAGES.find((paths) => paths[current] === inside)
   if (page) return localePath(target, page[target])
-  const trip = inside.match(new RegExp(`^${TRIPS[current]}/([a-z0-9-]+)$`))
-  return localePath(target, trip ? tripPaths(trip[1]!)[target] : '/')
+  const trip = inside.match(
+    new RegExp(`^${TRIPS[current]}/([a-z0-9-]+)(/${BOOKING_SEGMENT[current]})?$`),
+  )
+  if (!trip) return localePath(target, '/')
+  return localePath(target, (trip[2] ? bookingPaths : tripPaths)(trip[1]!)[target])
 }
 
 /**

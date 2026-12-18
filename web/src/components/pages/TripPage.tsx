@@ -9,6 +9,7 @@ import { CoverImage } from '@/components/CoverImage'
 import { PreviewBanner } from '@/components/PreviewBanner'
 import { tripEyebrow, TripStatus } from '@/components/TripStatus'
 import { RichText } from '@/components/RichText'
+import { bookingHref } from '@/components/pages/BookingPage'
 import { getTripBySlug } from '@/lib/content'
 import { isPreviewRequest } from '@/lib/preview'
 import { tripPreviewTarget } from '@/lib/previewPaths'
@@ -109,12 +110,17 @@ const H2 = 'text-[30px] leading-[1.1] sm:text-[40px]'
  * price and what it covers; the gallery last. Every section shows only when
  * its fields are filled in for this language.
  *
- * No "Zarezerwuj" yet — the booking form is stage 2; until then the box
- * leads to the contact page.
+ * The box ends with "Zapisz się" (the booking form, stage 2) — or "Zapisz się
+ * na listę rezerwową" when the places are counted out — until the trip
+ * starts, and "Zapytaj o ten wyjazd" under it.
  */
 function TripContent({ trip, lang }: { trip: Trip; lang: Locale }) {
   const t = getDictionary(lang).trips
-  const ended = new Date(trip.endDate) < startOfPolishDay(new Date())
+  const booking = getDictionary(lang).booking
+  const today = startOfPolishDay(new Date())
+  const ended = new Date(trip.endDate) < today
+  // Bookable through its first day, as `createBooking` decides.
+  const started = new Date(trip.startDate) < today
   // Day numbers from the panel's order, BEFORE untranslated days are skipped.
   const days = filledRows(
     (trip.days ?? []).map((day, index) => ({ ...day, number: index + 1 })),
@@ -352,7 +358,15 @@ function TripContent({ trip, lang }: { trip: Trip; lang: Locale }) {
               </ul>
             </div>
           )}
-          <Link href={localePath(lang, CONTACT[lang])} className="btn w-full">
+          {!started && (
+            <Link href={bookingHref(lang, trip.slug)} className="btn w-full">
+              {trip.bookingStatus === 'full' ? booking.ctaWaitlist : booking.cta} →
+            </Link>
+          )}
+          <Link
+            href={localePath(lang, CONTACT[lang])}
+            className={started ? 'btn w-full' : 'link-more justify-center'}
+          >
             {t.ask}
           </Link>
         </aside>

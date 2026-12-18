@@ -49,3 +49,26 @@ export async function actionAllowed(): Promise<boolean> {
   store.__actionBuckets ??= new Map()
   return takeToken(store.__actionBuckets, ip, LIMIT, Date.now())
 }
+
+/**
+ * A second, stricter budget for BOOKINGS only: 6 per address, one back every
+ * 10 minutes (6 an hour). A family books from one address — four is
+ * normal, dozens is a bot that got past the traps (`lib/formGuard.ts`),
+ * and every booking sends an email. Counted for a form that passed the
+ * checks, i.e. for real attempts.
+ */
+const BOOKING_LIMIT = { capacity: 6, perMinute: 0.1 }
+
+const bookingStore = globalThis as typeof globalThis & { __bookingBuckets?: Map<string, Bucket> }
+
+export async function bookingAllowed(): Promise<boolean> {
+  let ip: string | undefined
+  try {
+    ip = (await headers()).get('x-real-ip')?.trim()
+  } catch {
+    return true
+  }
+  if (!ip) return true
+  bookingStore.__bookingBuckets ??= new Map()
+  return takeToken(bookingStore.__bookingBuckets, ip, BOOKING_LIMIT, Date.now())
+}

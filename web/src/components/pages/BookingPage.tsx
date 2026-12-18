@@ -1,0 +1,98 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+
+import { BookingForm } from '@/components/BookingForm'
+import { hasLocale, localePath, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
+import { bookTrip } from '@/lib/bookingAction'
+import { bookingConsentText } from '@/lib/consent'
+import { issueFormStamp } from '@/lib/formGuard'
+import { getSiteConfig, getTermsInForce, getTripBySlug } from '@/lib/content'
+import { hasText } from '@/lib/pageContent'
+import { startOfPolishDay } from '@/lib/polishDay'
+import { bookingPaths, TERMS_OF_PARTICIPATION, tripPaths } from '@/lib/seo'
+import { formatDateRange, formatPrice } from '@/lib/tripFormat'
+
+type Params = Promise<{ lang: string; slug: string }>
+
+/**
+ * The booking form of one trip: `wyjazdy/[slug]/zapis` ↔ `trips/[slug]/book`
+ * (stage 2, 18.12.2026). Published trips only — a draft is never bookable,
+ * the preview included. Not indexed: a form is not something to find in
+ * Google, the trip's page is.
+ *
+ * A trip that has started is closed: the page says so instead of the form.
+ * A full one takes bookings onto the waiting list, and says that first.
+ */
+export function bookingRoute(only: Locale) {
+  const accepts = (lang: string): lang is Locale => hasLocale(lang) && lang === only
+  const find = async (lang: Locale, slug: string) => {
+    const trip = await getTripBySlug(lang, slug)
+    return trip && hasText(trip.title) ? trip : null
+  }
+  return {
+    async generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+      const { lang, slug } = await params
+      if (!accepts(lang)) return {}
+      const trip = await find(lang, slug)
+      if (!trip) return {}
+      return {
+        title: `${getDictionary(lang).booking.title}: ${trip.title}`,
+        robots: { index: false, follow: true },
+      }
+    },
+    async Page({ params }: { params: Params }) {
+      const { lang, slug } = await params
+      if (!accepts(lang)) notFound()
+      const trip = await find(lang, slug)
+      if (!trip) notFound()
+      const t = getDictionary(lang)
+      const started = new Date(trip.startDate) < startOfPolishDay(new Date())
+      const [siteConfig, terms] = await Promise.all([getSiteConfig(lang), getTermsInForce(lang)])
+
+      return (
+        <main className="mx-auto max-w-3xl px-5 pt-12 pb-24 sm:px-8 sm:pt-16">
+          <Link
+            href={localePath(lang, tripPaths(trip.slug)[lang])}
+            className="inline-flex min-h-11 items-center text-[15px] text-accent-dark underline underline-offset-4 hover:text-ink"
+          >
+            ← {t.booking.back}
+          </Link>
+          <p className="eyebrow mt-6 text-accent-dark">{t.booking.title}</p>
+          <h1 className="mt-3 text-[34px] leading-[1.05] sm:text-[48px]">{trip.title}</h1>
+          <p className="mt-4 text-lg font-medium">
+            {formatDateRange(lang, trip.startDate, trip.endDate)} · {formatPrice(lang, trip.price)}{' '}
+            {t.trips.perPerson}
+          </p>
+
+          {started ? (
+            <p className="mt-10 rounded-card bg-surface p-6 text-lg">{t.booking.closed}</p>
+          ) : (
+            <>
+              <p className="mt-6 max-w-2xl text-muted">{t.booking.lead}</p>
+              {trip.bookingStatus === 'full' && (
+                <p className="mt-6 rounded-card bg-surface p-5 font-medium">{t.booking.full}</p>
+              )}
+              <div className="mt-12">
+                <BookingForm
+                  t={t.booking}
+                  tooManyAttempts={t.forms.tooManyAttempts}
+                  action={bookTrip.bind(null, lang, trip.slug)}
+                  consentText={bookingConsentText(lang, siteConfig.company)}
+                  termsHref={terms ? localePath(lang, TERMS_OF_PARTICIPATION[lang]) : null}
+                  stamp={issueFormStamp(process.env.PAYLOAD_SECRET ?? '', Date.now())}
+                />
+              </div>
+            </>
+          )}
+        </main>
+      )
+    },
+  }
+}
+
+/** For the trip page's button: where to book this trip. */
+export function bookingHref(lang: Locale, slug: string): string {
+  return localePath(lang, bookingPaths(slug)[lang])
+}

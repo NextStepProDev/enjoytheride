@@ -54,7 +54,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 |---|---|---|
 | **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | 12.12.2026; no server yet — First-run checklist below |
 | **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026), in the design's look (17.12.2026); home page (18.12.2026) — the photo until the drone video in January |
-| **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | copy the shape from `abcwspinania` camp bookings |
+| **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | form, collection, counted places, emails done (18.12.2026, rule 39); still to do: CSV export and the panel's conveniences |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | optional |
@@ -87,6 +87,7 @@ API (`/api`) are the same Next server.
 | `Trips` | `trips` | published | the offer (price, deposit, places, booking status, kind, what is / is not included, programme with per-day numbers, route and its map, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
 | `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off |
+| `Bookings` | `bookings` | **no** (create too — only the form's action) | one person = one booking: the person, birth date, home address, the trip, price and deposit of the day, consent and terms version, `locale` — what the contract (stage 3) is built from; rule 39 |
 | `Users` | `users` | **no** | panel accounts — the ONLY `auth` collection |
 
 | Global | Slug | What for |
@@ -139,8 +140,9 @@ visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
 - **The panel itself** is Polish by default, English selectable per account.
   Labels and descriptions in collections are written in Polish (Agata reads
   them).
-- **Emails go in the participant's language** — store `locale` on the booking
-  (stage 2) and pick the template by it.
+- **Emails go in the participant's language** — `locale` on the booking
+  (the form's language) picks the template; in English the email sets its
+  own `List-Unsubscribe` with the `/en` page (`lib/bookingEmails.ts`).
 - **⚠️ The proxy rewrite passes through the proxy twice** (measured
   12.12.2026, Next 16.5.0, standalone): the second pass sees `/pl/…`, and the
   "drop /pl" redirect looped. The rewrite marks the request with
@@ -391,6 +393,65 @@ Carried over from `abcwspinania` (its rule number in brackets):
     content (seen red in a test before the check). **The documents (terms, guarantee,
     rules) have NO drafts on purpose**: their version history is the record
     of what a participant accepted (stage 2).
+
+39. **Bookings** (stage 2, 18.12.2026; from abcwspinania, see its
+    `.claude/rules/bookings-and-camps.md`). **One person = one booking**
+    (decided 18.12.2026) — each has their own consent, contract and deposit;
+    "Z kim jedziesz" pairs people for rooms. The form is
+    `/wyjazdy/<slug>/zapis` ↔ `/en/trips/<slug>/book` (noindex, dynamic,
+    the language switch keeps the trip). Adults only: 18 on the trip's FIRST
+    day; no PESEL — a birth date is what insurance needs. The address is
+    for the contract, checked for presence only (participants abroad).
+    - **The booking goes in a TRANSACTION with a lock on the trip**
+      (`lib/bookingService.ts`, `pg_advisory_xact_lock`): count and save are
+      two steps, and without the lock five people at once all got the last
+      place (`bookings.int.ts` is red without it — checked). Never move the
+      count or the duplicate check out of it.
+    - **Places are COUNTED**: `places` minus bookings in `ACTIVE_STATUSES`
+      (zgłoszony, zaliczka wpłacona, opłacony). None left = "Brak miejsc" on
+      the site and new bookings go on the waiting list, whatever the panel's
+      `bookingStatus` says; Agata's own "Brak miejsc" closes a trip too,
+      "Ostatnie miejsca" stays hers (`tripBookingStatus`). Lists are ISR, so
+      their label lags up to 5 minutes; the trip page and the form count live.
+      Nobody is moved up from the waiting list automatically.
+    - **The same address twice on one trip** answers like a new booking, with
+      no new entry and no emails — a different answer would tell anyone who
+      typed an address whether its owner is going. The email is normalised
+      IN the service (the duplicate check compares exactly).
+    - **Price and deposit are copied onto the booking** at booking (and by
+      the hook for one added in the panel): the contract shows what this
+      person agreed to, not today's price.
+    - **Consent** (`lib/consent.ts`): one function builds the clause for the
+      page and the action, with the organiser from `site-config`; stored as
+      `[version lang] text`. The **terms of participation** are asked for only
+      once published in that language; the booking keeps which version
+      (`getTermsInForce`).
+    - **No public create**: `POST /api/bookings` would skip the checks, the
+      consent and the rate limit. The action calls `actionAllowed()` first,
+      and `bookingAllowed()` (6 bookings per address, one back every 10 min)
+      before saving.
+    - **Bot traps** (`lib/formGuard.ts`, 18.12.2026): a honeypot field and a
+      signed render time (HMAC with `PAYLOAD_SECRET`, at least 3 s to fill
+      in). The honeypot or a forged stamp gets the SAME thank-you and
+      nothing is saved or sent; "too fast" asks to check and send again
+      (autofill can be quick — a person is never dropped in silence). No
+      third-party script, no cookie; Cloudflare Turnstile is the reserve.
+      Tests that post the form wait `MIN_FILL_MS`.
+    - **Emails after the commit**, each on its own — a failure never undoes a
+      booking. No email for a booking Agata adds in the panel.
+    - **"Mail, który nie doszedł"** (as in abcwspinania): no queue, no
+      retry. A failed send (the confirmation or Agata's notice) is written on
+      the booking in plain words (`lib/email/failure.ts`: Brevo's daily
+      limit, a bad address, no connection); an open issue is added to, not
+      replaced. The list shows "N zapisów z mailem, który nie doszedł"
+      (`EmailIssuesNotice`), the booking has "Wyślij potwierdzenie ponownie"
+      (endpoint `/api/bookings/:id/resend-confirmation`, panel only), which
+      ticks "Załatwione" on success — e.g. the next day after the limit.
+    - **A trip with bookings cannot be deleted** (`Trips` `beforeDelete`).
+    - **The form's texts travel to the client as props**, so every message is
+      in the page's data whatever happened: tests assert RENDERED elements
+      (`role="status"`, `id="…-error"`), never a dictionary string alone.
+    - Not yet: CSV export, a booking list per trip, retention (stage 4).
 
 ## Design tokens
 

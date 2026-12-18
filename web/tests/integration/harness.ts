@@ -23,6 +23,8 @@ export interface SentEmail {
   to: string
   subject: string
   text: string
+  replyTo: string | null
+  headers: Record<string, string>
 }
 
 type Cleanup = () => Promise<unknown>
@@ -40,6 +42,8 @@ payload.sendEmail = (async (message: Record<string, unknown>) => {
     to: String(message.to),
     subject: String(message.subject),
     text: String(message.text ?? ''),
+    replyTo: message.replyTo ? String(message.replyTo) : null,
+    headers: (message.headers ?? {}) as Record<string, string>,
   })
 }) as Payload['sendEmail']
 
@@ -80,7 +84,10 @@ export async function http(path: string, init: RequestInit & { token?: string } 
   const { token, ...rest } = init
   const headers = new Headers(rest.headers)
   if (token) headers.set('Authorization', `JWT ${token}`)
-  if (rest.body && !headers.has('content-type')) headers.set('content-type', 'application/json')
+  // A FormData body sets its own multipart type (with the boundary).
+  if (rest.body && !(rest.body instanceof FormData) && !headers.has('content-type')) {
+    headers.set('content-type', 'application/json')
+  }
   return fetch(`${BASE_URL}${path}`, { ...rest, headers, redirect: 'manual' })
 }
 
@@ -106,7 +113,7 @@ let tripNumber = 0
 
 export async function makeTrip(
   published = true,
-  dates: { startDate?: string; endDate?: string } = {},
+  dates: { startDate?: string; endDate?: string; places?: number } = {},
 ) {
   tripNumber += 1
   const trip = await payload.create({
@@ -118,7 +125,7 @@ export async function makeTrip(
       endDate: dates.endDate ?? new Date(Date.now() + 37 * 86_400_000).toISOString(),
       price: 4990,
       deposit: 1000,
-      places: 12,
+      places: dates.places ?? 12,
       bookingStatus: 'open',
       _status: published ? 'published' : 'draft',
     },

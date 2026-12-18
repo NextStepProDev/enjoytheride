@@ -1,0 +1,185 @@
+import {
+  commitTransaction,
+  createLocalReq,
+  initTransaction,
+  killTransaction,
+  type Payload,
+  type PayloadRequest,
+} from 'payload'
+import { sql } from '@payloadcms/db-postgres'
+
+import type { Locale } from '@/i18n/config'
+import { birthDateForStorage, type BookingValues } from '@/lib/bookingForm'
+import {
+  ACTIVE_STATUSES,
+  newBookingStatus,
+  normalizeEmail,
+  type BookingStatus,
+} from '@/lib/bookings'
+import { startOfPolishDay } from '@/lib/polishDay'
+import type { Booking, Trip } from '@/payload-types'
+
+/**
+ * Creating a booking — the part that must happen ALL AT ONCE. From
+ * abcwspinania (`lib/bookingService.ts`), where it was measured.
+ *
+ * ⚠️ Why a transaction with a lock: counting the free places and saving the
+ * booking are two steps. Measured there without the lock: five people booking
+ * the last place at the same moment ALL got it — each counted "1 free" before
+ * any of them saved; a double click booked one person twice. Every booking
+ * for a trip takes a Postgres advisory lock on that trip inside its
+ * transaction, so the next one waits until this one is committed, then counts
+ * again. Bookings for different trips do not wait for each other.
+ * **Do not move the count or the duplicate check out of this transaction.**
+ *
+ * Kept out of the server action so the integration tests can run it in
+ * parallel (an action needs a browser request); the action does the
+ * request-bound parts — the form, the rate limit, the emails after commit.
+ */
+
+/** Namespace for `pg_advisory_xact_lock(int, int)` — any fixed number. */
+const LOCK_TRIP = 7401
+
+interface Tx {
+  execute: (query: unknown) => Promise<unknown>
+}
+
+/** The open transaction of `req`, to run raw SQL in it. */
+async function txOf(payload: Payload, req: Partial<PayloadRequest>): Promise<Tx> {
+  const id = await req.transactionID
+  const sessions = (payload.db as unknown as { sessions: Record<string, { db: Tx }> }).sessions
+  const tx = id !== undefined ? sessions[String(id)]?.db : undefined
+  if (!tx) throw new Error('No transaction to lock in')
+  return tx
+}
+
+export interface BookingInput {
+  tripId: number
+  values: BookingValues
+  locale: Locale
+  /** `bookingConsentForStorage` — built by the action, never sent by the browser. */
+  consentText: string
+  /** The terms of participation accepted, as `termsVersionLabel` writes them; null when none are published. */
+  termsVersion: string | null
+}
+
+export type BookingResult =
+  | { kind: 'unavailable' }
+  /** The same address already booked this trip: nothing new, no emails. */
+  | { kind: 'duplicate' }
+  | { kind: 'created'; booking: Booking; status: BookingStatus; trip: Trip }
+
+/** A trip that began before today, in Poland, can no longer be booked. */
+function startedBeforeToday(startDate: string): boolean {
+  return !(Date.parse(startDate) >= startOfPolishDay(new Date()).getTime())
+}
+
+/** The places a trip's bookings take — `req` keeps it inside the caller's transaction. */
+export async function takenPlaces(
+  payload: Payload,
+  tripId: number,
+  req?: Partial<PayloadRequest>,
+): Promise<number> {
+  const { totalDocs } = await payload.count({
+    collection: 'bookings',
+    where: { and: [{ trip: { equals: tripId } }, { status: { in: [...ACTIVE_STATUSES] } }] },
+    req,
+    overrideAccess: true,
+  })
+  return totalDocs
+}
+
+export async function createBooking(payload: Payload, input: BookingInput): Promise<BookingResult> {
+  // Normalised HERE, not only by the form: the duplicate check compares
+  // exactly, and the collection's hook lowercases only on save — too late.
+  const email = normalizeEmail(input.values.email)
+  const req = await createLocalReq({}, payload)
+  await initTransaction(req)
+  try {
+    const tx = await txOf(payload, req)
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${LOCK_TRIP}, ${input.tripId})`)
+
+    // --- the trip: published, with a page in this language, not yet started ---
+    const trip = await payload
+      .findByID({
+        collection: 'trips',
+        id: input.tripId,
+        depth: 0,
+        locale: input.locale,
+        fallbackLocale: false,
+        req,
+        overrideAccess: true,
+      })
+      .catch(() => null)
+    if (
+      !trip ||
+      trip._status !== 'published' ||
+      !trip.title?.trim() ||
+      startedBeforeToday(trip.startDate)
+    ) {
+      await commitTransaction(req)
+      return { kind: 'unavailable' }
+    }
+
+    // --- one person, one booking per trip (a double click included) ---
+    // The same answer as a new booking: a different one would tell anyone
+    // who types an address whether its owner is going.
+    const earlier = await payload.count({
+      collection: 'bookings',
+      where: {
+        and: [
+          { trip: { equals: trip.id } },
+          { email: { equals: email } },
+          { status: { not_equals: 'cancelled' } },
+        ],
+      },
+      req,
+      overrideAccess: true,
+    })
+    if (earlier.totalDocs > 0) {
+      await commitTransaction(req)
+      return { kind: 'duplicate' }
+    }
+
+    // --- a place or the waiting list: counted UNDER the lock ---
+    const status = newBookingStatus(
+      trip.bookingStatus,
+      trip.places,
+      await takenPlaces(payload, trip.id, req),
+    )
+
+    const { values } = input
+    const booking = await payload.create({
+      collection: 'bookings',
+      data: {
+        trip: trip.id,
+        status,
+        firstName: values.firstName,
+        lastName: values.lastName,
+        email,
+        phone: values.phone,
+        birthDate: birthDateForStorage(values.birthDate),
+        street: values.street,
+        postalCode: values.postalCode,
+        city: values.city,
+        country: values.country,
+        companion: values.companion || null,
+        message: values.message || null,
+        locale: input.locale,
+        price: trip.price,
+        deposit: trip.deposit ?? 0,
+        consentText: input.consentText,
+        consentDate: new Date().toISOString(),
+        termsVersion: input.termsVersion,
+      },
+      req,
+      overrideAccess: true,
+    })
+
+    await commitTransaction(req)
+    return { kind: 'created', booking, status, trip }
+  } catch (error) {
+    await killTransaction(req)
+    throw error
+  }
+}

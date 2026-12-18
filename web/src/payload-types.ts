@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    bookings: Booking;
     trips: Trip;
     media: Media;
     'gallery-photos': GalleryPhoto;
@@ -78,6 +79,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    bookings: BookingsSelect<false> | BookingsSelect<true>;
     trips: TripsSelect<false> | TripsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'gallery-photos': GalleryPhotosSelect<false> | GalleryPhotosSelect<true>;
@@ -140,6 +142,74 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * Jedna osoba = jeden zapis. Zapis ze strony przychodzi sam; zapis przez telefon dodaj przyciskiem „Utwórz nowy” — wtedy nie wychodzi żaden mail.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookings".
+ */
+export interface Booking {
+  id: number;
+  trip: number | Trip;
+  /**
+   * Miejsce zajmują: zgłoszony, zaliczka wpłacona, opłacony. Lista rezerwowa i rezygnacja miejsca nie zajmują.
+   */
+  status: 'new' | 'deposit' | 'paid' | 'waitlist' | 'cancelled';
+  firstName: string;
+  lastName: string;
+  fullName?: string | null;
+  /**
+   * Formularz na stronie go wymaga; zapis przez telefon może być bez.
+   */
+  email?: string | null;
+  phone?: string | null;
+  birthDate?: string | null;
+  street?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
+  country?: string | null;
+  /**
+   * Wpisane przez uczestnika — np. do przydziału pokoi.
+   */
+  companion?: string | null;
+  /**
+   * Dieta, rower, pytania — z formularza.
+   */
+  message?: string | null;
+  /**
+   * Nie wychodzą do uczestnika.
+   */
+  notes?: string | null;
+  emailIssue?: string | null;
+  emailIssueAt?: string | null;
+  /**
+   * Zaznacz, gdy sprawa jest załatwiona (np. zadzwoniłaś). „Wyślij ponownie” zaznacza samo.
+   */
+  emailIssueHandled?: boolean | null;
+  /**
+   * W tym języku idą maile i umowa.
+   */
+  locale: 'pl' | 'en';
+  /**
+   * Z chwili zapisu — trafi do umowy. Zmiana ceny wyjazdu jej nie zmienia.
+   */
+  price?: number | null;
+  /**
+   * Z chwili zapisu, jak cena.
+   */
+  deposit?: number | null;
+  /**
+   * Dokładnie ta treść, którą uczestnik zaznaczył.
+   */
+  consentText?: string | null;
+  consentDate?: string | null;
+  /**
+   * Wersja z zakładki „Wersje” dokumentu, obowiązująca w chwili zapisu.
+   */
+  termsVersion?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -373,6 +443,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'bookings';
+        value: number | Booking;
+      } | null)
+    | ({
         relationTo: 'trips';
         value: number | Trip;
       } | null)
@@ -429,6 +503,38 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookings_select".
+ */
+export interface BookingsSelect<T extends boolean = true> {
+  trip?: T;
+  status?: T;
+  firstName?: T;
+  lastName?: T;
+  fullName?: T;
+  email?: T;
+  phone?: T;
+  birthDate?: T;
+  street?: T;
+  postalCode?: T;
+  city?: T;
+  country?: T;
+  companion?: T;
+  message?: T;
+  notes?: T;
+  emailIssue?: T;
+  emailIssueAt?: T;
+  emailIssueHandled?: T;
+  locale?: T;
+  price?: T;
+  deposit?: T;
+  consentText?: T;
+  consentDate?: T;
+  termsVersion?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

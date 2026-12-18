@@ -54,7 +54,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 |---|---|---|
 | **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | 12.12.2026; no server yet — First-run checklist below |
 | **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026), in the design's look (17.12.2026); home page (18.12.2026) — the photo until the drone video in January |
-| **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | form, collection, counted places, emails done (18.12.2026, rule 39); still to do: CSV export and the panel's conveniences |
+| **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | form, collection, counted places, emails, bot traps, failed-email note (18.12.2026, #25); the trip's "Zapisy" tab and the CSV export (18.12.2026) — rule 39. Extra fields (diet, T-shirt, bike) wait for Agata (`pytania.md`) |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | optional |
@@ -451,7 +451,21 @@ Carried over from `abcwspinania` (its rule number in brackets):
     - **The form's texts travel to the client as props**, so every message is
       in the page's data whatever happened: tests assert RENDERED elements
       (`role="status"`, `id="…-error"`), never a dictionary string alone.
-    - Not yet: CSV export, a booking list per trip, retention (stage 4).
+    - **The trip's "Zapisy" tab** (18.12.2026): taken places, links to the
+      bookings list filtered to the trip (`where[and][N]`, one field per
+      condition — abcwspinania), the "Zapisani" join, and "Pobierz listę
+      uczestników (Excel)" = `GET /api/trips/:id/export` (`lib/tripExport.ts`,
+      panel only): CSV for Polish Excel (`lib/csv.ts` — BOM, semicolons,
+      formula guard, phone as `="…"`), places first, then the waiting list,
+      then cancellations.
+    - ⚠️ **Every query of `trips` outside the panel passes `joins: false`.**
+      The Local API (overrideAccess) returns the join IN FULL — every
+      participant's name, email and address on each trip object; one client
+      component given `trip` would put them in the page (seen red in
+      `bookings.int.ts` before the guard). REST for visitors is safe (no
+      read access to bookings), the server's own queries are not.
+    - Not yet: retention (stage 4); extra fields — diet, T-shirt, bike
+      (waiting for Agata).
 
 ## Design tokens
 

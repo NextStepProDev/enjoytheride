@@ -184,6 +184,7 @@ export async function resendConfirmation(
     collection: 'trips',
     id: tripId,
     depth: 0,
+    joins: false,
     locale: booking.locale,
     overrideAccess: true,
   })

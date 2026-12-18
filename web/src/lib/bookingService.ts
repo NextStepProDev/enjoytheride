@@ -105,6 +105,7 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
         collection: 'trips',
         id: input.tripId,
         depth: 0,
+        joins: false,
         locale: input.locale,
         fallbackLocale: false,
         req,

@@ -97,6 +97,9 @@ export function getUpcomingTrips(locale: Locale, now: Date = new Date()): Promis
             sort: 'startDate',
             limit: 100,
             depth: 1,
+            // The panel's "Zapisani" join (`Trips.ts`) would put every
+            // participant into the page's data — never on the site.
+            joins: false,
             locale,
             fallbackLocale: false,
           })
@@ -129,6 +132,7 @@ export const getTripBySlug = cache(
             draft,
             limit: 1,
             depth: 1,
+            joins: false,
             locale,
             fallbackLocale: false,
           })
@@ -159,6 +163,7 @@ export function getPublishedTripSlugs(
             and: [{ _status: { equals: 'published' } }, { title: { exists: true } }],
           },
           select: { slug: true, title: true, updatedAt: true },
+          joins: false,
           limit: 500,
           depth: 0,
           locale,

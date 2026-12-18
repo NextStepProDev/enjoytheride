@@ -71,7 +71,14 @@ export const Bookings: CollectionConfig = {
         if (operation === 'create' && data.trip && (data.price == null || data.deposit == null)) {
           const tripId = typeof data.trip === 'object' ? data.trip.id : data.trip
           const trip = await req.payload
-            .findByID({ collection: 'trips', id: tripId, depth: 0, req, overrideAccess: true })
+            .findByID({
+              collection: 'trips',
+              id: tripId,
+              depth: 0,
+              joins: false,
+              req,
+              overrideAccess: true,
+            })
             .catch(() => null)
           if (trip) {
             data.price ??= trip.price

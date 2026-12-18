@@ -440,3 +440,81 @@ test('bookings: a person asked to send again (too fast) is booked on the second 
   assert.equal(saved.length, 1)
   assert.equal(saved[0]!.email, person.email)
 })
+
+test('bookings: a trip never carries its bookings outside the panel', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const result = await book(trip.id)
+  assert.equal(result.kind, 'created')
+  const secret = result.kind === 'created' ? result.booking.email! : ''
+
+  const pages = [
+    `/wyjazdy/${trip.slug}`,
+    `/wyjazdy/${trip.slug}/zapis`,
+    '/wyjazdy',
+    '/',
+    `/api/trips?where[slug][equals]=${trip.slug}`,
+    `/api/trips/${trip.id}`,
+  ]
+  for (const path of pages) {
+    const body = await (await http(path)).text()
+    assert.ok(!body.includes(secret), `${path} shows a participant's email`)
+  }
+  // At the source: the site's own queries. A trip from the Local API carries
+  // the panel's join (every booking, in full) unless the query turns it off,
+  // and one future client component given `trip` would put it in the page.
+  const content = await import('@/lib/content')
+  const one = await content.getTripBySlug('pl', trip.slug)
+  const listed = (await content.getUpcomingTrips('pl')).find((t) => t.id === trip.id)
+  assert.ok(one && listed, 'the trip was not found')
+  for (const [name, found] of [
+    ['getTripBySlug', one],
+    ['getUpcomingTrips', listed],
+  ] as const) {
+    assert.ok(!JSON.stringify(found).includes(secret), `${name} carries the trip's bookings`)
+  }
+})
+
+test('bookings: the trip list for Excel — panel only, places first, nothing runs as a formula', async () => {
+  const trip = await makeTrip(true, { places: 1 })
+  dropBookingsOf(trip.id)
+  const first = await book(trip.id, { firstName: 'Żaneta', lastName: '=HYPERLINK("x")' })
+  assert.equal(first.kind, 'created')
+  // Booked BEFORE the waiting list, then cancelled: listed last all the same.
+  const gone = await book(trip.id, { firstName: 'Zrezygnowała' })
+  assert.equal(gone.kind, 'created')
+  if (gone.kind === 'created') {
+    await payload.update({
+      collection: 'bookings',
+      id: gone.booking.id,
+      data: { status: 'cancelled' },
+      overrideAccess: true,
+    })
+  }
+  const second = await book(trip.id, { firstName: 'Rezerwowa' })
+  assert.equal(second.kind === 'created' && second.status, 'waitlist')
+
+  const anonymous = await http(`/api/trips/${trip.id}/export`)
+  assert.equal(anonymous.status, 403)
+  const admin = await makeAdmin()
+  const response = await http(`/api/trips/${trip.id}/export`, { token: admin.token })
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('content-type') ?? '', /^text\/csv; charset=utf-8/)
+  assert.match(
+    response.headers.get('content-disposition') ?? '',
+    new RegExp(`attachment; filename="zapisy-${trip.slug}-\\d{4}-\\d{2}-\\d{2}\\.csv"`),
+  )
+  const bytes = new Uint8Array(await response.arrayBuffer())
+  assert.deepEqual([...bytes.slice(0, 3)], [0xef, 0xbb, 0xbf], 'no byte-order mark')
+  const lines = new TextDecoder().decode(bytes.slice(3)).trimEnd().split('\r\n')
+  assert.match(lines[0]!, /^Lp\.;Imię;Nazwisko;Data urodzenia;Telefon;E-mail;/)
+  assert.equal(lines.length, 4)
+  assert.match(lines[1]!, /^1;Żaneta;"'=HYPERLINK\(""x""\)";01\.03\.1990;="/)
+  assert.match(lines[1]!, /;zgłoszony;/)
+  assert.match(lines[2]!, /^2;Rezerwowa;.*;lista rezerwowa;/)
+  assert.match(lines[3]!, /^3;Zrezygnowała;.*;rezygnacja;/)
+
+  // A trip that does not exist, and a bad id.
+  assert.equal((await http('/api/trips/999999999/export', { token: admin.token })).status, 404)
+  assert.equal((await http('/api/trips/abc/export', { token: admin.token })).status, 404)
+})

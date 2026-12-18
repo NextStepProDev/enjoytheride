@@ -2,6 +2,7 @@ import { APIError, type CollectionConfig } from 'payload'
 
 import { isAdmin, publishedOrAdmin } from '../lib/access'
 import { tripPreviewUrl } from '../lib/previewPaths'
+import { exportTripHandler } from '../lib/tripExport'
 import {
   validateDeposit,
   validatePlaces,
@@ -42,6 +43,8 @@ export const Trips: CollectionConfig = {
   },
   defaultSort: 'startDate',
   versions: { drafts: true },
+  // The participant list for Excel — the button in the "Zapisy" tab.
+  endpoints: [{ path: '/:id/export', method: 'get', handler: exportTripHandler }],
   hooks: {
     // A booking needs its trip (the contract is built from both). Postgres
     // would refuse anyway, with "Failed query"; this says what to do.
@@ -211,8 +214,8 @@ export const Trips: CollectionConfig = {
               admin: { step: 1, description: 'Ile osób może pojechać łącznie.' },
             },
             {
-              // Set by hand until bookings exist (stage 2), which can count the
-              // free places; "full" will then also close the form.
+              // Agata's label. "Brak miejsc" is also COUNTED from the bookings
+              // (`tripBookingStatus`): none left shows it whatever is set here.
               // NOT `status`: its enum would be `enum_trips_status`, the name
               // Payload already gives the drafts' `_status` (17.12.2026, the
               // generated migration reused it — ALTER with DEFAULT 'open' fails).
@@ -349,6 +352,36 @@ export const Trips: CollectionConfig = {
               relationTo: 'media',
               hasMany: true,
               label: 'Galeria',
+            },
+          ],
+        },
+        {
+          // Agata's view of who is going (stage 2, 18.12.2026). The join is
+          // the PANEL's only: every query of the site passes `joins: false`
+          // (`lib/content.ts`) — without it each trip on a page would carry
+          // its participants' names, emails and addresses into the page's data.
+          label: 'Zapisy',
+          fields: [
+            {
+              name: 'bookingsPanel',
+              type: 'ui',
+              admin: {
+                components: { Field: '/components/admin/TripBookingsPanel#TripBookingsPanel' },
+              },
+            },
+            {
+              name: 'bookings',
+              type: 'join',
+              collection: 'bookings',
+              on: 'trip',
+              label: 'Zapisani',
+              defaultLimit: 100,
+              defaultSort: 'createdAt',
+              admin: {
+                defaultColumns: ['fullName', 'status', 'phone', 'email', 'companion'],
+                description:
+                  'Wszystkie zapisy na ten wyjazd, od najstarszego — także lista rezerwowa i rezygnacje.',
+              },
             },
           ],
         },

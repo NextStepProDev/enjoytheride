@@ -49,6 +49,10 @@ export const FINANCIAL_GUARANTEE: LocalizedPaths = {
   en: '/financial-guarantee',
 }
 export const TERMS_OF_SERVICE: LocalizedPaths = { pl: '/regulamin', en: '/terms-of-service' }
+export const PRIVACY_POLICY: LocalizedPaths = {
+  pl: '/polityka-prywatnosci',
+  en: '/privacy-policy',
+}
 
 /**
  * Every page that exists in both languages — the sitemap, and the language
@@ -66,6 +70,7 @@ export const TRANSLATED_PAGES: LocalizedPaths[] = [
   TERMS_OF_PARTICIPATION,
   FINANCIAL_GUARANTEE,
   TERMS_OF_SERVICE,
+  PRIVACY_POLICY,
   SERVICE_EMAILS,
 ]
 

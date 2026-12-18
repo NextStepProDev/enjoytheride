@@ -29,6 +29,25 @@ const AUTOCOMPLETE: Record<TextField, string> = {
 }
 
 /**
+ * The clause with its words about the privacy policy as a link. The stored
+ * text stays plain (rule 16); only the form shows the link. A clause
+ * without the words shows as it is.
+ */
+function withPolicyLink(text: string, link: { words: string; href: string }): ReactNode {
+  const at = text.indexOf(link.words)
+  if (at < 0) return text
+  return (
+    <>
+      {text.slice(0, at)}
+      <a href={link.href} target="_blank" className="text-accent-dark underline underline-offset-4">
+        {link.words}
+      </a>
+      {text.slice(at + link.words.length)}
+    </>
+  )
+}
+
+/**
  * The booking form. The server action checks everything (`checkBooking`);
  * the browser's `required` only saves a round trip. Works without
  * JavaScript too — `useActionState` posts the form and renders the answer.
@@ -41,6 +60,7 @@ export function BookingForm({
   tooManyAttempts,
   action,
   consentText,
+  privacyLink,
   termsHref,
   stamp,
 }: {
@@ -48,6 +68,8 @@ export function BookingForm({
   tooManyAttempts: string
   action: Action
   consentText: string
+  /** The words of the clause that link to the privacy policy (`PRIVACY_LINK_TEXT`). */
+  privacyLink: { words: string; href: string }
   /** The terms of participation, when published — otherwise no box. */
   termsHref: string | null
   /** When the page was rendered, signed (`lib/formGuard.ts`). */
@@ -189,7 +211,7 @@ export function BookingForm({
       </fieldset>
 
       <div className="flex flex-col gap-4">
-        {box('consent', consentText)}
+        {box('consent', withPolicyLink(consentText, privacyLink))}
         {termsHref &&
           box(
             'terms',

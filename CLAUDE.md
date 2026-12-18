@@ -56,7 +56,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026), in the design's look (17.12.2026); home page (18.12.2026) — the photo until the drone video in January |
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | form, collection, counted places, emails, bot traps, failed-email note (18.12.2026, #25); the trip's "Zapisy" tab and the CSV export (18.12.2026) — rule 39. Extra fields (diet, T-shirt, bike) wait for Agata (`pytania.md`) |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
-| **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
+| **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | policy done (18.12.2026, "Privacy policy" below); still to do: automatic retention of bookings (the periods in `lib/privacy.ts`) — until then Agata deletes by hand. `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | optional |
 | **6 — broadcasts and newsletter** | "Wysyłki" in the panel: a message (PL + EN, each recipient gets their booking's language) to the participants of one trip or of all upcoming trips, a test send first; optionally a newsletter with its own consent (TEXT + version) and a real unsubscribe | after stage 2 (no recipients before it); the newsletter sign-up form may come earlier, to collect a list from day one. Copy the shape from `abcwspinania` (`Broadcasts`, `BroadcastDeliveries`, `.claude/rules/broadcasts-and-emails.md`): a fixed recipient list per send, a queue that pauses at Brevo's daily limit (300 on the free plan, shared with every other email of the site), `replyTo` = Agata's mailbox, the newsletter from its own sender address (e.g. `newsletter@`) so spam reports do not hurt booking emails |
 
@@ -270,9 +270,38 @@ are images/OpenStreetMap, not Google Maps; visitor statistics, if ever, are
 cookieless (Cloudflare Web Analytics). A Meta pixel or Google Analytics would
 bring the banner back (the question is open — `pytania.md`).
 
-The privacy policy is **in code** (stage 4, as in abcwspinania): it describes
-what the code does, and consents save its version. The other three documents
-are Agata's, in the panel.
+## Privacy policy *(stage 4, 18.12.2026)*
+
+`/polityka-prywatnosci` ↔ `/en/privacy-policy`
+(`components/pages/PrivacyPolicyPage.tsx`), **in code**, as in abcwspinania:
+it describes what the code does. The other three documents are Agata's, in
+the panel.
+
+- **The controller is Agata** (decided 18.12.2026), as a sole trader. Her
+  company's details and the contact email come from `site-config` — the
+  repository is public and holds none of them. Until the company name AND
+  the email are filled in, the page is "being prepared" and `noindex`. The
+  page is `force-dynamic`: an ISR copy baked before the details were filled
+  in would hide them for 5 minutes.
+- ⚠️ **Change what the site does with personal data — change the policy and
+  `PRIVACY_POLICY_VERSION` (`lib/privacy.ts`) in the same PR**: a new service
+  that sees data (Stripe, a newsletter, analytics), a new field (diet,
+  T-shirt, bike — waiting in `pytania.md`), a retention period (backups in
+  `deploy/RESTORE.md`, logs in `x-logging`). The periods live in
+  `lib/privacy.ts`; tests cannot see a mismatch.
+- **Both languages written out**, Polish binding (the English page says so).
+  A change to one = a change to the other.
+- **The booking clause is an ACKNOWLEDGEMENT, not a consent** (since
+  18.12.2026, version `2026-12-18b`): the booking is a contract, art. 6(1)(b)
+  GDPR. A withdrawable "consent" pretended the trip depended on it. Its words
+  `PRIVACY_LINK_TEXT` become the policy's link on the form; the stored text
+  stays plain (rule 16). The field is still named `consent`.
+- **The policy quotes the form's labels** („Z kim jedziesz”, „Uwagi”) — a
+  test compares them with the dictionaries. Rename a field, re-read the policy.
+- **Health data** (art. 9): the form does not ask; the "Uwagi" hint says not
+  to write it there. Collecting diet/allergies properly needs a separate
+  explicit consent — part of the extra fields in `pytania.md`.
+- Covered by `tests/integration/privacy.int.ts`.
 
 ## Code rules
 
@@ -306,7 +335,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
     or the field's `validate`. (16)
 15. **Server actions call Payload with `overrideAccess: false`**. (17)
 16. **GDPR consent saved as TEXT + version**, the same string under the
-    checkbox and in the database — in both languages. (18)
+    checkbox and in the database — in both languages. (18) The booking's is
+    an acknowledgement of the privacy policy — see "Privacy policy".
 17. **CSP set by the application (`next.config.ts`), never nginx**. (19)
 18. **`alt` optional; every image renders `alt={media.alt ?? ''}`**. (20)
 19. **A collection with uploads needs TWO more entries**: `images.localPatterns`

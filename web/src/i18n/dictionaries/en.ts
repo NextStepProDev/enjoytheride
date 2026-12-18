@@ -63,6 +63,12 @@ const en: Dictionary = {
     termsOfParticipation: 'General Terms of Participation',
     financialGuarantee: 'Financial guarantee',
     termsOfService: 'Terms of electronic services',
+    privacyPolicy: 'Privacy policy',
+  },
+  privacy: {
+    description:
+      'Who processes your data when you book an Enjoy the Ride trip, why, for how long, who receives it, and your rights.',
+    version: 'Version of',
   },
   home: {
     heading: 'Enjoy the Ride',
@@ -113,7 +119,8 @@ const en: Dictionary = {
     hints: {
       birthDate: 'Our trips are for adults.',
       companion: 'E.g. the name of the person you would like to share a room with.',
-      message: 'Diet, bike hire, questions.',
+      message:
+        'E.g. a vegetarian diet, bike hire, questions. No health information, please — if it is needed, we will arrange it separately.',
     },
     termsBefore: 'I accept the ',
     termsLink: 'Terms of Participation',
@@ -131,7 +138,7 @@ const en: Dictionary = {
       phone: 'Enter a phone number, e.g. +44 7700 900123.',
       birthDate: 'Enter a real date of birth.',
       adult: 'You must be 18 or over on the first day of the trip.',
-      consent: 'We cannot take the booking without this consent.',
+      consent: 'We cannot take the booking without this confirmation.',
       terms: 'Booking requires accepting the terms of participation.',
     },
     failed: 'The booking could not be sent. Please try again in a moment or write to us.',

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { sendBookingEmails } from '@/lib/bookingEmails'
 import type { BookingValues } from '@/lib/bookingForm'
 import { createBooking } from '@/lib/bookingService'
+import { BOOKING_CONSENT_VERSION } from '@/lib/consent'
 import { MIN_FILL_MS } from '@/lib/formGuard'
 import type { Booking } from '@/payload-types'
 
@@ -237,12 +238,12 @@ test('bookings: the form page in both languages; closed once the trip has starte
   const plHtml = (await pl.text()).replaceAll('<!-- -->', '')
   assert.equal(plHtml.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1')
   assert.match(plHtml, /<meta name="robots" content="noindex, follow"/)
-  assert.ok(plHtml.includes('Wyrażam zgodę na przetwarzanie moich danych osobowych'))
+  assert.ok(plHtml.includes('Przyjmuję do wiadomości, że moje dane'))
   assert.ok(plHtml.includes('name="birthDate"'))
 
   const en = await http(`/en/trips/${trip.slug}/book`)
   assert.equal(en.status, 200)
-  assert.ok((await en.text()).includes('I agree to the processing of my personal data'))
+  assert.ok((await en.text()).includes('I understand that my data'))
   assert.equal((await http(`/en/trips/${trip.slug}/zapis`)).status, 404)
 
   const draft = await makeTrip(false)
@@ -294,7 +295,10 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
     refused,
     /<p id="birthDate-error"[^>]*>W dniu wyjazdu trzeba mieć ukończone 18 lat\./,
   )
-  assert.match(refused, /<p id="consent-error"[^>]*>Bez tej zgody nie możemy przyjąć zapisu\./)
+  assert.match(
+    refused,
+    /<p id="consent-error"[^>]*>Bez tego potwierdzenia nie możemy przyjąć zapisu\./,
+  )
   assert.match(refused, /value="2015-01-01"/, 'the form forgot what was typed')
   assert.ok(!refused.includes('role="status"'), 'a thank-you for a refused booking')
   assert.equal((await bookingsOf(trip.id)).length, 0)
@@ -306,7 +310,12 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
   const [saved] = await bookingsOf(trip.id)
   assert.ok(saved, 'nothing saved')
   assert.equal(saved.email, good.email)
-  assert.match(saved.consentText ?? '', /^\[\d{4}-\d{2}-\d{2} pl\] Wyrażam zgodę/)
+  assert.ok(
+    (saved.consentText ?? '').startsWith(
+      `[${BOOKING_CONSENT_VERSION} pl] Zapoznałem(-am) się z polityką prywatności.`,
+    ),
+    saved.consentText ?? '',
+  )
   assert.equal(saved.locale, 'pl')
 })
 

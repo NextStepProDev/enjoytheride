@@ -66,6 +66,12 @@ const pl = {
     termsOfParticipation: 'Ogólne Warunki Uczestnictwa',
     financialGuarantee: 'Zabezpieczenie finansowe',
     termsOfService: 'Regulamin świadczenia usług drogą elektroniczną',
+    privacyPolicy: 'Polityka prywatności',
+  },
+  privacy: {
+    description:
+      'Kto przetwarza Twoje dane przy zapisie na wyjazd Enjoy the Ride, w jakim celu, jak długo, komu je przekazujemy i jakie masz prawa.',
+    version: 'Wersja z dnia',
   },
   home: {
     heading: 'Enjoy the Ride',
@@ -119,7 +125,8 @@ const pl = {
     hints: {
       birthDate: 'Wyjazdy są dla osób pełnoletnich.',
       companion: 'Np. imię i nazwisko osoby, z którą chcesz mieszkać w pokoju.',
-      message: 'Dieta, wypożyczenie roweru, pytania.',
+      message:
+        'Np. dieta wegetariańska, wypożyczenie roweru, pytania. Bez informacji o zdrowiu — jeśli będą potrzebne, ustalimy je osobno.',
     },
     termsBefore: 'Akceptuję ',
     termsLink: 'Ogólne Warunki Uczestnictwa',
@@ -137,7 +144,7 @@ const pl = {
       phone: 'Wpisz numer telefonu, np. +48 600 100 200.',
       birthDate: 'Wpisz prawdziwą datę urodzenia.',
       adult: 'W dniu wyjazdu trzeba mieć ukończone 18 lat.',
-      consent: 'Bez tej zgody nie możemy przyjąć zapisu.',
+      consent: 'Bez tego potwierdzenia nie możemy przyjąć zapisu.',
       terms: 'Zapis wymaga akceptacji warunków uczestnictwa.',
     },
     failed: 'Nie udało się wysłać zapisu. Spróbuj jeszcze raz za chwilę albo napisz do nas.',

@@ -70,6 +70,7 @@ export interface Config {
     bookings: Booking;
     broadcasts: Broadcast;
     'broadcast-deliveries': BroadcastDelivery;
+    newsletter: Newsletter;
     trips: Trip;
     media: Media;
     'gallery-photos': GalleryPhoto;
@@ -92,6 +93,7 @@ export interface Config {
     bookings: BookingsSelect<false> | BookingsSelect<true>;
     broadcasts: BroadcastsSelect<false> | BroadcastsSelect<true>;
     'broadcast-deliveries': BroadcastDeliveriesSelect<false> | BroadcastDeliveriesSelect<true>;
+    newsletter: NewsletterSelect<false> | NewsletterSelect<true>;
     trips: TripsSelect<false> | TripsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'gallery-photos': GalleryPhotosSelect<false> | GalleryPhotosSelect<true>;
@@ -389,7 +391,7 @@ export interface Media {
   };
 }
 /**
- * Wiadomości do uczestników: zapisanych na jeden wyjazd albo wszystkich z nadchodzącymi wyjazdami. Zapisz, wyślij próbnie do siebie, potem „Wyślij”. Gdy Brevo wyczerpie dzienny limit, wysyłka czeka i co godzinę próbuje dalej — sama. Tylko sprawy organizacyjne wyjazdów: reklama nowych wyjazdów wymaga osobnej zgody (newsletter — jeszcze go nie ma).
+ * Wiadomości do uczestników: zapisanych na jeden wyjazd albo wszystkich z nadchodzącymi wyjazdami. Zapisz, wyślij próbnie do siebie, potem „Wyślij”. Gdy Brevo wyczerpie dzienny limit, wysyłka czeka i co godzinę próbuje dalej — sama. Do uczestników — tylko sprawy organizacyjne wyjazdów. Reklama nowych wyjazdów i promocje idą wyłącznie do odbiorców „newsletter”: osób, które same się zapisały i potwierdziły adres.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "broadcasts".
@@ -431,7 +433,7 @@ export interface Broadcast {
     };
     [k: string]: unknown;
   } | null;
-  audience: 'trip' | 'upcoming';
+  audience: 'trip' | 'upcoming' | 'newsletter';
   trip?: (number | null) | Trip;
   /**
    * Domyślnie wiadomość dostają tylko osoby z miejscem. Zaznacz np. przy odwołaniu wyjazdu albo zmianie dat.
@@ -465,12 +467,45 @@ export interface BroadcastDelivery {
   id: number;
   broadcast: number | Broadcast;
   email: string;
+  newsletter?: (number | null) | Newsletter;
   language?: ('pl' | 'en') | null;
-  status: 'pending' | 'sent' | 'failed';
+  status: 'pending' | 'sent' | 'failed' | 'skipped';
   attempts?: number | null;
   nextAttemptAt?: string | null;
   sentAt?: string | null;
   error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Adresy z formularza w stopce. Newsletter („Wysyłki” → odbiorcy: newsletter) dostają tylko adresy „zapisany”, czyli potwierdzone kliknięciem w link z maila. Niepotwierdzone znikają same po 7 dniach.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter".
+ */
+export interface Newsletter {
+  id: number;
+  /**
+   * Unikalny — powtórny zapis tego samego adresu nie tworzy drugiego wpisu.
+   */
+  email: string;
+  /**
+   * Wypisanych nie kasujemy — trzeba móc wykazać, że i kiedy ktoś zgodę wycofał.
+   */
+  status: 'pending' | 'subscribed' | 'unsubscribed';
+  /**
+   * Język strony, na której ktoś się zapisał. Angielską wersję dostaje, gdy ją dopiszesz w wysyłce.
+   */
+  locale: 'pl' | 'en';
+  token?: string | null;
+  confirmationSentAt?: string | null;
+  confirmedAt?: string | null;
+  unsubscribedAt?: string | null;
+  /**
+   * Dokładne brzmienie klauzuli zaakceptowanej przy zapisie, z wersją i językiem.
+   */
+  consentText: string;
+  consentDate: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -592,6 +627,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'broadcast-deliveries';
         value: number | BroadcastDelivery;
+      } | null)
+    | ({
+        relationTo: 'newsletter';
+        value: number | Newsletter;
       } | null)
     | ({
         relationTo: 'trips';
@@ -721,12 +760,30 @@ export interface BroadcastsSelect<T extends boolean = true> {
 export interface BroadcastDeliveriesSelect<T extends boolean = true> {
   broadcast?: T;
   email?: T;
+  newsletter?: T;
   language?: T;
   status?: T;
   attempts?: T;
   nextAttemptAt?: T;
   sentAt?: T;
   error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter_select".
+ */
+export interface NewsletterSelect<T extends boolean = true> {
+  email?: T;
+  status?: T;
+  locale?: T;
+  token?: T;
+  confirmationSentAt?: T;
+  confirmedAt?: T;
+  unsubscribedAt?: T;
+  consentText?: T;
+  consentDate?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -28,6 +28,19 @@ export const ACCOUNTING_RETENTION_YEARS = 5
 /** A booking with no payment ("zgłoszony", the waiting list): months after the trip ends. */
 export const UNREALISED_BOOKING_MONTHS = 12
 
+/**
+ * The newsletter: an unconfirmed sign-up is deleted after this many days
+ * (`lib/retention.ts`, the nightly sweep).
+ */
+export const PENDING_NEWSLETTER_DAYS = 7
+
+/**
+ * After unsubscribing, the address with its consent and withdrawal dates
+ * stays this many years — proof that we sent with consent and stopped when
+ * asked — then the nightly sweep deletes it.
+ */
+export const NEWSLETTER_PROOF_YEARS = 3
+
 /** Encrypted database copies — `deploy/RESTORE.md` (40 days remote, 7 locally). */
 export const BACKUP_RETENTION_DAYS = 40
 

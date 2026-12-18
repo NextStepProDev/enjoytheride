@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getSiteConfig } from '@/lib/content'
+import { newsletterConsentText, PRIVACY_LINK_TEXT } from '@/lib/consent'
+import { signUpNewsletter } from '@/lib/newsletterAction'
 import { BRAND } from '@/lib/site'
 import {
   FINANCIAL_GUARANTEE,
@@ -11,6 +13,7 @@ import {
   TERMS_OF_SERVICE,
 } from '@/lib/seo'
 
+import { NewsletterForm } from './NewsletterForm'
 import { SocialLinks } from './SocialLinks'
 
 const LINK = 'flex min-h-11 items-center hover:underline hover:underline-offset-4'
@@ -98,6 +101,27 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
             </ul>
           </nav>
         </div>
+        <section
+          aria-labelledby="newsletter-heading"
+          className="mt-16 grid gap-6 border-t border-on-ink/15 pt-10 lg:grid-cols-2"
+        >
+          <div>
+            <h2 id="newsletter-heading" className="text-2xl">
+              {t.newsletter.heading}
+            </h2>
+            <p className="mt-2 max-w-[40ch] text-on-ink-muted">{t.newsletter.lead}</p>
+          </div>
+          <NewsletterForm
+            t={t.newsletter}
+            tooManyAttempts={t.forms.tooManyAttempts}
+            action={signUpNewsletter.bind(null, lang)}
+            consentText={newsletterConsentText(lang, company)}
+            privacyLink={{
+              words: PRIVACY_LINK_TEXT[lang],
+              href: localePath(lang, PRIVACY_POLICY[lang]),
+            }}
+          />
+        </section>
         {lines.length > 0 && (
           <p className="mt-16 flex flex-wrap gap-x-6 gap-y-1 border-t border-on-ink/15 pt-6 text-sm text-on-ink-muted">
             {lines.map(([key, text]) => (

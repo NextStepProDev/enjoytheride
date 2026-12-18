@@ -24,6 +24,8 @@ export interface SentEmail {
   subject: string
   text: string
   replyTo: string | null
+  /** The sender's address when the message sets its own (the newsletter). */
+  from: string | null
   headers: Record<string, string>
 }
 
@@ -43,6 +45,12 @@ payload.sendEmail = (async (message: Record<string, unknown>) => {
     subject: String(message.subject),
     text: String(message.text ?? ''),
     replyTo: message.replyTo ? String(message.replyTo) : null,
+    from:
+      message.from && typeof message.from === 'object' && 'address' in message.from
+        ? String((message.from as { address: unknown }).address)
+        : message.from
+          ? String(message.from)
+          : null,
     headers: (message.headers ?? {}) as Record<string, string>,
   })
 }) as Payload['sendEmail']

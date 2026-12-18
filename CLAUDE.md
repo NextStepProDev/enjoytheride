@@ -58,7 +58,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | skeleton done (18.12.2026, rule 41): the PDF from the booking, opened in the panel, marked "WZÓR ROBOCZY"; waits for Agata's template — then the text, the English copy, sending as an attachment |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | policy and automatic retention of bookings done (18.12.2026, "Privacy policy" below). `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | optional |
-| **6 — broadcasts and newsletter** | "Wysyłki" in the panel: a message (PL + EN, each recipient gets their booking's language) to the participants of one trip or of all upcoming trips, a test send first; optionally a newsletter with its own consent (TEXT + version) and a real unsubscribe | broadcasts done (18.12.2026, rule 40); the newsletter not yet. After stage 2 (no recipients before it); the newsletter sign-up form may come earlier, to collect a list from day one. Copy the shape from `abcwspinania` (`Broadcasts`, `BroadcastDeliveries`, `.claude/rules/broadcasts-and-emails.md`): a fixed recipient list per send, a queue that pauses at Brevo's daily limit (300 on the free plan, shared with every other email of the site), `replyTo` = Agata's mailbox, the newsletter from its own sender address (e.g. `newsletter@`) so spam reports do not hurt booking emails |
+| **6 — broadcasts and newsletter** | "Wysyłki" in the panel: a message (PL + EN, each recipient gets their booking's language) to the participants of one trip or of all upcoming trips, a test send first; optionally a newsletter with its own consent (TEXT + version) and a real unsubscribe | broadcasts and the newsletter done (18.12.2026, rules 40 and 42). After stage 2 (no recipients before it); the newsletter sign-up form may come earlier, to collect a list from day one. Copy the shape from `abcwspinania` (`Broadcasts`, `BroadcastDeliveries`, `.claude/rules/broadcasts-and-emails.md`): a fixed recipient list per send, a queue that pauses at Brevo's daily limit (300 on the free plan, shared with every other email of the site), `replyTo` = Agata's mailbox, the newsletter from its own sender address (e.g. `newsletter@`) so spam reports do not hurt booking emails |
 
 Settled: currency **PLN only**; domain **enjoy-the-ride.eu** (DNS at
 Cloudflare). **The client's decisions, open questions and the working plan
@@ -90,6 +90,7 @@ API (`/api`) are the same Next server.
 | `Bookings` | `bookings` | **no** (create too — only the form's action) | one person = one booking: the person, birth date, home address, the trip, price and deposit of the day, consent and terms version, `locale` — what the contract (stage 3) is built from; rule 39 |
 | `Broadcasts` | `broadcasts` | **no** | "Wysyłki" — messages to the participants of a trip or of all upcoming trips (rule 40) |
 | `BroadcastDeliveries` | `broadcast-deliveries` | **no** | one row per address of a sent broadcast — the fixed list and the queue; hidden from the menu |
+| `Newsletter` | `newsletter` | **no** (create too — only the footer's action) | newsletter sign-ups: address, language, status (pending → subscribed → unsubscribed), token, consent TEXT + version; rule 42 |
 | `PrivateFiles` | `private-files` | **no** | files for the panel only — the stamp with signature for contracts; `uploads/private`, `no-store`, deliberately no `next/image` pattern or nginx cache block |
 | `Users` | `users` | **no** | panel accounts — the ONLY `auth` collection |
 
@@ -537,8 +538,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
     - **To whom:** the people booked on one trip, or everyone with a trip not
       yet over; places by default, the waiting list when ticked; one email
       per address, in the booking's language (English only when both its
-      subject and text are written). Service messages only — a promotion
-      needs the newsletter's own consent (the panel says so).
+      subject and text are written). To participants: service messages
+      only — a promotion goes to the third audience, the newsletter (rule
+      42), which only confirmed sign-ups get.
     - **The list is FIXED at "Wyślij"** (`queueBroadcast`): a
       `broadcast-deliveries` row per address, in a transaction with a lock on
       the broadcast — a double click queues it once (409), seen red without it.
@@ -577,6 +579,42 @@ Carried over from `abcwspinania` (its rule number in brackets):
     - Fonts are read from `process.cwd()` — in the image `/app/public/fonts`.
     - Next: the template's text, an English courtesy copy, sending it as an
       attachment (the Brevo adapter takes attachments) and re-sending.
+
+42. **The newsletter** (stage 6, 18.12.2026; from abcwspinania, its
+    `lib/newsletter.ts`): `collections/Newsletter.ts`, `lib/newsletter.ts`,
+    `lib/newsletterAction.ts`, the footer's `components/NewsletterForm.tsx`,
+    the pages `/newsletter/potwierdz` ↔ `/en/newsletter/confirm` and
+    `/newsletter/wypisz` ↔ `/en/newsletter/unsubscribe`
+    (`components/NewsletterPages.tsx`, noindex, not in `TRANSLATED_PAGES` —
+    the language switch would drop the token).
+    - **A consent, not the booking's acknowledgement**: its own clause and
+      version (`NEWSLETTER_CONSENT_VERSION`, `lib/consent.ts`), stored as
+      TEXT + version + language; a booking never subscribes anybody.
+    - **Double opt-in with a BUTTON**: the form saves `pending` and emails a
+      link; the page behind it has a button — a mail scanner opens links and
+      would confirm in someone's name. Only `subscribed` gets a broadcast.
+      Every answer of the form is the same ("check your inbox"); a second
+      confirmation within 10 minutes is not sent; coming back after
+      unsubscribing draws a new token and needs a new click.
+    - **The footer form has the honeypot only**, not the signed render time:
+      it sits on ISR pages, whose stamp could be signed with another
+      secret — a person dropped in silence. Rate limit: `actionAllowed()`.
+    - **Sent as the third audience of "Wysyłki"** from `newsletter@`
+      (`NEWSLETTER_FROM`, default `newsletter@` + the domain of `EMAIL_FROM`),
+      so spam reports do not weigh on booking emails. Each email: an
+      unsubscribe link at the bottom (`noteLink` in `layout.ts`) and
+      `List-Unsubscribe` + `List-Unsubscribe-Post` (RFC 8058) to
+      `/api/newsletter/unsubscribe?token=` — always 200. Unsubscribed between
+      "Wyślij" and its turn = `skipped`.
+    - **Retention, nightly** (`sweepPendingNewsletter`): unconfirmed after 7
+      days deleted — counted from `consentDate` (each sign-up), not
+      `createdAt`; an address confirmed once before goes back to
+      `unsubscribed` instead, its proof kept; unsubscribed rows deleted 3
+      years after (`lib/privacy.ts`). The policy says so.
+    - **Every page has two forms now** (the booking page: the booking + the
+      footer): tests that post a page's hidden inputs take them from ONE
+      form (`formWith`, `hiddenInputs` in `bookings.int.ts`) — mixed, Next
+      ran neither. Covered by `newsletter.int.ts`.
 
 ## Design tokens
 

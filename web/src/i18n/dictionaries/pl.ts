@@ -94,6 +94,44 @@ const pl = {
     tourismRegister: 'Nr wpisu do rejestru organizatorów turystyki',
     social: 'Media społecznościowe',
   },
+  newsletter: {
+    heading: 'Newsletter',
+    lead: 'Nowe wyjazdy, terminy i promocje — prosto na Twoją skrzynkę. Bez spamu.',
+    email: 'Twój e-mail',
+    submit: 'Zapisz mnie',
+    sending: 'Zapisuję…',
+    honeypot: 'Nie wypełniaj tego pola',
+    done: 'Sprawdź skrzynkę — wysłaliśmy link do potwierdzenia zapisu. Bez kliknięcia w niego nic od nas nie dostaniesz.',
+    errors: {
+      email: 'Wpisz adres e-mail, np. imie@example.com.',
+      consent: 'Zaznacz zgodę, żebyśmy mogli wysyłać Ci newsletter.',
+      failed: 'Nie udało się zapisać. Spróbuj jeszcze raz za chwilę.',
+    },
+    confirm: {
+      title: 'Potwierdź zapis na newsletter',
+      lead: 'Adres {email} — kliknij, żeby dostawać wiadomości o nowych wyjazdach, terminach i promocjach.',
+      button: 'Potwierdzam zapis',
+      busy: 'Zapisuję…',
+      doneTitle: 'Dzięki — jesteś na liście!',
+      doneLead:
+        'Odezwiemy się, gdy pojawią się nowe wyjazdy. Każda wiadomość ma na dole link do wypisania się.',
+    },
+    unsubscribe: {
+      title: 'Wypisz się z newslettera',
+      lead: 'Adres {email} przestanie dostawać newsletter. Maile w sprawie wyjazdów, na które się zapiszesz, będą przychodzić jak dotąd.',
+      button: 'Wypisz mnie',
+      busy: 'Wypisuję…',
+      doneTitle: 'Wypisaliśmy Cię z newslettera',
+      doneLead:
+        'Nie dostaniesz już od nas newslettera. Zmienisz zdanie? Zapisz się ponownie formularzem na dole strony.',
+    },
+    invalidTitle: 'Link nie działa',
+    invalidLead:
+      'Ten link jest nieważny albo wygasł. Niepotwierdzone zapisy usuwamy po 7 dniach — zapisz się ponownie formularzem na dole strony.',
+    errorTitle: 'Coś poszło nie tak',
+    errorLead: 'Spróbuj ponownie za chwilę — link z maila dalej działa.',
+    back: 'Wróć na stronę główną',
+  },
   forms: {
     tooManyAttempts: 'Za dużo prób w krótkim czasie. Odczekaj minutę i spróbuj ponownie.',
   },

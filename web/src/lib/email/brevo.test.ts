@@ -48,3 +48,25 @@ test('attachments go as base64; an email without a recipient is refused', () => 
   ])
   assert.throws(() => send({ subject: 's' }), /without a recipient/)
 })
+
+test('the newsletter: its own sender on the domain, its own unsubscribe headers kept', () => {
+  const body = send({
+    to: 'a@x.pl',
+    from: { address: 'newsletter@enjoytheride.example', name: 'Enjoy the Ride' },
+    subject: 's',
+    headers: {
+      'List-Unsubscribe': '<https://enjoytheride.example/api/newsletter/unsubscribe?token=t>',
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+  })
+  assert.deepEqual(body.sender, {
+    email: 'newsletter@enjoytheride.example',
+    name: 'Enjoy the Ride',
+  })
+  // Not replaced by the service page: this one really unsubscribes.
+  assert.equal(
+    body.headers?.['List-Unsubscribe'],
+    '<https://enjoytheride.example/api/newsletter/unsubscribe?token=t>',
+  )
+  assert.equal(body.headers?.['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click')
+})

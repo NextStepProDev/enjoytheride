@@ -17,6 +17,9 @@ import {
   BOOKING_CONSENT_VERSION,
   bookingConsentForStorage,
   bookingConsentText,
+  NEWSLETTER_CONSENT_VERSION,
+  newsletterConsentForStorage,
+  newsletterConsentText,
   PRIVACY_LINK_TEXT,
 } from '@/lib/consent'
 
@@ -159,5 +162,25 @@ test('"Skąd o nas wiesz?": an answer off the list is no answer, never an error'
   for (const source of BOOKING_SOURCES) {
     assert.ok(bookingSourceLabel(source), source)
     assert.ok(pl.booking.sources[source] && en.booking.sources[source], source)
+  }
+})
+
+test('newsletter consent: its own clause and version, the policy link words in both languages', () => {
+  const company = {
+    name: 'Firma Testowa',
+    street: 'ul. Długa 5',
+    postalCode: '00-001',
+    city: 'Kraków',
+  }
+  for (const lang of ['pl', 'en'] as const) {
+    const text = newsletterConsentText(lang, company)
+    assert.ok(text.includes(PRIVACY_LINK_TEXT[lang]), `${lang}: no link words`)
+    assert.ok(text.includes('Firma Testowa, ul. Długa 5, 00-001 Kraków'), `${lang}: no controller`)
+    assert.equal(
+      newsletterConsentForStorage(lang, company),
+      `[${NEWSLETTER_CONSENT_VERSION} ${lang}] ${text}`,
+    )
+    // Not the booking's acknowledgement: a separate, marketing consent.
+    assert.notEqual(text, bookingConsentText(lang, company))
   }
 })

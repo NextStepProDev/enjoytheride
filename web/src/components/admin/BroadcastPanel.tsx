@@ -31,6 +31,8 @@ interface Summary {
   sent?: number
   failed?: number
   pending?: number
+  /** The newsletter: unsubscribed between "Wyślij" and their turn. */
+  skipped?: number
   pausedUntil?: string | null
   paused?: boolean
   error?: string
@@ -272,6 +274,9 @@ export function BroadcastPanel() {
         {summary.recipients}
       </p>
       {(summary.pending ?? 0) > 0 && <p style={muted}>Czeka: {summary.pending}</p>}
+      {(summary.skipped ?? 0) > 0 && (
+        <p style={muted}>Pominięci (wypisali się w trakcie): {summary.skipped}</p>
+      )}
       {(summary.failed ?? 0) > 0 && (
         <p style={muted}>Nie doszło: {summary.failed} — szczegóły w tabeli „Odbiorcy”.</p>
       )}

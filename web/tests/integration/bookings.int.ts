@@ -260,8 +260,17 @@ test('bookings: the form page in both languages; closed once the trip has starte
   assert.ok(!closed.includes('name="birthDate"'), 'a form on a started trip')
 })
 
-/** The form's hidden inputs (the action's reference and bound arguments), as a browser posts them. */
-function hiddenInputs(html: string): [string, string][] {
+/**
+ * The booking form's hidden inputs (the action's reference and bound
+ * arguments), as a browser posts them. Only from the form with the time
+ * stamp: every page also has the footer's newsletter form, and a browser
+ * never sends two forms' inputs together.
+ */
+function hiddenInputs(page: string): [string, string][] {
+  const html =
+    [...page.matchAll(/<form[^>]*>[\s\S]*?<\/form>/g)].find((m) =>
+      m[0].includes('formStamp'),
+    )?.[0] ?? ''
   return [...html.matchAll(/<input type="hidden" name="([^"]+)"(?: value="([^"]*)")?/g)].map(
     (m) => [m[1]!, (m[2] ?? '').replaceAll('&quot;', '"').replaceAll('&amp;', '&')],
   )

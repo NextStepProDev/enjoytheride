@@ -7,6 +7,8 @@ import {
   ACCOUNTING_RETENTION_YEARS,
   BACKUP_RETENTION_DAYS,
   CONTRACT_RETENTION_YEARS,
+  NEWSLETTER_PROOF_YEARS,
+  PENDING_NEWSLETTER_DAYS,
   PRIVACY_POLICY_VERSION,
   policyDate,
   UNREALISED_BOOKING_MONTHS,
@@ -188,6 +190,19 @@ function PolicyPl({ c }: { c: Controller }) {
             marketing. Nie wysyłamy newslettera ani informacji handlowych bez Twojej osobnej zgody.
           </li>
           <li>
+            <strong>Newsletter.</strong> Jeśli zapiszesz się na newsletter (formularz na dole
+            strony), przetwarzamy Twój adres e-mail, język strony, treść i datę zgody oraz daty
+            potwierdzenia i ewentualnego wypisania. Wysyłamy informacje o nowych wyjazdach,
+            terminach i promocjach. Zapis potwierdzasz kliknięciem w link z maila — bez tego nic Ci
+            nie wysyłamy. Podstawa: Twoja zgoda (art. 6 ust. 1 lit. a RODO), która jest też zgodą na
+            otrzymywanie informacji handlowych e-mailem, wymaganą przez Prawo komunikacji
+            elektronicznej. Możesz ją wycofać w każdej chwili linkiem „Wypisz się z newslettera” w
+            każdej wiadomości, przyciskiem rezygnacji w Twojej skrzynce albo pisząc do nas. Po
+            wypisaniu przechowujemy informację o zgodzie i jej wycofaniu, żeby móc wykazać, że
+            wysyłaliśmy zgodnie z prawem — podstawa: nasz prawnie uzasadniony interes (art. 6 ust. 1
+            lit. f RODO).
+          </li>
+          <li>
             <strong>Dochodzenie i obrona roszczeń.</strong> W razie sporu możemy wykorzystać dane z
             zapisu, umowy i korespondencji. Podstawa: nasz prawnie uzasadniony interes (art. 6 ust.
             1 lit. f RODO).
@@ -239,6 +254,12 @@ function PolicyPl({ c }: { c: Controller }) {
             termin płatności podatku, jak wymagają przepisy podatkowe.
           </li>
           <li>
+            <strong>Newsletter</strong> — do wypisania się. Zapis niepotwierdzony linkiem z maila
+            usuwamy po {PENDING_NEWSLETTER_DAYS} dniach. Po wypisaniu zostaje sam adres z datami
+            zgody i wypisania, przez {NEWSLETTER_PROOF_YEARS} lata, potem jest usuwany
+            automatycznie.
+          </li>
+          <li>
             <strong>Korespondencja</strong> niezwiązana z zapisem — do roku od zakończenia sprawy;
             związana z zapisem — tak długo jak zapis.
           </li>
@@ -277,8 +298,9 @@ function PolicyPl({ c }: { c: Controller }) {
           </li>
           <li>
             <strong>Brevo</strong> (Sendinblue SAS, Francja) — wysyłka maili z potwierdzeniami
-            zapisów i wiadomości organizacyjnych. Otwarcia wiadomości są zliczane wyłącznie w trybie
-            zanonimizowanym: statystyki są zbiorcze i nie są przypisywane do konkretnej osoby;
+            zapisów, wiadomości organizacyjnych i newslettera. Otwarcia wiadomości są zliczane
+            wyłącznie w trybie zanonimizowanym: statystyki są zbiorcze i nie są przypisywane do
+            konkretnej osoby;
           </li>
           <li>
             <strong>Cloudflare</strong> (Cloudflare, Inc., USA) — pośredniczy w ruchu do strony,
@@ -542,6 +564,18 @@ function PolicyEn({ c }: { c: Controller }) {
             consent.
           </li>
           <li>
+            <strong>Newsletter.</strong> If you sign up for the newsletter (the form at the bottom
+            of the page), we process your email address, the language of the page, the text and date
+            of your consent, and the dates you confirmed and, if so, unsubscribed. We send news of
+            new trips, dates and offers. You confirm the sign-up by clicking the link in our email —
+            until then we send you nothing. Legal basis: your consent (Art. 6(1)(a) GDPR), which is
+            also the consent to commercial information by email required by the Polish Electronic
+            Communications Law. You may withdraw it at any time with the “Unsubscribe from the
+            newsletter” link in every message, your inbox’s unsubscribe button, or by writing to us.
+            After you unsubscribe, we keep the record of your consent and its withdrawal to show
+            that we sent lawfully — legal basis: our legitimate interest (Art. 6(1)(f) GDPR).
+          </li>
+          <li>
             <strong>Legal claims.</strong> In a dispute we may use the data from the booking, the
             contract and the correspondence. Legal basis: our legitimate interest (Art. 6(1)(f)
             GDPR).
@@ -592,6 +626,12 @@ function PolicyEn({ c }: { c: Controller }) {
             fell due, as tax law requires.
           </li>
           <li>
+            <strong>Newsletter</strong> — until you unsubscribe. A sign-up not confirmed through the
+            link in our email is deleted after {PENDING_NEWSLETTER_DAYS} days. After you
+            unsubscribe, only the address with the dates of consent and withdrawal stays, for{' '}
+            {NEWSLETTER_PROOF_YEARS} years, then it is deleted automatically.
+          </li>
+          <li>
             <strong>Correspondence</strong> not related to a booking — up to a year after the matter
             is closed; related to a booking — as long as the booking.
           </li>
@@ -629,9 +669,9 @@ function PolicyEn({ c }: { c: Controller }) {
             — the server running the site and the database;
           </li>
           <li>
-            <strong>Brevo</strong> (Sendinblue SAS, France) — sending booking confirmations and
-            practical messages. Open tracking is used in anonymised mode only: the statistics are
-            aggregate and never tied to a person;
+            <strong>Brevo</strong> (Sendinblue SAS, France) — sending booking confirmations,
+            practical messages and the newsletter. Open tracking is used in anonymised mode only:
+            the statistics are aggregate and never tied to a person;
           </li>
           <li>
             <strong>Cloudflare</strong> (Cloudflare, Inc., USA) — carries the traffic to the site,

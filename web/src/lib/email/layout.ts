@@ -39,6 +39,11 @@ export interface EmailContent {
   body?: { html: string; text: string }
   /** Small print under the content, e.g. why this person got the email. */
   note?: string
+  /**
+   * A link at the very end of the small print — the newsletter's way out,
+   * which every newsletter must carry. Escaped here like everything else.
+   */
+  noteLink?: { label: string; href: string }
 }
 
 export interface RenderedEmail {
@@ -86,6 +91,7 @@ function renderHtml({
   action,
   body,
   note,
+  noteLink,
 }: EmailContent) {
   const rows = (details ?? [])
     .map(
@@ -116,6 +122,7 @@ ${
     : ''
 }
 ${note ? `<p style="margin:18px 0 0;font-size:13px;color:${MUTED}">${multiline(note)}</p>` : ''}
+${noteLink ? `<p style="margin:8px 0 0;font-size:13px"><a href="${escapeHtml(noteLink.href)}" style="color:${MUTED}">${escapeHtml(noteLink.label)}</a></p>` : ''}
 </td></tr>
 <tr><td style="padding:16px 28px;border-top:1px solid ${LINE};font-size:12px;color:${MUTED}">${escapeHtml(FOOTER[lang])}</td></tr>
 </table>
@@ -134,6 +141,7 @@ function renderText({
   action,
   body,
   note,
+  noteLink,
 }: EmailContent): string {
   const parts = [
     heading,
@@ -147,6 +155,7 @@ function renderText({
   }
   if (action) parts.push(`${action.label}: ${action.href}`, '')
   if (note) parts.push(note, '')
+  if (noteLink) parts.push(`${noteLink.label}: ${noteLink.href}`, '')
   parts.push('—', FOOTER[lang])
   return parts.join('\n')
 }

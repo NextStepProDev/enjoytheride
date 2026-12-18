@@ -12,6 +12,20 @@ export const HOME: LocalizedPaths = { pl: '/', en: '/' }
 export const SERVICE_EMAILS: LocalizedPaths = { pl: '/o-mailach', en: '/about-emails' }
 
 /**
+ * The two newsletter pages behind the links in its emails (a token in the
+ * query). Not in `TRANSLATED_PAGES`: noindex, and the language switch would
+ * drop the token — the email's language already chose the page.
+ */
+export const NEWSLETTER_CONFIRM: LocalizedPaths = {
+  pl: '/newsletter/potwierdz',
+  en: '/newsletter/confirm',
+}
+export const NEWSLETTER_UNSUBSCRIBE: LocalizedPaths = {
+  pl: '/newsletter/wypisz',
+  en: '/newsletter/unsubscribe',
+}
+
+/**
  * The trip list; a trip's page is `<TRIPS>/<slug>` in each language (the
  * slug itself is not translated) — `tripPaths()`.
  */

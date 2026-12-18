@@ -72,3 +72,39 @@ export function bookingConsentForStorage(
 ): string {
   return `[${BOOKING_CONSENT_VERSION} ${lang}] ${bookingConsentText(lang, company)}`
 }
+
+/**
+ * The newsletter's own consent (stage 6, 18.12.2026) — marketing, so a real
+ * consent (art. 6(1)(a) GDPR and the Polish electronic communications act),
+ * apart from the booking's acknowledgement: someone who booked a trip has
+ * not agreed to promotions. Same rule 16: TEXT + version, one string under
+ * the checkbox and in the database. Change the words — change the version.
+ */
+export const NEWSLETTER_CONSENT_VERSION = '2026-12-18'
+
+const NEWSLETTER_TEXT: Record<Locale, (controller: string) => string> = {
+  pl: (controller) =>
+    'Chcę dostawać e-mailem newsletter: informacje o nowych wyjazdach, terminach ' +
+    'i promocjach. Mogę się wypisać w każdej chwili linkiem w każdej wiadomości. ' +
+    `Administratorem danych jest ${controller}. Zapoznałem(-am) się z ${PRIVACY_LINK_TEXT.pl}.`,
+  en: (controller) =>
+    'I want to receive the newsletter by email: news of new trips, dates and ' +
+    'offers. I can unsubscribe at any time with the link in every message. ' +
+    `The data controller is ${controller}. I have read the ${PRIVACY_LINK_TEXT.en}.`,
+}
+
+/** The clause as the visitor reads it next to the newsletter form. */
+export function newsletterConsentText(
+  lang: Locale,
+  company: Controller | null | undefined,
+): string {
+  return NEWSLETTER_TEXT[lang](controllerLine(company))
+}
+
+/** What goes into the database: version, language, text — the row stands alone. */
+export function newsletterConsentForStorage(
+  lang: Locale,
+  company: Controller | null | undefined,
+): string {
+  return `[${NEWSLETTER_CONSENT_VERSION} ${lang}] ${newsletterConsentText(lang, company)}`
+}

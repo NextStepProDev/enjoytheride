@@ -38,6 +38,14 @@ export const BroadcastDeliveries: CollectionConfig = {
     },
     { name: 'email', type: 'email', required: true, label: 'Adres e-mail' },
     {
+      // The newsletter only: whose token goes into the unsubscribe link, and
+      // checked again right before sending (unsubscribed meanwhile = skipped).
+      name: 'newsletter',
+      type: 'relationship',
+      relationTo: 'newsletter',
+      label: 'Zapis na newsletter',
+    },
+    {
       name: 'language',
       type: 'select',
       defaultValue: 'pl',

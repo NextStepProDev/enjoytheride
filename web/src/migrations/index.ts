@@ -11,6 +11,7 @@ import * as migration_20261218_103932_bookings_anonymized_at from './20261218_10
 import * as migration_20261218_105018_broadcasts from './20261218_105018_broadcasts';
 import * as migration_20261218_110645_contract_pdf from './20261218_110645_contract_pdf';
 import * as migration_20261218_121008_booking_source from './20261218_121008_booking_source';
+import * as migration_20261218_181607_newsletter from './20261218_181607_newsletter';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261218_121008_booking_source.up,
     down: migration_20261218_121008_booking_source.down,
-    name: '20261218_121008_booking_source'
+    name: '20261218_121008_booking_source',
+  },
+  {
+    up: migration_20261218_181607_newsletter.up,
+    down: migration_20261218_181607_newsletter.down,
+    name: '20261218_181607_newsletter'
   },
 ];

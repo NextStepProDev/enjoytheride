@@ -18,7 +18,13 @@ type Rule = (args: unknown) => unknown
 const rule = (r: unknown) => r as Rule
 
 /** Collections whose entries are personal data — nobody but the owner reads them. */
-const PRIVATE = new Set(['users'])
+const PRIVATE = new Set([
+  'users',
+  'bookings',
+  'broadcasts',
+  'broadcast-deliveries',
+  'private-files',
+])
 
 /**
  * Collections a visitor may legitimately CREATE entries in: public forms.
@@ -96,6 +102,13 @@ test('personal data is readable by the panel only', () => {
     assert.ok(!rule(c.access?.read)(stranger), `stranger may read ${name(c)}`)
     assert.ok(!rule(c.access?.read)(anonymous), `anyone may read ${name(c)}`)
   }
+})
+
+test('the contract settings (the signature) are read by the panel only', () => {
+  const contract = globals.find((g) => g.slug === 'contract-config')
+  assert.ok(contract, 'contract-config is registered')
+  assert.ok(!rule(contract.access?.read)(anonymous), 'anyone may read the signature setting')
+  assert.ok(!rule(contract.access?.read)(stranger), 'stranger may read the signature setting')
 })
 
 test('nothing public hands drafts to visitors', () => {

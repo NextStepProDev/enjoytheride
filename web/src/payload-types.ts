@@ -73,6 +73,7 @@ export interface Config {
     trips: Trip;
     media: Media;
     'gallery-photos': GalleryPhoto;
+    'private-files': PrivateFile;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -94,6 +95,7 @@ export interface Config {
     trips: TripsSelect<false> | TripsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'gallery-photos': GalleryPhotosSelect<false> | GalleryPhotosSelect<true>;
+    'private-files': PrivateFilesSelect<false> | PrivateFilesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -114,6 +116,7 @@ export interface Config {
     'financial-guarantee': FinancialGuarantee;
     'terms-of-service': TermsOfService;
     'site-config': SiteConfig;
+    'contract-config': ContractConfig;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
@@ -125,6 +128,7 @@ export interface Config {
     'financial-guarantee': FinancialGuaranteeSelect<false> | FinancialGuaranteeSelect<true>;
     'terms-of-service': TermsOfServiceSelect<false> | TermsOfServiceSelect<true>;
     'site-config': SiteConfigSelect<false> | SiteConfigSelect<true>;
+    'contract-config': ContractConfigSelect<false> | ContractConfigSelect<true>;
   };
   locale: 'pl' | 'en';
   widgets: {
@@ -501,6 +505,28 @@ export interface GalleryPhoto {
   };
 }
 /**
+ * Pliki widoczne tylko w panelu, np. pieczątka z podpisem do umów. Strona ich nie pokazuje.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "private-files".
+ */
+export interface PrivateFile {
+  id: number;
+  /**
+   * Np. „Pieczątka z podpisem — umowy”.
+   */
+  title?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -574,6 +600,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'gallery-photos';
         value: number | GalleryPhoto;
+      } | null)
+    | ({
+        relationTo: 'private-files';
+        value: number | PrivateFile;
       } | null)
     | ({
         relationTo: 'users';
@@ -797,6 +827,22 @@ export interface GalleryPhotosSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "private-files_select".
+ */
+export interface PrivateFilesSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1195,6 +1241,21 @@ export interface SiteConfig {
   createdAt?: string | null;
 }
 /**
+ * Umowa powstaje z danych zapisu i z „Ustawień serwisu” (dane firmy). Tu: pieczątka z podpisem, którą system wstawia do każdej umowy.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contract-config".
+ */
+export interface ContractConfig {
+  id: number;
+  /**
+   * Najlepiej PNG z przezroczystym tłem, zeskanowany z kartki. Plik nie jest widoczny na stronie.
+   */
+  signature?: (number | null) | PrivateFile;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page_select".
  */
@@ -1332,6 +1393,16 @@ export interface SiteConfigSelect<T extends boolean = true> {
         regon?: T;
         tourismRegister?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contract-config_select".
+ */
+export interface ContractConfigSelect<T extends boolean = true> {
+  signature?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

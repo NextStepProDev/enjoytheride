@@ -55,7 +55,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | 12.12.2026; no server yet — First-run checklist below |
 | **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026), in the design's look (17.12.2026); home page (18.12.2026) — the photo until the drone video in January |
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | form, collection, counted places, emails, bot traps, failed-email note (18.12.2026, #25); the trip's "Zapisy" tab and the CSV export (18.12.2026) — rule 39. Extra fields (diet, T-shirt, bike) wait for Agata (`pytania.md`) |
-| **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
+| **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | skeleton done (18.12.2026, rule 41): the PDF from the booking, opened in the panel, marked "WZÓR ROBOCZY"; waits for Agata's template — then the text, the English copy, sending as an attachment |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | policy and automatic retention of bookings done (18.12.2026, "Privacy policy" below). `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | optional |
 | **6 — broadcasts and newsletter** | "Wysyłki" in the panel: a message (PL + EN, each recipient gets their booking's language) to the participants of one trip or of all upcoming trips, a test send first; optionally a newsletter with its own consent (TEXT + version) and a real unsubscribe | broadcasts done (18.12.2026, rule 40); the newsletter not yet. After stage 2 (no recipients before it); the newsletter sign-up form may come earlier, to collect a list from day one. Copy the shape from `abcwspinania` (`Broadcasts`, `BroadcastDeliveries`, `.claude/rules/broadcasts-and-emails.md`): a fixed recipient list per send, a queue that pauses at Brevo's daily limit (300 on the free plan, shared with every other email of the site), `replyTo` = Agata's mailbox, the newsletter from its own sender address (e.g. `newsletter@`) so spam reports do not hurt booking emails |
@@ -90,6 +90,7 @@ API (`/api`) are the same Next server.
 | `Bookings` | `bookings` | **no** (create too — only the form's action) | one person = one booking: the person, birth date, home address, the trip, price and deposit of the day, consent and terms version, `locale` — what the contract (stage 3) is built from; rule 39 |
 | `Broadcasts` | `broadcasts` | **no** | "Wysyłki" — messages to the participants of a trip or of all upcoming trips (rule 40) |
 | `BroadcastDeliveries` | `broadcast-deliveries` | **no** | one row per address of a sent broadcast — the fixed list and the queue; hidden from the menu |
+| `PrivateFiles` | `private-files` | **no** | files for the panel only — the stamp with signature for contracts; `uploads/private`, `no-store`, deliberately no `next/image` pattern or nginx cache block |
 | `Users` | `users` | **no** | panel accounts — the ONLY `auth` collection |
 
 | Global | Slug | What for |
@@ -100,6 +101,7 @@ API (`/api`) are the same Next server.
 | `AboutPage` | `about-page` | "O nas" — Agata's bio and up to two photos: one shows whole, two stand beside the text, slightly turned and overlapping (`components/TiltedPhotos.tsx`); drafts |
 | `ContactPage` | `contact-page` | "Kontakt" text; the details come from `site-config`; drafts |
 | `TermsOfParticipation`, `FinancialGuarantee`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking will point at the text in force |
+| `ContractConfig` | `contract-config` | "Umowy" — the stamp with signature put into every contract; read by the panel only (`site-config` is public) |
 | `SiteConfig` | `site-config` | contact details, social profiles, company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, later the contract and privacy policy |
 
 ⚠️ **A global's slug must not end in "s"** — Payload strips it to name the
@@ -541,6 +543,21 @@ Carried over from `abcwspinania` (its rule number in brackets):
     - **Tests hold `LOCK_QUEUE`** and run the queue in their own process: the
       server they talk to ticks over the same database
       (`tests/integration/broadcasts.int.ts`).
+
+41. **Contracts — a SKELETON** (stage 3, 18.12.2026; from abcwspinania):
+    `lib/contract.ts` (the text as blocks, pure), `lib/contractPdf.ts` (A4,
+    Inter from `public/fonts/` with its OFL licence, embedded WHOLE — a subset
+    showed gaps in abcwspinania), `lib/contractService.ts` (booking + trip in
+    Polish + `site-config` company + the signature from "Umowy"), endpoint
+    `GET /api/bookings/:id/contract` (panel only, `private, no-store`, inline)
+    behind "Umowa (PDF)" in the booking's sidebar.
+    - **Until Agata's template is in, every page says "WZÓR ROBOCZY"** and
+      nothing sends a contract to anyone. Blanks are in square brackets
+      (`contractBlanks`); missing company details refuse with a list (409),
+      an anonymised booking with 410.
+    - Fonts are read from `process.cwd()` — in the image `/app/public/fonts`.
+    - Next: the template's text, an English courtesy copy, sending it as an
+      attachment (the Brevo adapter takes attachments) and re-sending.
 
 ## Design tokens
 

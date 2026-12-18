@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { isAdmin } from '../lib/access'
 import { MAX_LENGTH } from '../lib/bookingForm'
 import { resendConfirmation } from '../lib/bookingEmails'
+import { bookingContract } from '../lib/contractService'
 import { BOOKING_STATUS_OPTIONS, normalizeEmail } from '../lib/bookings'
 
 /**
@@ -40,6 +41,31 @@ export const Bookings: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   endpoints: [
+    {
+      // "Umowa (PDF)" in the sidebar (ContractLink) — stage 3, a draft for now.
+      path: '/:id/contract',
+      method: 'get',
+      handler: async (req) => {
+        if (!isAdmin({ req })) return Response.json({ message: 'Brak dostępu.' }, { status: 403 })
+        const id = Number(req.routeParams?.id)
+        if (!Number.isInteger(id)) return Response.json({ message: 'Zły zapis.' }, { status: 400 })
+        const result = await bookingContract(req.payload, id)
+        if (!result.ok) {
+          return new Response(result.message, {
+            status: result.status,
+            headers: { 'content-type': 'text/plain; charset=utf-8' },
+          })
+        }
+        return new Response(new Uint8Array(result.pdf), {
+          headers: {
+            'content-type': 'application/pdf',
+            'content-disposition': `inline; filename="${result.filename}"`,
+            // Personal data: never kept by a browser cache or Cloudflare.
+            'cache-control': 'private, no-store',
+          },
+        })
+      },
+    },
     {
       // The button "Wyślij potwierdzenie ponownie" (ResendConfirmation).
       path: '/:id/resend-confirmation',
@@ -97,6 +123,15 @@ export const Bookings: CollectionConfig = {
       label: 'Wyjazd',
       required: true,
       index: true,
+    },
+    {
+      // The contract of this booking — `components/admin/ContractLink.tsx`.
+      name: 'contractLink',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '/components/admin/ContractLink#ContractLink' },
+      },
     },
     {
       name: 'status',

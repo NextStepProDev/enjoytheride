@@ -9,6 +9,7 @@ import * as migration_20261218_014532_about_second_photo from './20261218_014532
 import * as migration_20261218_023054_bookings from './20261218_023054_bookings';
 import * as migration_20261218_103932_bookings_anonymized_at from './20261218_103932_bookings_anonymized_at';
 import * as migration_20261218_105018_broadcasts from './20261218_105018_broadcasts';
+import * as migration_20261218_110645_contract_pdf from './20261218_110645_contract_pdf';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261218_105018_broadcasts.up,
     down: migration_20261218_105018_broadcasts.down,
-    name: '20261218_105018_broadcasts'
+    name: '20261218_105018_broadcasts',
+  },
+  {
+    up: migration_20261218_110645_contract_pdf.up,
+    down: migration_20261218_110645_contract_pdf.down,
+    name: '20261218_110645_contract_pdf'
   },
 ];

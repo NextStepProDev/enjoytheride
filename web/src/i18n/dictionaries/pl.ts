@@ -69,7 +69,11 @@ const pl = {
   },
   home: {
     heading: 'Enjoy the Ride',
-    lead: 'Obozy kolarskie w Europie. Strona w budowie.',
+    lead: 'Obozy i wyjazdy kolarskie po Europie.',
+    cta: 'Zobacz wyjazdy',
+    nextDates: 'Najbliższe terminy',
+    upcoming: 'Najbliższe wyjazdy',
+    allTrips: 'Wszystkie wyjazdy',
   },
   error: {
     heading: 'Coś poszło nie tak',

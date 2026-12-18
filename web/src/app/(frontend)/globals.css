@@ -3,13 +3,14 @@
 /*
  * Design tokens — from the Claude Design project (17.12.2026): a warm neutral
  * base and ONE accent. The accent is the only thing the logo may change: swap
- * `--color-accent` and `--color-accent-dark` here and nowhere else (no
- * component names a hex value). Terracotta for now; "las" #2E6A4E/#1F4C37
- * and "adriatyk" #235A8C/#173F66 were the other two candidates.
+ * `--color-accent`, `--color-accent-dark` and `--color-accent-light` here and
+ * nowhere else (no component names a hex value). Terracotta for now; "las"
+ * #2E6A4E/#1F4C37 and "adriatyk" #235A8C/#173F66 were the other two candidates.
  *
  * Contrast on --color-bg: ink 16:1, muted 6.9:1, accent 4.9:1 (and
  * 5.2:1 white on accent), accent-dark 7.5:1 — accent TEXT uses accent-dark.
- * Ratios computed 17.12.2026; recompute when the accent changes.
+ * On dark (ink, the home page's photo scrim) accent text is accent-light,
+ * 9.2:1 on ink (18.12.2026). Recompute all of them when the accent changes.
  */
 @theme {
   --color-bg: #faf7f2;
@@ -20,6 +21,8 @@
   --color-ink: #1e1b17;
   --color-accent: #b0502a;
   --color-accent-dark: #86391c;
+  /* Accent TEXT on dark (a photo under the home page's scrim, ink): 9.2:1 on ink. */
+  --color-accent-light: #f0b08f;
   /* Footer (on ink): text and secondary text, 14.6:1 and 7.8:1. */
   --color-on-ink: #f2ece3;
   --color-on-ink-muted: #b8ae9f;
@@ -110,6 +113,25 @@
   text-decoration: none;
   &:hover {
     background: var(--color-accent-dark);
+  }
+}
+
+/* The second action beside `btn`: the same pill, outlined, in the text's own
+   colour — on the home page's photo it is white on the scrim. */
+@utility btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  &:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
   }
 }
 

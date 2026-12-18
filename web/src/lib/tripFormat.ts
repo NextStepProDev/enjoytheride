@@ -21,6 +21,22 @@ export function formatDateRange(lang: Locale, start: string, end: string): strin
 }
 
 /**
+ * The compact form for the home page's strip of dates: numeric in Polish
+ * ("20–27.03.2027", "28.06–05.07.2027"), a short month in English ("20–27 Mar
+ * 2027" — "20/03/2027 – 27/03/2027" reads as a sum). Polish days (rule 25).
+ */
+export function formatDateRangeShort(lang: Locale, start: string, end: string): string {
+  const options: Intl.DateTimeFormatOptions =
+    lang === 'pl'
+      ? { day: 'numeric', month: '2-digit', year: 'numeric' }
+      : { day: 'numeric', month: 'short', year: 'numeric' }
+  return new Intl.DateTimeFormat(INTL_LOCALE[lang], {
+    ...options,
+    timeZone: 'Europe/Warsaw',
+  }).formatRange(new Date(start), new Date(end))
+}
+
+/**
  * "4 990 zł" / "PLN 4,990". Grouping ALWAYS: Polish convention leaves a
  * four-digit number unspaced ("4990 zł"), which next to "14 990 zł" on the
  * same list reads as a different kind of number.

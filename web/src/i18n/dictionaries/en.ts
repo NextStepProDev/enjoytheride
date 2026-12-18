@@ -66,7 +66,11 @@ const en: Dictionary = {
   },
   home: {
     heading: 'Enjoy the Ride',
-    lead: 'Cycling camps in Europe. Site under construction.',
+    lead: 'Cycling camps and trips across Europe.',
+    cta: 'See the trips',
+    nextDates: 'Next dates',
+    upcoming: 'Coming up',
+    allTrips: 'All trips',
   },
   error: {
     heading: 'Something went wrong',

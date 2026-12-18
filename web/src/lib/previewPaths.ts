@@ -1,5 +1,5 @@
 import { hasLocale, localePath, type Locale } from '@/i18n/config'
-import { ABOUT, CONTACT, FAQ, tripPaths, WHY_US, type LocalizedPaths } from '@/lib/seo'
+import { ABOUT, CONTACT, FAQ, HOME, tripPaths, WHY_US, type LocalizedPaths } from '@/lib/seo'
 
 /**
  * Draft preview — the pure part (no Payload import, so `node --test` runs it).
@@ -28,6 +28,7 @@ export function isTripSlug(value: unknown): value is string {
  * is the record of what a participant accepted.
  */
 export const PREVIEW_PAGES = {
+  'home-page': HOME,
   'why-us-page': WHY_US,
   'faq-page': FAQ,
   'about-page': ABOUT,

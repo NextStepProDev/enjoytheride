@@ -37,9 +37,9 @@ accent; headings in Archivo Expanded (replaced the design's Bricolage
 Grotesque on 18.12.2026, after the reference sites the owner picked), text in
 Inter, small labels in JetBrains Mono. Done in code: tokens
 (`app/(frontend)/globals.css`), header with the phone menu, footer, trip card,
-list and page. Still a placeholder: the home page (hero video comes mid-January)
-and the content pages' own layouts. The accent waits for Agata's logo — see
-"Design tokens" below.
+list and page, home page (18.12.2026; the drone video replaces its photo
+mid-January). Still a placeholder: the content pages' own layouts. The
+accent waits for Agata's logo — see "Design tokens" below.
 
 The project was drawn from a prompt that did not know the code: where it
 differs from this file (anchors on the home page instead of the panel's pages,
@@ -52,7 +52,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | Stage | What | Notes |
 |---|---|---|
 | **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | 12.12.2026; no server yet — First-run checklist below |
-| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026), in the design's look (17.12.2026); home page waits for the video |
+| **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026), in the design's look (17.12.2026); home page (18.12.2026) — the photo until the drone video in January |
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | copy the shape from `abcwspinania` camp bookings |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | `abcwspinania/.claude/rules/accounts-and-privacy.md` |
@@ -90,6 +90,7 @@ API (`/api`) are the same Next server.
 
 | Global | Slug | What for |
 |---|---|---|
+| `HomePage` | `home-page` | the home page's first screen — heading, its ending in the accent colour, a line, the background photo (the drone video later); the next trips come by themselves; drafts (rule 38) |
 | `WhyUsPage` | `why-us-page` | "Dlaczego z nami?" — intro + reasons; drafts (rule 38) |
 | `FaqPage` | `faq-page` | FAQ — questions as an array (order by dragging); drafts |
 | `AboutPage` | `about-page` | "O nas" — Agata's bio and photo; drafts |
@@ -378,7 +379,7 @@ Carried over from `abcwspinania` (its rule number in brackets):
     `<Link>` prefetch would end it). Covered by
     `tests/integration/preview.int.ts` and `pageDrafts.int.ts`.
 38. **Content pages with drafts go through `draftablePage()`**
-    (`globals/draftablePage.ts`, 18.12.2026: why us, FAQ, about, contact):
+    (`globals/draftablePage.ts`, 18.12.2026: home, why us, FAQ, about, contact):
     drafts on, `read: publishedOrAdmin` — with `anyone` the REST API's
     `?draft=true` handed the draft to anybody (seen in a test) — and the
     preview button. A new one also needs an entry in `PREVIEW_PAGES`
@@ -400,7 +401,9 @@ file's comment (white on accent and accent-dark on `bg` must stay ≥ 4.5:1).
 Base: `bg` `#FAF7F2`, `surface` `#F2ECE3`, `line` `#DDD4C6`, `muted`
 `#5C554C`, `ink` `#1E1B17`. Radii: 6 px photos and cards, 10 px form fields,
 full pills for buttons and labels. Utilities: `eyebrow` (the monospaced
-uppercase label), `btn`, `link-more`.
+uppercase label), `btn`, `btn-outline` (the second action beside `btn`, in
+the text's colour), `link-more`. Accent TEXT on dark (ink, a photo under
+the home page's scrim) is `text-accent-light` — part of the accent swap.
 
 Faces (`[lang]/layout.tsx`, all through `next/font` with `latin-ext`):
 **Archivo with its `wdth` axis** for `h1`–`h4` and `font-display` — the base

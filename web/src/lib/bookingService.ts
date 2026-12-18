@@ -45,7 +45,7 @@ interface Tx {
 }
 
 /** The open transaction of `req`, to run raw SQL in it. */
-async function txOf(payload: Payload, req: Partial<PayloadRequest>): Promise<Tx> {
+export async function txOf(payload: Payload, req: Partial<PayloadRequest>): Promise<Tx> {
   const id = await req.transactionID
   const sessions = (payload.db as unknown as { sessions: Record<string, { db: Tx }> }).sessions
   const tx = id !== undefined ? sessions[String(id)]?.db : undefined

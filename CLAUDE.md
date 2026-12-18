@@ -58,7 +58,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | `abcwspinania/web/src/lib/contractPdf.ts`, `PrivateFiles` |
 | **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | policy and automatic retention of bookings done (18.12.2026, "Privacy policy" below). `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | optional |
-| **6 — broadcasts and newsletter** | "Wysyłki" in the panel: a message (PL + EN, each recipient gets their booking's language) to the participants of one trip or of all upcoming trips, a test send first; optionally a newsletter with its own consent (TEXT + version) and a real unsubscribe | after stage 2 (no recipients before it); the newsletter sign-up form may come earlier, to collect a list from day one. Copy the shape from `abcwspinania` (`Broadcasts`, `BroadcastDeliveries`, `.claude/rules/broadcasts-and-emails.md`): a fixed recipient list per send, a queue that pauses at Brevo's daily limit (300 on the free plan, shared with every other email of the site), `replyTo` = Agata's mailbox, the newsletter from its own sender address (e.g. `newsletter@`) so spam reports do not hurt booking emails |
+| **6 — broadcasts and newsletter** | "Wysyłki" in the panel: a message (PL + EN, each recipient gets their booking's language) to the participants of one trip or of all upcoming trips, a test send first; optionally a newsletter with its own consent (TEXT + version) and a real unsubscribe | broadcasts done (18.12.2026, rule 40); the newsletter not yet. After stage 2 (no recipients before it); the newsletter sign-up form may come earlier, to collect a list from day one. Copy the shape from `abcwspinania` (`Broadcasts`, `BroadcastDeliveries`, `.claude/rules/broadcasts-and-emails.md`): a fixed recipient list per send, a queue that pauses at Brevo's daily limit (300 on the free plan, shared with every other email of the site), `replyTo` = Agata's mailbox, the newsletter from its own sender address (e.g. `newsletter@`) so spam reports do not hurt booking emails |
 
 Settled: currency **PLN only**; domain **enjoy-the-ride.eu** (DNS at
 Cloudflare). **The client's decisions, open questions and the working plan
@@ -88,6 +88,8 @@ API (`/api`) are the same Next server.
 | `Media` | `media` | yes | photos; `alt` optional and localised |
 | `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off |
 | `Bookings` | `bookings` | **no** (create too — only the form's action) | one person = one booking: the person, birth date, home address, the trip, price and deposit of the day, consent and terms version, `locale` — what the contract (stage 3) is built from; rule 39 |
+| `Broadcasts` | `broadcasts` | **no** | "Wysyłki" — messages to the participants of a trip or of all upcoming trips (rule 40) |
+| `BroadcastDeliveries` | `broadcast-deliveries` | **no** | one row per address of a sent broadcast — the fixed list and the queue; hidden from the menu |
 | `Users` | `users` | **no** | panel accounts — the ONLY `auth` collection |
 
 | Global | Slug | What for |
@@ -506,6 +508,39 @@ Carried over from `abcwspinania` (its rule number in brackets):
       read access to bookings), the server's own queries are not.
     - Not yet: retention (stage 4); extra fields — diet, T-shirt, bike
       (waiting for Agata).
+
+40. **Broadcasts — "Wysyłki"** (stage 6, 18.12.2026; from abcwspinania, its
+    reasons in `.claude/rules/broadcasts-and-emails.md` there):
+    `collections/Broadcasts.ts`, `lib/broadcasts.ts` (pure), `lib/broadcastSender.ts`
+    (recipients, endpoints, queue), `components/admin/BroadcastPanel.tsx`.
+    - **To whom:** the people booked on one trip, or everyone with a trip not
+      yet over; places by default, the waiting list when ticked; one email
+      per address, in the booking's language (English only when both its
+      subject and text are written). Service messages only — a promotion
+      needs the newsletter's own consent (the panel says so).
+    - **The list is FIXED at "Wyślij"** (`queueBroadcast`): a
+      `broadcast-deliveries` row per address, in a transaction with a lock on
+      the broadcast — a double click queues it once (409), seen red without it.
+    - **The queue is a timer in the server process** (`instrumentation.ts`,
+      every 20 s, 20 emails per broadcast). One tick at a time: a flag on
+      `globalThis` (Next bundles the timer and the endpoint separately) AND
+      `pg_try_advisory_xact_lock(7403)` across processes. A row is marked
+      sent only after Brevo accepted it.
+    - **Brevo's daily limit PAUSES the whole broadcast for an hour**
+      (`PAUSE_MINUTES`); then it tries again — every hour until the limit
+      resets and the rest goes out, nobody clicking. A refused address fails
+      alone; a network error retries that address in 10 min, 5 times.
+      `brevo free = 300 a day` is shared with the booking emails.
+    - **A sent broadcast cannot be edited** (`beforeChange`); "Zduplikuj" gives
+      a copy that waits for a person's save or "Sprawdzone" (`copyUnreviewed`).
+      The buttons are off with unsaved changes — the endpoints read the saved
+      version. Without a Brevo key in production the buttons refuse (503).
+    - **The editor's text → email through OUR converter**
+      (`lib/email/richText.ts`): inline styles, every text escaped, links only
+      http(s)/mailto/tel. `layout.ts` takes a ready `body` ONLY from it.
+    - **Tests hold `LOCK_QUEUE`** and run the queue in their own process: the
+      server they talk to ticks over the same database
+      (`tests/integration/broadcasts.int.ts`).
 
 ## Design tokens
 

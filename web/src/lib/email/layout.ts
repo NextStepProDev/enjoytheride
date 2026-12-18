@@ -32,6 +32,11 @@ export interface EmailContent {
   /** Label–value rows, e.g. the data someone typed into a form. */
   details?: [label: string, value: string][]
   action?: { label: string; href: string }
+  /**
+   * Ready HTML and text from `renderRichText` (`email/richText.ts`) — the ONLY
+   * source allowed here: it escapes every text itself. After the paragraphs.
+   */
+  body?: { html: string; text: string }
   /** Small print under the content, e.g. why this person got the email. */
   note?: string
 }
@@ -42,8 +47,8 @@ export interface RenderedEmail {
 }
 
 // Neutral until the design decides the brand colours.
-const ACCENT = '#1f2937'
-const INK = '#111827'
+export const ACCENT = '#1f2937'
+export const INK = '#111827'
 const SURFACE = '#f3f4f6'
 const MUTED = '#4b5563'
 const LINE = '#e5e7eb'
@@ -79,6 +84,7 @@ function renderHtml({
   paragraphs,
   details,
   action,
+  body,
   note,
 }: EmailContent) {
   const rows = (details ?? [])
@@ -102,6 +108,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden">${escapeHt
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:${INK}">${escapeHtml(heading)}</h1>
 ${callout ? `<p style="margin:0 0 18px;padding:12px 14px;border:2px solid ${ACCENT};border-radius:6px;font-weight:bold">${multiline(callout)}</p>` : ''}
 ${paragraphs.map((p) => `<p style="margin:0 0 14px">${multiline(p)}</p>`).join('\n')}
+${body ? body.html : ''}
 ${rows ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 18px;font-size:15px">${rows}</table>` : ''}
 ${
   action
@@ -125,6 +132,7 @@ function renderText({
   paragraphs,
   details,
   action,
+  body,
   note,
 }: EmailContent): string {
   const parts = [
@@ -132,6 +140,7 @@ function renderText({
     '',
     ...(callout ? [callout, ''] : []),
     ...paragraphs.flatMap((p) => [p, '']),
+    ...(body?.text ? [body.text, ''] : []),
   ]
   if (details?.length) {
     parts.push(...details.map(([label, value]) => `${label}: ${value}`), '')

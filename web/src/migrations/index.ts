@@ -8,6 +8,7 @@ import * as migration_20261218_012153_home_page from './20261218_012153_home_pag
 import * as migration_20261218_014532_about_second_photo from './20261218_014532_about_second_photo';
 import * as migration_20261218_023054_bookings from './20261218_023054_bookings';
 import * as migration_20261218_103932_bookings_anonymized_at from './20261218_103932_bookings_anonymized_at';
+import * as migration_20261218_105018_broadcasts from './20261218_105018_broadcasts';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261218_103932_bookings_anonymized_at.up,
     down: migration_20261218_103932_bookings_anonymized_at.down,
-    name: '20261218_103932_bookings_anonymized_at'
+    name: '20261218_103932_bookings_anonymized_at',
+  },
+  {
+    up: migration_20261218_105018_broadcasts.up,
+    down: migration_20261218_105018_broadcasts.down,
+    name: '20261218_105018_broadcasts'
   },
 ];

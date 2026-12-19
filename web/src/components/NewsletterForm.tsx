@@ -34,7 +34,7 @@ export function NewsletterForm({
 
   if (state.status === 'done') {
     return (
-      <p role="status" className="max-w-md text-on-ink">
+      <p role="status" className="max-w-md font-medium text-on-ink">
         {t.done}
       </p>
     )
@@ -79,19 +79,19 @@ export function NewsletterForm({
           defaultValue={state.status === 'error' ? state.email : ''}
           aria-invalid={problem === 'email' ? true : undefined}
           aria-describedby={message ? 'newsletter-error' : undefined}
-          className="min-h-11 flex-1 rounded-field border border-on-ink/30 bg-white px-4 py-2.5 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="min-h-11 flex-1 rounded-field border border-transparent bg-white px-4 py-2.5 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent"
         />
-        <button type="submit" disabled={pending} className="btn">
+        <button type="submit" disabled={pending} className="btn-sky whitespace-nowrap">
           {pending ? t.sending : t.submit}
         </button>
       </div>
-      <label className="flex items-start gap-3 text-sm text-on-ink-muted">
+      <label className="flex items-start gap-3 text-xs leading-snug text-on-ink-muted">
         <input
           type="checkbox"
           name="consent"
           required
           aria-invalid={problem === 'consent' ? true : undefined}
-          className="mt-0.5 size-4 shrink-0 accent-accent"
+          className="mt-0.5 size-4 shrink-0 accent-sky"
         />
         <span>
           {withPolicyLink(
@@ -102,7 +102,7 @@ export function NewsletterForm({
         </span>
       </label>
       {message && (
-        <p id="newsletter-error" role="alert" className="text-sm font-medium text-accent-light">
+        <p id="newsletter-error" role="alert" className="text-sm font-semibold text-accent-light">
           {message}
         </p>
       )}

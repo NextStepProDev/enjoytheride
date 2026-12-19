@@ -65,10 +65,17 @@ export default buildConfig({
     // small logo.
     components: {
       beforeNavLinks: ['/components/admin/DashboardNavLink#DashboardNavLink'],
+      // Agata's logo instead of Payload's (login screen, the mark on each page).
+      graphics: {
+        Logo: '/components/admin/BrandGraphics#BrandLogo',
+        Icon: '/components/admin/BrandGraphics#BrandIcon',
+      },
     },
     meta: {
       titleSuffix: '— Enjoy the Ride',
       description: 'Panel zarządzania stroną Enjoy the Ride',
+      // The site's favicon (the logo's "E"), not Payload's.
+      icons: [{ rel: 'icon', type: 'image/png', url: '/icon.png' }],
     },
   },
   // The PANEL's own language (buttons, menus): Polish by default, English

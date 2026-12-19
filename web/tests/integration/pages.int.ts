@@ -34,6 +34,12 @@ test('content pages answer in both languages, each with one h1 and a switch to i
       const html = await response.text()
       assert.match(html, new RegExp(`<html lang="${lang}"`), `${path}: wrong language`)
       assert.equal(html.match(/<h1[\s>]/g)?.length, 1, `${path}: not exactly one <h1>`)
+      // Underlined by hand, like the logo (`HandUnderlined`), inside the <h1>.
+      assert.match(
+        html,
+        /<h1[^>]*>(?:(?!<\/h1>)[\s\S])*data-hand-underline/,
+        `${path}: no underline`,
+      )
       assert.ok(html.includes(`href="${pair}"`), `${path}: no link to ${pair}`)
     }
   }

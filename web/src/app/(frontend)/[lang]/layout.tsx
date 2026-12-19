@@ -1,11 +1,13 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Archivo, Inter, JetBrains_Mono } from 'next/font/google'
 import { notFound } from 'next/navigation'
 
 import { hasLocale, LOCALES, OG_LOCALE } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { ScrollReveal } from '@/components/ScrollReveal'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
+import { OG_IMAGE } from '@/lib/brandAssets'
 import { BRAND, SITE_URL } from '@/lib/site'
 import '../globals.css'
 
@@ -58,9 +60,20 @@ export async function generateMetadata({ params }: { params: LangParams }): Prom
     metadataBase: new URL(SITE_URL),
     title: { default: t.meta.title, template: `%s | ${BRAND}` },
     description: t.meta.description,
-    openGraph: { type: 'website', siteName: BRAND, locale: OG_LOCALE[lang] },
+    // The logo on sky for every shared link; a page with its own photo (a
+    // trip) may set its own later. A plain file, not `opengraph-image.tsx`
+    // (rule 27: that convention lost `og:image` on some subpages).
+    openGraph: {
+      type: 'website',
+      siteName: BRAND,
+      locale: OG_LOCALE[lang],
+      images: [{ url: OG_IMAGE.path, width: OG_IMAGE.width, height: OG_IMAGE.height, alt: BRAND }],
+    },
   }
 }
+
+/** The browser's bar on phones in the logo's sky. */
+export const viewport: Viewport = { themeColor: '#0bc0f5' }
 
 export default async function RootLayout({
   children,
@@ -77,6 +90,7 @@ export default async function RootLayout({
         <SiteHeader lang={lang} />
         {children}
         <SiteFooter lang={lang} />
+        <ScrollReveal />
       </body>
     </html>
   )

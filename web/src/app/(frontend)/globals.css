@@ -1,31 +1,36 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens — from the Claude Design project (17.12.2026): a warm neutral
- * base and ONE accent. The accent is the only thing the logo may change: swap
- * `--color-accent`, `--color-accent-dark` and `--color-accent-light` here and
- * nowhere else (no component names a hex value). Terracotta for now; "las"
- * #2E6A4E/#1F4C37 and "adriatyk" #235A8C/#173F66 were the other two candidates.
+ * Design tokens — the colours of Agata's logo (18.12.2026): sky #0BC0F5 and
+ * navy #063989 on white, replacing the design's terracotta. The logo's own
+ * files are in `design/logo/` (repo root); the served variants in
+ * `public/logo/`. No component names a hex value — colours live here.
  *
- * Contrast on --color-bg: ink 16:1, muted 6.9:1, accent 4.9:1 (and
- * 5.2:1 white on accent), accent-dark 7.5:1 — accent TEXT uses accent-dark.
- * On dark (ink, the home page's photo scrim) accent text is accent-light,
- * 9.2:1 on ink (18.12.2026). Recompute all of them when the accent changes.
+ * NAVY (`accent`) is the colour of ACTION — buttons, links, focus: 10.7:1
+ * white on it, 10.2:1 on `bg`. SKY is the brand's accent — accents ON DARK
+ * (the footer's labels, the home page's words), the `btn-sky` button, the
+ * contents' mark — and NEVER text on a light background (2.1:1 white on
+ * sky). On sky the text is `ink` (8.2:1).
+ *
+ * Every pair is checked by `src/lib/contrast.test.ts`, which reads this
+ * block: change a colour, run `npm test`.
  */
 @theme {
-  --color-bg: #faf7f2;
-  --color-surface: #f2ece3;
-  --color-placeholder: #d9cfc0;
-  --color-line: #ddd4c6;
-  --color-muted: #5c554c;
-  --color-ink: #1e1b17;
-  --color-accent: #b0502a;
-  --color-accent-dark: #86391c;
-  /* Accent TEXT on dark (a photo under the home page's scrim, ink): 9.2:1 on ink. */
-  --color-accent-light: #f0b08f;
-  /* Footer (on ink): text and secondary text, 14.6:1 and 7.8:1. */
-  --color-on-ink: #f2ece3;
-  --color-on-ink-muted: #b8ae9f;
+  --color-bg: #f5f9fc;
+  --color-surface: #e6f4fb;
+  --color-placeholder: #c4dcea;
+  --color-line: #d3e2ec;
+  --color-muted: #4a5b6c;
+  --color-ink: #0a1a2f;
+  --color-accent: #063989;
+  --color-accent-dark: #04275f;
+  /* Accent TEXT on dark (a photo under the home page's scrim, ink, navy). */
+  --color-accent-light: #0bc0f5;
+  /* The logo's sky: surfaces and decoration only, never text on light. */
+  --color-sky: #0bc0f5;
+  /* Text on dark (ink, navy, the home page's scrim). */
+  --color-on-ink: #eaf6fd;
+  --color-on-ink-muted: #a9cbe6;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-archivo), var(--font-inter), ui-sans-serif, sans-serif;
@@ -78,6 +83,16 @@
     overflow-wrap: anywhere;
   }
 
+  /* A section reached from a table of contents stops below the window's edge. */
+  h2[id] {
+    scroll-margin-top: 2rem;
+  }
+
+  ::selection {
+    background: var(--color-sky);
+    color: var(--color-ink);
+  }
+
   a:focus-visible,
   button:focus-visible,
   summary:focus-visible {
@@ -113,6 +128,27 @@
   text-decoration: none;
   &:hover {
     background: var(--color-accent-dark);
+  }
+}
+
+/* `btn` on a dark ground (the footer, the home page's navy first screen and
+   its photo): the logo's sky with ink text, 8:1 — navy would sink into the
+   dark. */
+@utility btn-sky {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  background: var(--color-sky);
+  color: var(--color-ink);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  &:hover {
+    background: #fff;
   }
 }
 
@@ -189,4 +225,99 @@
   border-left: 3px solid var(--color-line);
   padding-left: 1em;
   color: var(--color-muted);
+}
+
+/* Press feedback (19.12.2026, from abcwspinania, where it was tuned): every
+   link and button sinks a little under the finger and springs back on
+   release. One rule here rather than `active:scale-*` on each component, so
+   a new button gets it without anyone remembering to add it.
+
+   The standalone `scale` property, not `transform`, so it composes with
+   `rotate-*` / `translate-*` instead of replacing them. Text links inside a
+   paragraph are unaffected on purpose: `scale` does not apply to inline
+   boxes, and a sentence that twitches when a word in it is tapped would be a
+   bug, not feedback.
+
+   ⚠️ Scaling from the centre reads as a press only when the element's box IS
+   what you see — a button, a card. A wide row with its text at the left (the
+   phone menu, the footer's links, the contents beside a document, the
+   header's logo with its margin) would slide that text sideways instead:
+   such rows carry `origin-left`, so the text shrinks in place. `summary` is
+   left out: the programme's `+` sits at the far right and would jump
+   inwards (its turn is the feedback there), and an FAQ row answers by
+   opening.
+
+   ⚠️ UNLAYERED, so it beats every Tailwind utility whatever the specificity —
+   `transition-colors` included. Hence the property list repeats theirs: drop
+   one and that hover fade silently becomes a jump. A `duration-*` or `ease-*`
+   on a clickable has no effect either; change it here. */
+:is(a, button, [role='button'], input[type='submit'], input[type='button']):not(
+  :disabled,
+  [aria-disabled='true']
+) {
+  -webkit-tap-highlight-color: transparent;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+    opacity, box-shadow, scale;
+  /* The release: a touch slower, with a slight overshoot — a spring, not a
+     resize. */
+  transition-duration: 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 280ms;
+  transition-timing-function:
+    ease, ease, ease, ease, ease, ease, ease, ease, ease, cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+:is(a, button, [role='button'], input[type='submit'], input[type='button']):not(
+    :disabled,
+    [aria-disabled='true']
+  ):active {
+  scale: 0.96;
+  /* The press itself: fast, no overshoot — it lands with the finger. */
+  transition-duration: 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 70ms;
+  transition-timing-function: ease, ease, ease, ease, ease, ease, ease, ease, ease, ease-out;
+}
+/* A card whose link is its title's, stretched over it (`TripCard`): the
+   inline link cannot scale, so the card does — a smaller step, as a card is
+   large. Same timings as above. */
+.press-card {
+  transition: scale 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.press-card:has(a:active) {
+  scale: 0.98;
+  transition: scale 70ms ease-out;
+}
+/* Reduced motion: the press stays — an instant 4% step, a confirmation under
+   the finger, not movement across the screen — without the spring; the hover
+   colours change at once too. */
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button, [role='button'], input[type='submit'], input[type='button']),
+  .press-card {
+    transition-duration: 0s !important;
+  }
+}
+
+/* Content that rises into view on scrolling (`components/ScrollReveal.tsx`,
+   19.12.2026): opacity and `translate` only — nothing around it moves.
+   Hidden ONLY under `.reveal-ready`, which the script sets after marking what
+   is already on screen: without JavaScript everything shows. Never put
+   `data-reveal` on a link, a button or a `press-card` — their own transition
+   rules above would replace this one; wrap them (the `li`). */
+[data-reveal] {
+  transition:
+    opacity 500ms ease-out,
+    translate 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal-ready [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  translate: 0 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal]:not([data-revealed]) {
+    opacity: 1;
+    translate: none;
+  }
+}
+@media print {
+  .reveal-ready [data-reveal]:not([data-revealed]) {
+    opacity: 1;
+    translate: none;
+  }
 }

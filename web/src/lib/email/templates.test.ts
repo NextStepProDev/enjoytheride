@@ -92,3 +92,22 @@ test('the booking email says place or waiting list, in the participant’s langu
   assert.match(english.subject, /^Booking received: Dolomity/)
   assert.doesNotMatch(english.text, /Deposit/, 'no deposit row without a deposit')
 })
+
+test('every email is headed by the logo from our own site, its alt the brand', () => {
+  const before = process.env.PUBLIC_URL
+  process.env.PUBLIC_URL = 'https://enjoy-the-ride.example/'
+  try {
+    const { html, text } = renderEmail({ lang: 'pl', heading: 'Cześć', paragraphs: ['Treść.'] })
+    assert.match(
+      html,
+      /<img src="https:\/\/enjoy-the-ride\.example\/logo\/email\.png" width="160" height="113" alt="Enjoy the Ride"/,
+    )
+    // On the logo's sky; actions in navy.
+    assert.match(html, /background:#0bc0f5/)
+    // The text part carries no image, only words.
+    assert.ok(!text.includes('email.png'))
+  } finally {
+    if (before === undefined) delete process.env.PUBLIC_URL
+    else process.env.PUBLIC_URL = before
+  }
+})

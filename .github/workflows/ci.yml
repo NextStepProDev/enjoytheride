@@ -138,8 +138,15 @@ jobs:
       - name: Schema from migrations
         run: timeout 300 npm run migrate < /dev/null
       - run: npm run build
+      # As the image does (web/Dockerfile): standalone server.js serves
+      # `public/` only from beside itself — without the copy every file in it
+      # (the logo) answered 404 here and 200 in production. Copied INTO
+      # `.next/standalone/`, never to `…/public`: the build already traced the
+      # files the server reads from disk there (the contract's fonts and
+      # logo), and `cp -r public …/public` nested a second `public/` inside.
       - name: Start the server
         run: |
+          cp -r public .next/standalone/
           PORT=3000 HOSTNAME=127.0.0.1 node .next/standalone/server.js > server.log 2>&1 &
           for _ in $(seq 60); do
             curl -sf -o /dev/null "$TEST_BASE_URL/api/users/me" && exit 0

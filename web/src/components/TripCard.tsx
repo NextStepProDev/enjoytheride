@@ -51,8 +51,11 @@ export function TripCard({
     ...(route.length > 0 ? [[t.route, route.join(' · ')] as [string, string]] : []),
   ]
 
+  // The whole card is the link (the title's, stretched over it), but the link
+  // itself is inline text, which the global press rule cannot scale: the card
+  // sinks instead, with the same press and spring (`globals.css`).
   return (
-    <article className="group relative flex flex-col gap-[18px]">
+    <article className="group press-card relative flex flex-col gap-[18px]">
       <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-placeholder">
         <CoverImage
           media={trip.cover}

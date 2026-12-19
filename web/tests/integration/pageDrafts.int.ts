@@ -19,6 +19,8 @@ import { cleanup, http, makeAdmin, payload, tag, test } from './harness'
 
 const SLUG = 'about-page'
 const BYPASS = '__prerender_bypass'
+/** Every field of the page a visitor sees — restored, and checked, after the test. */
+const RESTORED = ['heading', 'intro', 'photo', 'secondPhoto', 'content', 'metaDescription'] as const
 
 async function withPublishedHeading(heading: string) {
   const started = new Date().toISOString()
@@ -27,13 +29,30 @@ async function withPublishedHeading(heading: string) {
     await payload.updateGlobal({
       slug: SLUG,
       locale: 'pl',
-      data: { heading: original.heading ?? null, _status: 'published' },
+      // EVERY field, not just the heading: a publish fills what it is not
+      // given from the latest draft — about.int.ts's photos and intro, once.
+      data: {
+        ...Object.fromEntries(RESTORED.map((field) => [field, original[field] ?? null])),
+        _status: 'published',
+      },
       overrideAccess: true,
     })
     await payload.db.deleteVersions({
       globalSlug: SLUG,
       where: { createdAt: { greater_than_equal: started } },
     })
+    // The published page must be what it was — a publish takes the fields it
+    // is not given from the latest DRAFT (another test's, too).
+    const after = await payload.findGlobal({ slug: SLUG, locale: 'pl', depth: 0 })
+    // `?? null`: a field never set reads `undefined`, and the restore writes
+    // it back as `null` — the same "empty" (red in CI's empty database).
+    for (const field of RESTORED) {
+      assert.deepEqual(
+        after[field] ?? null,
+        original[field] ?? null,
+        `about-page ${field} not restored`,
+      )
+    }
   })
   await payload.updateGlobal({
     slug: SLUG,

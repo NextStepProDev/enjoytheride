@@ -32,15 +32,19 @@ are not in the repo.
    keep what this needs (the participant's `locale`, the trip, the status).
 
 Design: **in progress** (17.12.2026) — a Claude Design project ("Enjoy the
-Ride — strona www", the owner's claude.ai account): warm neutral base, ONE
-accent; headings in Archivo Expanded (replaced the design's Bricolage
+Ride — strona www", the owner's claude.ai account); since 18.12.2026 in the
+colours of **Agata's logo** (sky and navy — "Design tokens" below); headings in Archivo Expanded (replaced the design's Bricolage
 Grotesque on 18.12.2026, after the reference sites the owner picked), text in
 Inter, small labels in JetBrains Mono. Done in code: tokens
 (`app/(frontend)/globals.css`), header with the phone menu, footer, trip card,
 list and page, home page (18.12.2026; the drone video replaces its photo
-mid-January), the two turned photos on "O nas" (18.12.2026). Still a
-placeholder: the other content pages' own layouts. The accent waits for
-Agata's logo — see "Design tokens" below.
+mid-January; below the trips, glimpses of "O nas", "Dlaczego z nami?" and the
+gallery, and a trust strip — `components/pages/HomeSections.tsx`, each left
+out when its page is empty; the strip waits for the register number or a
+published guarantee, `lib/trustStrip.ts`), the two turned photos on "O nas" (18.12.2026). Still a
+placeholder: the other content pages' own layouts. The logo (18.12.2026) is
+in the header, the dark footer, the home page's first screen, emails, the
+panel, the contract PDF, the favicons and the link preview.
 
 The project was drawn from a prompt that did not know the code: where it
 differs from this file (anchors on the home page instead of the panel's pages,
@@ -86,7 +90,7 @@ API (`/api`) are the same Next server.
 |---|---|---|---|
 | `Trips` | `trips` | published | the offer (price, deposit, places, booking status, kind, what is / is not included, programme with per-day numbers, route and its map, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
-| `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off |
+| `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off; a photo opens enlarged on the page (rule 43) |
 | `Bookings` | `bookings` | **no** (create too — only the form's action) | one person = one booking: the person, birth date, home address, the trip, price and deposit of the day, consent and terms version, `locale` — what the contract (stage 3) is built from; rule 39 |
 | `Broadcasts` | `broadcasts` | **no** | "Wysyłki" — messages to the participants of a trip or of all upcoming trips (rule 40) |
 | `BroadcastDeliveries` | `broadcast-deliveries` | **no** | one row per address of a sent broadcast — the fixed list and the queue; hidden from the menu |
@@ -384,9 +388,12 @@ Carried over from `abcwspinania` (its rule number in brackets):
     No justified text — the editor has no alignment tool, and its headings
     start at H2 (`payload.config.ts`), so a text never adds a second `<h1>`.
     Styling of rich text: `.rich-text` in `globals.css`. (32)
-27. **The OG image through an ordinary route `app/(frontend)/og/route.tsx`**
-    (not there yet — it comes with the design), not the `opengraph-image.tsx`
-    convention — that one lost `og:image` on some subpages. (8)
+27. **The OG image is a plain file** (`public/logo/og.png`, the logo on
+    sky, set in `[lang]/layout.tsx` — 18.12.2026); a per-page image (a
+    trip's photo) would go through an ordinary route
+    `app/(frontend)/og/route.tsx`, never the `opengraph-image.tsx`
+    convention — that one lost `og:image` on some subpages. A page that sets
+    its own `openGraph` replaces the layout's whole object: repeat `images`. (8)
 28. **Unique SVG filter / gradient `id`s** — a duplicate `id` across
     components makes one filter silently override another. (12)
 29. **Files in `public/` get their cache from `next.config.ts`**
@@ -411,8 +418,11 @@ Carried over from `abcwspinania` (its rule number in brackets):
     (17.12.2026). Read every generated migration for a type it did not create.
 34. **Colours only through the tokens** — `bg-accent`, `text-muted`,
     `border-line`, … from `@theme` in `globals.css`; never a hex value or
-    Tailwind's palette (`neutral-*`) in a component. Accent TEXT is
-    `text-accent-dark` (`accent` is 4.9:1 — buttons and labels only).
+    Tailwind's palette (`neutral-*`) in a component. `sky` is never text on
+    a light background (2.1:1) — surfaces and decoration only. Places
+    Tailwind does not reach repeat the hex with a pointer to `globals.css`:
+    the emails (`lib/email/layout.ts`), the panel's logo badge
+    (`components/admin/BrandGraphics.tsx`), the manifest and `themeColor`.
 35. **Headings take the display face from the base layer** (`h1`–`h4` in
     `globals.css`); a component sets only size and leading.
 36. **The header's current-page mark compares `visiblePath(usePathname())`**:
@@ -616,19 +626,116 @@ Carried over from `abcwspinania` (its rule number in brackets):
       form (`formWith`, `hiddenInputs` in `bookings.int.ts`) — mixed, Next
       ran neither. Covered by `newsletter.int.ts`.
 
+43. **An enlarged photo is a state of the ADDRESS** (19.12.2026, from
+    abcwspinania's rule 21): `/galeria?zdjecie=<id>` ↔ `/en/gallery?photo=<id>`,
+    and a trip's photos the same on the trip's page. `components/Lightbox.tsx`
+    renders it on the server — counter, close, previous/next (wrapping), the
+    original through the optimiser — every control a real link, so it works
+    without JavaScript, one photo can be sent, and Back closes it.
+    `LightboxBehavior.tsx` adds only what HTML cannot: Esc and the arrows
+    (`router.push`, never `back()` — a sent link has no gallery behind it), a
+    swipe on a phone, the focus trap, the scroll lock, and focus back on the
+    tile of the photo last SHOWN. The decisions are pure and tested
+    (`lib/gallery.ts`): an id no longer on the page opens nothing.
+    - **A tile never links to the bare file** (it did: a 900 KB original,
+      out of the site). The home page's strip opens its photo in the gallery.
+    - **Only a page that sets `usesQuery` reads the query** (`pageRoute`):
+      awaiting `searchParams` renders a page on every request — the gallery
+      pays that, the other content pages stay ISR (check the build's route
+      table). `canonical` is built from the path, so `?zdjecie=` is one page.
+    - Tiles: `sizes` measured against the frame (384 px at 1440); only the
+      FIRST photo eager — in columns the DOM runs down the first column.
+    - The backdrop is the photo itself, enlarged, blurred and darkened
+      (`bg-ink/45` over it — the controls stay readable), not a plain colour.
+    - **Paging never flashes**: both images are `CrossfadeImage` — the old
+      picture stays until the new one has LOADED (a remounted `<Image>` left
+      the frame empty and the backdrop flashed — measured per frame: 12 empty
+      frames from the cache, 200 on a slow network; now none). Then the photo
+      is REPLACED in one frame, and only the blurred backdrop fades: a fade
+      over a photo of another shape showed the old one around the new for
+      ~180 ms — two photos overlapping. The neighbours are fetched while a photo is open,
+      with the same `sizes`, so the arrow finds them cached. The photo fills
+      its band with `object-contain` (no layout jump between shapes), hence
+      no rounded corners on it.
+    - The route map still opens the file: a map wants the browser's zoom.
+    - Covered by `tests/integration/gallery.int.ts` (server HTML) and
+      `lib/gallery.test.ts`.
+
 ## Design tokens
 
-One accent, swapped in ONE place: `--color-accent` / `--color-accent-dark` in
-`app/(frontend)/globals.css`. Today terracotta `#B0502A` / `#86391C`; the
-design's other candidates were forest `#2E6A4E` / `#1F4C37` and Adriatic
-`#235A8C` / `#173F66`. After a change, recompute the contrast ratios in that
-file's comment (white on accent and accent-dark on `bg` must stay ≥ 4.5:1).
-Base: `bg` `#FAF7F2`, `surface` `#F2ECE3`, `line` `#DDD4C6`, `muted`
-`#5C554C`, `ink` `#1E1B17`. Radii: 6 px photos and cards, 10 px form fields,
-full pills for buttons and labels. Utilities: `eyebrow` (the monospaced
-uppercase label), `btn`, `btn-outline` (the second action beside `btn`, in
-the text's colour), `link-more`. Accent TEXT on dark (ink, a photo under
-the home page's scrim) is `text-accent-light` — part of the accent swap.
+**Agata's logo** (18.12.2026): sky `#0BC0F5`, navy `#063989`, white. The
+originals (SVG, PDF, PNG, favicons) are in `design/logo/` at the repository
+root — not in the image; the served variants in `web/public/logo/`, listed in
+`lib/brandAssets.ts`: `logo-navy.svg` (no tagline — the header),
+`logo-color.svg` (white letters, navy tagline — on sky, as drawn),
+`logo-white.svg` (on navy and photos), PNGs for emails (Gmail shows no SVG),
+the contract and the link preview. The SVGs are the original drawing with
+only the fills and the `viewBox` changed (three groups: "ENJOY THE",
+"RIDE!", the tagline); the PNGs were rendered from them in headless
+Chromium (the contract's from `design/logo/derived/logo-navy-full.svg`). A new drawing = new file names (rule 29: a week's cache).
+
+The palette in ONE place, `@theme` in `app/(frontend)/globals.css`:
+**navy = `accent`, the colour of action** (buttons, links, focus — white on
+it 10.7:1); **sky = `sky`/`accent-light`, the brand's accent** (accent text and the
+`btn-sky` button ON DARK, the contents' mark) — never text on light; on sky
+the text is `ink`. Base: `bg` `#F5F9FC`, `surface` `#E6F4FB`, `line`
+`#D3E2EC`, `muted` `#4A5B6C`, `ink` `#0A1A2F`. **Every pair is checked by
+`lib/contrast.test.ts`**, which reads the `@theme` block — change a colour,
+run `npm test`. Radii: 6 px photos and cards, 10 px form fields, full pills
+for buttons and labels. Utilities: `eyebrow` (the monospaced uppercase
+label), `btn`, `btn-outline` (the second action beside `btn`, in the text's
+colour), `btn-sky` (`btn` on a dark ground), `link-more`.
+
+**One horizontal frame** — `PAGE_FRAME` (`components/pageFrame.ts`) — for
+the header, the footer, the preview banner and every page: each page's `<h1>`
+starts on the logo's line. A page narrows its TEXT (`max-w-3xl`, left
+aligned), never its frame — a centred narrow column made the heading jump
+sideways between menu items (18.12.2026, measured on 15 pages, both widths).
+Long documents (the privacy policy, the three documents from the panel) put
+their **contents beside the text** on a wide screen (`toc` on `ContentPage`,
+`lib/toc.ts`, `components/TableOfContents.tsx`; from 3 sections; hidden
+below `lg`): the policy reads its own `Section` titles, a panel document its
+H2 headings, which `RichText` gives their `id` (`headingIds`, matched by
+the node object — `lib/richTextConverters.ts`, rendered through Payload in
+its test). Ids drop the number, so adding a section does not break the
+links below it.
+
+Signature touches: a dark footer (`ink`, the white logo, sky only as
+accents) that the page meets with rounded corners — after b-bike and
+Boneshakers, the sites Agata likes; a sky footer under a hand-drawn wave
+was tried and read as twee (18.12.2026); the home page's first screen on navy with
+the white logo drawn large behind (until the photo/video covers it); the
+heading's accent words in sky, with no underline (decided 19.12.2026);
+every other page's `<h1>` underlined by hand in navy
+(`components/HandUnderlined.tsx`, 19.12.2026): ONE thin, slightly trembling
+pen line, as thin as the logo's lines, going across and back two or three
+times almost exactly over itself — the passes a pixel or two apart,
+crossing, a tight reversal at each end (a round loop read as a separate
+stroke end; passes far apart looked wide) — never lifted; the full length
+of the heading's longest line, and every heading its own, from a generator
+seeded with its text (`lib/handStroke.ts`). `HandLine` draws it in the
+measured pixels after hydration, so the passes stay that close at any
+width.
+
+**Press feedback** (19.12.2026, from abcwspinania): every link and button
+sinks to 96% under the finger and springs back — ONE unlayered rule at the
+end of `globals.css`, never `active:scale-*` on a component. A wide row with
+its text at the left gets `origin-left` (phone menu, footer links, contents,
+the header's logo); a card whose link is its stretched title gets
+`press-card` (`TripCard`). The rule beats Tailwind's `transition-*`,
+`duration-*` and `ease-*` on clickables: change timings there.
+
+**Reveal on scroll** (19.12.2026): an element with `data-reveal` fades in,
+16 px up, once it comes on screen, ONCE; a row coming in together follows
+one another (`components/ScrollReveal.tsx`, `lib/reveal.ts`, the rule at the
+end of `globals.css`). Sparingly: the home page's sections, the trip list,
+a trip's programme and photos — never documents, forms, the FAQ or the
+first screen. Nothing is hidden by the HTML: the CSS hides only under
+`<html class="reveal-ready">`, set by the script AFTER it has marked what
+is already on screen — so the first screen never waits for JavaScript, and
+without it everything shows (covered by `home.int.ts`). Reduced motion and
+print show everything. Put `data-reveal` on the wrapping `li`, never on a
+link, a button or a `press-card`: their transition rules would replace it.
 
 Faces (`[lang]/layout.tsx`, all through `next/font` with `latin-ext`):
 **Archivo with its `wdth` axis** for `h1`–`h4` and `font-display` — the base

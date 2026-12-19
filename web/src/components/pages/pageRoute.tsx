@@ -8,12 +8,20 @@ import { isPreviewRequest } from '@/lib/preview'
 import { PREVIEW_PAGES, type PreviewPage } from '@/lib/previewPaths'
 import { alternates, type LocalizedPaths } from '@/lib/seo'
 
+import type { Query } from '../Lightbox'
+
 type Params = Promise<{ lang: string }>
 
 export interface PageDefinition {
   /** `draft`: the panel's preview of a page with drafts (see `preview`). */
   metadata: (lang: Locale, draft: boolean) => Promise<Metadata>
-  render: (lang: Locale, draft: boolean) => Promise<ReactNode>
+  render: (lang: Locale, draft: boolean, query: Query) => Promise<ReactNode>
+  /**
+   * The page reads its address's query (the gallery's `?zdjecie=`): only
+   * then does the route await `searchParams` — reading it makes a page
+   * render on every request, which the other pages must not pay for (ISR).
+   */
+  usesQuery?: boolean
   /**
    * The global this page shows, when it has drafts (`globals/draftablePage.ts`).
    * Only then does the route ask `isPreviewRequest()`; every other page gets
@@ -50,11 +58,11 @@ export function pageRoute(page: PageDefinition, only?: Locale) {
       // A preview is never indexed (it is also behind the panel session).
       return draft ? { ...metadata, robots: { index: false, follow: false } } : metadata
     },
-    async Page({ params }: { params: Params }) {
+    async Page({ params, searchParams }: { params: Params; searchParams: Promise<Query> }) {
       const { lang } = await params
       if (!accepts(lang)) notFound()
       const draft = await previewOf(page)
-      const content = await page.render(lang, draft)
+      const content = await page.render(lang, draft, page.usesQuery ? await searchParams : {})
       if (!draft || !page.preview) return content
       return (
         <>

@@ -1,4 +1,6 @@
 import type { Locale } from '@/i18n/config'
+import { EMAIL_LOGO } from '@/lib/brandAssets'
+import { publicUrl } from '@/lib/email/links'
 import { BRAND } from '@/lib/site'
 
 /**
@@ -11,9 +13,11 @@ import { BRAND } from '@/lib/site'
  * its own HTML would sooner or later paste a visitor's name into the markup.
  *
  * Email HTML is its own dialect: tables and inline styles (desktop Outlook
- * renders with Word's engine; webmail strips `<style>`). No images for now —
- * a logo comes with the design, and the brand name as TEXT reads everywhere,
- * even where images are blocked.
+ * renders with Word's engine; webmail strips `<style>`). The logo heads every
+ * email on its sky (a PNG from our own site — Gmail shows no SVG), its `alt`
+ * being the brand name in ink, so a client that blocks images still shows
+ * whose email it is. Colours are the site's (`globals.css`): navy for
+ * actions, sky only behind the logo.
  *
  * Every email also carries a `text` part: without it spam filters score the
  * message worse, and some clients show only that.
@@ -51,12 +55,13 @@ export interface RenderedEmail {
   text: string
 }
 
-// Neutral until the design decides the brand colours.
-export const ACCENT = '#1f2937'
-export const INK = '#111827'
-const SURFACE = '#f3f4f6'
-const MUTED = '#4b5563'
-const LINE = '#e5e7eb'
+// The site's palette (`app/(frontend)/globals.css`): navy, ink, sky.
+export const ACCENT = '#063989'
+export const INK = '#0a1a2f'
+const SKY = '#0bc0f5'
+const SURFACE = '#e6f4fb'
+const MUTED = '#4a5b6c'
+const LINE = '#d3e2ec'
 
 const FOOTER: Record<Locale, string> = {
   pl: `${BRAND} · obozy i wyjazdy kolarskie`,
@@ -109,7 +114,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden">${escapeHt
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${SURFACE}">
 <tr><td align="center" style="padding:24px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid ${LINE};border-radius:8px">
-<tr><td style="padding:18px 28px;border-bottom:3px solid ${ACCENT};font-weight:bold;font-size:20px;color:${ACCENT}">${escapeHtml(BRAND)}</td></tr>
+<tr><td style="padding:22px 28px;background:${SKY};border-radius:8px 8px 0 0"><img src="${escapeHtml(publicUrl() + EMAIL_LOGO.path)}" width="${EMAIL_LOGO.width}" height="${EMAIL_LOGO.height}" alt="${escapeHtml(BRAND)}" style="display:block;border:0;outline:none;font-weight:bold;font-size:20px;color:${INK}"></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:${INK}">${escapeHtml(heading)}</h1>
 ${callout ? `<p style="margin:0 0 18px;padding:12px 14px;border:2px solid ${ACCENT};border-radius:6px;font-weight:bold">${multiline(callout)}</p>` : ''}

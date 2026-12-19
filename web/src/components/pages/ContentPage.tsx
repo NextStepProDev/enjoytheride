@@ -1,13 +1,24 @@
+import { HandUnderlined } from '@/components/HandUnderlined'
 import type { ReactNode } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { hasText } from '@/lib/pageContent'
+import type { TocEntry } from '@/lib/toc'
+
+import { PAGE_FRAME } from '../pageFrame'
+import { TableOfContents } from '../TableOfContents'
+
+/** Fewer sections than this read fine without a list of them. */
+const MIN_TOC = 3
 
 /**
  * The frame of every content page: its one <h1>, the intro, then the content
  * — or, while nothing is written in this language, a "being prepared" line.
- * Narrow for reading, `wide` for grids.
+ * In the site's frame, so the heading stands on the logo's line; the text
+ * column is narrow for reading, left aligned — `wide` for grids. A long
+ * document passes `toc`: its contents stand beside the text on a wide
+ * screen, so the page is not a column with empty space beside it.
  */
 export function ContentPage({
   lang,
@@ -16,6 +27,7 @@ export function ContentPage({
   empty,
   children,
   wide = false,
+  toc,
 }: {
   lang: Locale
   heading: string
@@ -23,13 +35,16 @@ export function ContentPage({
   empty: boolean
   children?: ReactNode
   wide?: boolean
+  /** The sections of a long document (`lib/toc.ts`). */
+  toc?: TocEntry[]
 }) {
   const t = getDictionary(lang)
-  return (
-    <main
-      className={`mx-auto px-5 pt-12 pb-24 sm:px-8 sm:pt-20 xl:px-12 ${wide ? 'max-w-7xl' : 'max-w-3xl'}`}
-    >
-      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">{heading}</h1>
+  const showToc = !empty && (toc?.length ?? 0) >= MIN_TOC
+  const text = (
+    <div className={wide ? undefined : 'max-w-3xl'}>
+      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">
+        <HandUnderlined text={heading} />
+      </h1>
       {hasText(intro) &&
         // Blank lines in the panel's textarea separate paragraphs.
         intro.split(/\n\s*\n/).map((paragraph, index) => (
@@ -41,6 +56,22 @@ export function ContentPage({
           </p>
         ))}
       {empty ? <p className="mt-10 text-muted">{t.pages.empty}</p> : children}
+    </div>
+  )
+  return (
+    <main className={`${PAGE_FRAME} pt-12 pb-24 sm:pt-20`}>
+      {showToc ? (
+        <div className="lg:grid lg:grid-cols-[minmax(0,48rem)_minmax(13rem,19rem)] lg:justify-between lg:gap-16">
+          {text}
+          <aside className="hidden lg:block">
+            <div className="sticky top-10 max-h-[calc(100vh-5rem)] overflow-y-auto pt-3">
+              <TableOfContents entries={toc!} label={t.pages.toc} />
+            </div>
+          </aside>
+        </div>
+      ) : (
+        text
+      )}
     </main>
   )
 }

@@ -5,7 +5,7 @@
   <img src="design/logo/derived/logo-navy-full.svg" alt="Enjoy the Ride — wyjazdy rowerowe" width="280">
 </picture>
 
-<br>
+<br><br>
 
 **The digital home of a small cycling-trip company: camps and journeys across Europe, and the person who plans every kilometre.**
 

@@ -44,8 +44,14 @@ async function withPublishedHeading(heading: string) {
     // The published page must be what it was — a publish takes the fields it
     // is not given from the latest DRAFT (another test's, too).
     const after = await payload.findGlobal({ slug: SLUG, locale: 'pl', depth: 0 })
+    // `?? null`: a field never set reads `undefined`, and the restore writes
+    // it back as `null` — the same "empty" (red in CI's empty database).
     for (const field of RESTORED) {
-      assert.deepEqual(after[field], original[field], `about-page ${field} not restored`)
+      assert.deepEqual(
+        after[field] ?? null,
+        original[field] ?? null,
+        `about-page ${field} not restored`,
+      )
     }
   })
   await payload.updateGlobal({

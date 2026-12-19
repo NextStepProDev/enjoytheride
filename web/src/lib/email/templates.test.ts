@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { escapeHtml, renderEmail } from '@/lib/email/layout'
-import { bookingReceivedEmail, panelAccountChangedEmail } from '@/lib/email/templates'
+import {
+  bookingReceivedEmail,
+  contactNoticeEmail,
+  panelAccountChangedEmail,
+} from '@/lib/email/templates'
 
 const panelChange = {
   name: 'Agata Kowalska',
@@ -110,4 +114,39 @@ test('every email is headed by the logo from our own site, its alt the brand', (
     if (before === undefined) delete process.env.PUBLIC_URL
     else process.env.PUBLIC_URL = before
   }
+})
+
+test('a contact message reaches Agata whole, escaped, with the trip and a way to the panel', () => {
+  const email = contactNoticeEmail({
+    name: 'Anna <b>Kowalska</b>',
+    email: 'anna@example.com',
+    phone: '+48 600 100 200',
+    topic: 'Wyjazd z oferty',
+    trip: 'Majorka, 13–20.03.2027',
+    message: 'Czy mogę przyjechać\nz własnym rowerem?',
+    lang: 'en',
+    panelUrl: 'https://example.com/admin/collections/messages/7',
+  })
+  assert.equal(email.subject, 'Wiadomość ze strony: Anna <b>Kowalska</b> — Majorka, 13–20.03.2027')
+  assert.ok(!email.html.includes('<b>Kowalska</b>'), 'the name was not escaped')
+  for (const part of [
+    '+48 600 100 200',
+    'Majorka, 13–20.03.2027',
+    'z własnym rowerem?',
+    '/admin/collections/messages/7',
+  ]) {
+    assert.ok(email.text.includes(part), part)
+  }
+  assert.match(email.text, /po angielsku/, 'an English message should say so')
+  // Without a phone, a topic or a trip, no empty rows.
+  const bare = contactNoticeEmail({
+    name: 'Jan',
+    email: 'jan@example.com',
+    message: 'Pytanie o termin.',
+    lang: 'pl',
+    panelUrl: 'https://example.com/admin/collections/messages/8',
+  })
+  assert.ok(!bare.text.includes('Telefon'), bare.text)
+  assert.ok(!bare.text.includes('Wyjazd:'), bare.text)
+  assert.equal(bare.subject, 'Wiadomość ze strony: Jan')
 })

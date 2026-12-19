@@ -5,6 +5,7 @@ import { BroadcastDeliveries } from './BroadcastDeliveries'
 import { Broadcasts } from './Broadcasts'
 import { GalleryPhotos } from './GalleryPhotos'
 import { Media } from './Media'
+import { Messages } from './Messages'
 import { Newsletter } from './Newsletter'
 import { PrivateFiles } from './PrivateFiles'
 import { Trips } from './Trips'
@@ -22,6 +23,7 @@ export const collections: CollectionConfig[] = [
   Broadcasts,
   BroadcastDeliveries,
   Newsletter,
+  Messages,
   Trips,
   Media,
   GalleryPhotos,

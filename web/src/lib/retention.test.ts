@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { CONTRACT_RETENTION_YEARS, UNREALISED_BOOKING_MONTHS } from '@/lib/privacy'
+import {
+  CONTACT_MESSAGE_MONTHS,
+  CONTRACT_RETENTION_YEARS,
+  UNREALISED_BOOKING_MONTHS,
+} from '@/lib/privacy'
 import {
   bookingRetentionCutoffs,
   expiredBookingsWhere,
+  expiredMessagesWhere,
   expiredNewsletterProofWhere,
   msUntilDailySweep,
   RETAINED_AS_CONTRACT,
@@ -72,4 +77,11 @@ test('retention: newsletter — 7 days to confirm, proof of withdrawal for 3 yea
   const proof = JSON.stringify(expiredNewsletterProofWhere(now))
   assert.match(proof, /"status":\{"equals":"unsubscribed"\}/)
   assert.match(proof, /"unsubscribedAt":\{"less_than":"2024-06-15T10:00:00\.000Z"\}/)
+})
+
+test('retention: a contact message is deleted 12 months after it was sent', () => {
+  assert.equal(CONTACT_MESSAGE_MONTHS, 12, 'the privacy policy says 12 months')
+  assert.deepEqual(expiredMessagesWhere(NOW), {
+    createdAt: { less_than: '2026-06-15T10:00:00.000Z' },
+  })
 })

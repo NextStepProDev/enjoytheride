@@ -11,7 +11,7 @@
  */
 
 /** The date of the text in force — shown on the page. */
-export const PRIVACY_POLICY_VERSION = '2026-12-18'
+export const PRIVACY_POLICY_VERSION = '2026-12-19'
 
 /**
  * A booking with a payment (deposit, paid) or ended by cancellation: kept
@@ -40,6 +40,14 @@ export const PENDING_NEWSLETTER_DAYS = 7
  * asked — then the nightly sweep deletes it.
  */
 export const NEWSLETTER_PROOF_YEARS = 3
+
+/**
+ * A message from the contact form: deleted this many months after it was
+ * sent (`lib/retention.ts`, the nightly sweep) — enough to come back to a
+ * conversation, as abcwspinania keeps them. A question that became a
+ * booking lives on in the booking, under its own period.
+ */
+export const CONTACT_MESSAGE_MONTHS = 12
 
 /** Encrypted database copies — `deploy/RESTORE.md` (40 days remote, 7 locally). */
 export const BACKUP_RETENTION_DAYS = 40

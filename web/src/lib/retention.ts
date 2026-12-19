@@ -3,6 +3,7 @@ import type { Where } from 'payload'
 import type { BookingStatus } from '@/lib/bookings'
 import { polishDate, startOfPolishDay } from '@/lib/polishDay'
 import {
+  CONTACT_MESSAGE_MONTHS,
   CONTRACT_RETENTION_YEARS,
   NEWSLETTER_PROOF_YEARS,
   PENDING_NEWSLETTER_DAYS,
@@ -145,4 +146,11 @@ export function expiredNewsletterProofWhere(now: Date): Where {
       { unsubscribedAt: { less_than: cutoff.toISOString() } },
     ],
   }
+}
+
+/** Contact-form messages older than `CONTACT_MESSAGE_MONTHS` — deleted by the sweep. */
+export function expiredMessagesWhere(now: Date): Where {
+  const cutoff = new Date(now)
+  cutoff.setUTCMonth(cutoff.getUTCMonth() - CONTACT_MESSAGE_MONTHS)
+  return { createdAt: { less_than: cutoff.toISOString() } }
 }

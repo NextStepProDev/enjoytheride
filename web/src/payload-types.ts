@@ -71,6 +71,7 @@ export interface Config {
     broadcasts: Broadcast;
     'broadcast-deliveries': BroadcastDelivery;
     newsletter: Newsletter;
+    messages: Message;
     trips: Trip;
     media: Media;
     'gallery-photos': GalleryPhoto;
@@ -94,6 +95,7 @@ export interface Config {
     broadcasts: BroadcastsSelect<false> | BroadcastsSelect<true>;
     'broadcast-deliveries': BroadcastDeliveriesSelect<false> | BroadcastDeliveriesSelect<true>;
     newsletter: NewsletterSelect<false> | NewsletterSelect<true>;
+    messages: MessagesSelect<false> | MessagesSelect<true>;
     trips: TripsSelect<false> | TripsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'gallery-photos': GalleryPhotosSelect<false> | GalleryPhotosSelect<true>;
@@ -510,6 +512,47 @@ export interface Newsletter {
   createdAt: string;
 }
 /**
+ * Wiadomości z formularza na stronie „Kontakt”, najnowsze u góry. Odpowiadasz mailem — odpowiedź na powiadomienie trafia od razu do osoby, która pisała. Usuwają się same po 12 miesiącach.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string | null;
+  topic?: ('trip' | 'other') | null;
+  /**
+   * Wybrany przez osobę piszącą albo sam, gdy pisała ze strony wyjazdu.
+   */
+  trip?: (number | null) | Trip;
+  message: string;
+  /**
+   * Np. „oddzwoniłam 20.12, wyśle zapis”. Nie wychodzą do nikogo.
+   */
+  notes?: string | null;
+  /**
+   * Nowe są liczone nad listą. Zmień na „załatwiona”, gdy odpowiesz.
+   */
+  status: 'new' | 'in-progress' | 'resolved';
+  /**
+   * Mail do Ciebie o tej wiadomości nie wyszedł — ale wiadomość jest tutaj.
+   */
+  emailIssue?: string | null;
+  /**
+   * Strona, z której pisała ta osoba — w tym języku warto odpowiedzieć.
+   */
+  locale: 'pl' | 'en';
+  /**
+   * Dokładnie ta treść, którą osoba zaznaczyła pod formularzem.
+   */
+  consentText: string;
+  consentDate: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Zdjęcia na podstronie „Galeria”, najnowsze u góry. Możesz wgrać wiele naraz. Uwaga: zapisane przycięcie zastępuje oryginał — żeby go odzyskać, trzeba wgrać zdjęcie ponownie. Pliki JPG, PNG, WebP lub AVIF. Zdjęcie z iPhone’a w formacie HEIC najpierw zapisz jako JPG (np. „Eksportuj” w Zdjęciach na Macu) — HEIC pokazuje tylko Safari.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -631,6 +674,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'newsletter';
         value: number | Newsletter;
+      } | null)
+    | ({
+        relationTo: 'messages';
+        value: number | Message;
       } | null)
     | ({
         relationTo: 'trips';
@@ -782,6 +829,26 @@ export interface NewsletterSelect<T extends boolean = true> {
   confirmationSentAt?: T;
   confirmedAt?: T;
   unsubscribedAt?: T;
+  consentText?: T;
+  consentDate?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages_select".
+ */
+export interface MessagesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  topic?: T;
+  trip?: T;
+  message?: T;
+  notes?: T;
+  status?: T;
+  emailIssue?: T;
+  locale?: T;
   consentText?: T;
   consentDate?: T;
   updatedAt?: T;

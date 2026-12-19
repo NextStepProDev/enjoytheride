@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 
 import {
   expiredBookingsWhere,
+  expiredMessagesWhere,
   expiredNewsletterProofWhere,
   msUntilDailySweep,
   stalePendingNewsletterWhere,
@@ -93,6 +94,17 @@ export async function sweepPendingNewsletter(payload: Payload, now = new Date())
   return count
 }
 
+/** Contact-form messages past `CONTACT_MESSAGE_MONTHS`, deleted. Returns how many. */
+export async function sweepOldMessages(payload: Payload, now = new Date()): Promise<number> {
+  const { docs } = await payload.delete({
+    collection: 'messages',
+    where: expiredMessagesWhere(now),
+    overrideAccess: true,
+  })
+  if (docs.length) payload.logger.info(`Deleted ${docs.length} contact message(s) past retention`)
+  return docs.length
+}
+
 /** Every step of the sweep, each failing on its own. Resolves when all are done. */
 export async function runDailySweep(payload: Payload): Promise<void> {
   await anonymizeExpiredBookings(payload).catch((error: unknown) => {
@@ -100,6 +112,9 @@ export async function runDailySweep(payload: Payload): Promise<void> {
   })
   await sweepPendingNewsletter(payload).catch((error: unknown) => {
     console.warn('Newsletter sweep failed, will retry tomorrow:', error)
+  })
+  await sweepOldMessages(payload).catch((error: unknown) => {
+    console.warn('Contact message sweep failed, will retry tomorrow:', error)
   })
 }
 

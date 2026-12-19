@@ -6,6 +6,7 @@ import { getSiteConfig } from '@/lib/content'
 import {
   ACCOUNTING_RETENTION_YEARS,
   BACKUP_RETENTION_DAYS,
+  CONTACT_MESSAGE_MONTHS,
   CONTRACT_RETENTION_YEARS,
   NEWSLETTER_PROOF_YEARS,
   PENDING_NEWSLETTER_DAYS,
@@ -199,6 +200,16 @@ function PolicyPl({ c }: { c: Controller }) {
             (ochrona Twoich żywotnych interesów).
           </li>
           <li>
+            <strong>Formularz kontaktowy.</strong> Imię i nazwisko, adres e-mail, numer telefonu
+            (jeśli go podasz), temat i ewentualnie wybrany wyjazd, treść wiadomości, język strony
+            oraz treść, wersję i datę zaznaczonej klauzuli. Używamy ich, żeby odpowiedzieć na Twoją
+            wiadomość — mailem albo, jeśli podasz telefon i o to poprosisz, telefonicznie. Podstawa:
+            działania przed zawarciem umowy, gdy pytasz o wyjazd (art. 6 ust. 1 lit. b RODO), a w
+            pozostałych sprawach — nasz prawnie uzasadniony interes w udzieleniu odpowiedzi (art. 6
+            ust. 1 lit. f RODO). Treść klauzuli zapisujemy z tych samych powodów co przy zapisie na
+            wyjazd.
+          </li>
+          <li>
             <strong>Kontakt poza formularzem.</strong> Gdy piszesz do nas e-mailem, dzwonisz lub
             odpowiadasz na nasz mail, przetwarzamy Twoje dane kontaktowe i treść korespondencji,
             żeby odpowiedzieć. Podstawa: działania przed zawarciem umowy lub jej wykonanie (art. 6
@@ -231,27 +242,31 @@ function PolicyPl({ c }: { c: Controller }) {
           <li>
             <strong>Bezpieczeństwo strony.</strong> Serwer zapisuje w dziennikach techniczne
             informacje o każdym żądaniu: adres IP, datę i godzinę, odwiedzany adres i rodzaj
-            przeglądarki. Żeby ograniczyć nadużycia formularza zapisu, aplikacja liczy próby
-            wysłania z danego adresu IP — trzyma go wyłącznie w pamięci operacyjnej serwera, nie
-            zapisuje go na dysku ani w bazie danych, a pamięć ta jest czyszczona przy każdym
-            ponownym uruchomieniu aplikacji (m.in. przy każdej aktualizacji strony). Formularz
-            zawiera też niewidoczne zabezpieczenia przed automatami (ukryte pole i podpisany czas
-            wyświetlenia), które nie zbierają żadnych danych o Tobie. Podstawa: nasz prawnie
-            uzasadniony interes w ochronie strony i Twoich danych (art. 6 ust. 1 lit. f RODO).
+            przeglądarki. Żeby ograniczyć nadużycia formularzy (zapisu, kontaktowego i newslettera),
+            aplikacja liczy próby wysłania z danego adresu IP — trzyma go wyłącznie w pamięci
+            operacyjnej serwera, nie zapisuje go na dysku ani w bazie danych, a pamięć ta jest
+            czyszczona przy każdym ponownym uruchomieniu aplikacji (m.in. przy każdej aktualizacji
+            strony). Formularze zawierają też niewidoczne zabezpieczenia przed automatami (ukryte
+            pole i podpisany czas wyświetlenia), które nie zbierają żadnych danych o Tobie.
+            Podstawa: nasz prawnie uzasadniony interes w ochronie strony i Twoich danych (art. 6
+            ust. 1 lit. f RODO).
           </li>
         </List>
         <p>
           Podanie danych w formularzu jest dobrowolne, ale niezbędne do przyjęcia zapisu i zawarcia
           umowy — bez nich nie możemy zapisać Cię na wyjazd. Podanie danych w polach „Z kim
-          jedziesz”, „Skąd o nas wiesz?” i „Uwagi” jest w pełni dobrowolne.
+          jedziesz”, „Skąd o nas wiesz?” i „Uwagi” jest w pełni dobrowolne. W formularzu kontaktowym
+          bez imienia i nazwiska, adresu e-mail i treści nie możemy odpowiedzieć; telefon, temat i
+          wyjazd są dobrowolne.
         </p>
       </Section>
 
       <Section title="4. Skąd mamy dane">
         <p>
-          Dane pochodzą od Ciebie — z formularza zapisu, korespondencji i płatności. Jeśli ktoś
-          wpisał Cię jako osobę, z którą jedzie, Twoje imię i nazwisko mamy od tej osoby; używamy go
-          tylko do przydziału pokoi, a wszystkie prawa opisane niżej przysługują także Tobie.
+          Dane pochodzą od Ciebie — z formularza zapisu, formularza kontaktowego, korespondencji i
+          płatności. Jeśli ktoś wpisał Cię jako osobę, z którą jedzie, Twoje imię i nazwisko mamy od
+          tej osoby; używamy go tylko do przydziału pokoi, a wszystkie prawa opisane niżej
+          przysługują także Tobie.
         </p>
       </Section>
 
@@ -279,6 +294,11 @@ function PolicyPl({ c }: { c: Controller }) {
             usuwamy po {PENDING_NEWSLETTER_DAYS} dniach. Po wypisaniu zostaje sam adres z datami
             zgody i wypisania, przez {NEWSLETTER_PROOF_YEARS} lata, potem jest usuwany
             automatycznie.
+          </li>
+          <li>
+            <strong>Wiadomości z formularza kontaktowego</strong> — {CONTACT_MESSAGE_MONTHS}{' '}
+            miesięcy od wysłania, potem są usuwane automatycznie. Jeśli z rozmowy wyniknie zapis na
+            wyjazd, dane z zapisu przechowujemy zgodnie z okresami podanymi wyżej.
           </li>
           <li>
             <strong>Korespondencja</strong> niezwiązana z zapisem — do roku od zakończenia sprawy;
@@ -319,14 +339,15 @@ function PolicyPl({ c }: { c: Controller }) {
           </li>
           <li>
             <strong>Brevo</strong> (Sendinblue SAS, Francja) — wysyłka maili z potwierdzeniami
-            zapisów, wiadomości organizacyjnych i newslettera. Otwarcia wiadomości są zliczane
-            wyłącznie w trybie zanonimizowanym: statystyki są zbiorcze i nie są przypisywane do
-            konkretnej osoby;
+            zapisów, wiadomości organizacyjnych, newslettera oraz powiadomień do nas o wiadomościach
+            z formularza kontaktowego. Otwarcia wiadomości są zliczane wyłącznie w trybie
+            zanonimizowanym: statystyki są zbiorcze i nie są przypisywane do konkretnej osoby;
           </li>
           <li>
             <strong>Cloudflare</strong> (Cloudflare, Inc., USA) — pośredniczy w ruchu do strony,
             przyspiesza ją i chroni przed atakami; widzi m.in. adres IP i dane techniczne
-            przeglądarki;
+            przeglądarki. Przekazuje też do naszej skrzynki maile wysłane na adresy w domenie strony
+            (np. kontakt@), bez ich przechowywania;
           </li>
           <li>
             <strong>Google</strong> (Google Ireland Ltd.) — przechowywanie kopii zapasowych na Dysku
@@ -573,6 +594,15 @@ function PolicyEn({ c }: { c: Controller }) {
             interests).
           </li>
           <li>
+            <strong>The contact form.</strong> Your name, email address, phone number (if you give
+            it), the topic and any trip you chose, the message, the language of the page, and the
+            text, version and date of the clause you ticked. We use them to answer your message — by
+            email or, if you give a phone number and ask for a call, by phone. Legal basis: steps
+            before a contract when you ask about a trip (Art. 6(1)(b) GDPR), and otherwise our
+            legitimate interest in replying (Art. 6(1)(f) GDPR). We store the clause for the same
+            reasons as with a booking.
+          </li>
+          <li>
             <strong>Contact outside the form.</strong> When you email us, call us or reply to our
             emails, we process your contact details and the correspondence to answer you. Legal
             basis: steps before a contract or its performance (Art. 6(1)(b) GDPR), and otherwise our
@@ -604,26 +634,29 @@ function PolicyEn({ c }: { c: Controller }) {
           <li>
             <strong>Security of the site.</strong> The server logs technical information about each
             request: the IP address, the date and time, the address visited and the browser type. To
-            limit abuse of the booking form, the application counts attempts from each IP address —
-            it holds the address only in the server’s working memory, never writes it to disk or to
-            the database, and that memory is cleared whenever the application restarts (including
-            every update of the site). The form also has invisible protection against bots (a hidden
-            field and a signed display time) which collects no data about you. Legal basis: our
-            legitimate interest in protecting the site and your data (Art. 6(1)(f) GDPR).
+            limit abuse of the forms (booking, contact and newsletter), the application counts
+            attempts from each IP address — it holds the address only in the server’s working
+            memory, never writes it to disk or to the database, and that memory is cleared whenever
+            the application restarts (including every update of the site). The forms also have
+            invisible protection against bots (a hidden field and a signed display time) which
+            collects no data about you. Legal basis: our legitimate interest in protecting the site
+            and your data (Art. 6(1)(f) GDPR).
           </li>
         </List>
         <p>
           Giving the data in the form is voluntary but necessary to take your booking and conclude
           the contract — without it we cannot book you on a trip. The “Who are you travelling with”,
-          “How did you hear about us?” and “Notes” fields are entirely optional.
+          “How did you hear about us?” and “Notes” fields are entirely optional. In the contact form
+          we cannot answer without your name, email address and message; the phone, topic and trip
+          are optional.
         </p>
       </Section>
 
       <Section title="4. Where the data comes from">
         <p>
-          From you — the booking form, correspondence and payments. If someone named you as the
-          person they travel with, we have your name from them; we use it only to allocate rooms,
-          and all the rights described below are yours as well.
+          From you — the booking form, the contact form, correspondence and payments. If someone
+          named you as the person they travel with, we have your name from them; we use it only to
+          allocate rooms, and all the rights described below are yours as well.
         </p>
       </Section>
 
@@ -651,6 +684,11 @@ function PolicyEn({ c }: { c: Controller }) {
             link in our email is deleted after {PENDING_NEWSLETTER_DAYS} days. After you
             unsubscribe, only the address with the dates of consent and withdrawal stays, for{' '}
             {NEWSLETTER_PROOF_YEARS} years, then it is deleted automatically.
+          </li>
+          <li>
+            <strong>Messages from the contact form</strong> — {CONTACT_MESSAGE_MONTHS} months after
+            they were sent, then deleted automatically. If a conversation leads to a booking, the
+            booking’s data is kept for the periods above.
           </li>
           <li>
             <strong>Correspondence</strong> not related to a booking — up to a year after the matter
@@ -691,13 +729,15 @@ function PolicyEn({ c }: { c: Controller }) {
           </li>
           <li>
             <strong>Brevo</strong> (Sendinblue SAS, France) — sending booking confirmations,
-            practical messages and the newsletter. Open tracking is used in anonymised mode only:
-            the statistics are aggregate and never tied to a person;
+            practical messages, the newsletter, and our notifications about messages from the
+            contact form. Open tracking is used in anonymised mode only: the statistics are
+            aggregate and never tied to a person;
           </li>
           <li>
             <strong>Cloudflare</strong> (Cloudflare, Inc., USA) — carries the traffic to the site,
             speeds it up and protects it from attacks; it sees, among other things, the IP address
-            and technical browser data;
+            and technical browser data. It also forwards emails sent to addresses on the site’s
+            domain (such as kontakt@) to our mailbox, without storing them;
           </li>
           <li>
             <strong>Google</strong> (Google Ireland Ltd.) — storing backups on Google Drive. The

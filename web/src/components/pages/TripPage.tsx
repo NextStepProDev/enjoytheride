@@ -12,13 +12,14 @@ import { PreviewBanner } from '@/components/PreviewBanner'
 import { tripEyebrow, TripStatus } from '@/components/TripStatus'
 import { RichText } from '@/components/RichText'
 import { bookingHref } from '@/components/pages/BookingPage'
+import { contactHref } from '@/lib/contactForm'
 import { getTripBySlug } from '@/lib/content'
 import { photoHref, tileDomId } from '@/lib/gallery'
 import { isPreviewRequest } from '@/lib/preview'
 import { tripPreviewTarget } from '@/lib/previewPaths'
 import { filledRows, hasRichText, hasText, textLines } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
-import { alternates, CONTACT, TRIPS, tripPaths } from '@/lib/seo'
+import { alternates, TRIPS, tripPaths } from '@/lib/seo'
 import {
   formatDateRange,
   formatDayCount,
@@ -389,8 +390,9 @@ function TripContent({ trip, lang, query }: { trip: Trip; lang: Locale; query: Q
               {trip.bookingStatus === 'full' ? booking.ctaWaitlist : booking.cta} →
             </Link>
           )}
+          {/* The contact form opens with this trip already chosen. */}
           <Link
-            href={localePath(lang, CONTACT[lang])}
+            href={contactHref(lang, trip.slug)}
             className={started ? 'btn w-full' : 'link-more justify-center'}
           >
             {t.ask}

@@ -60,29 +60,6 @@ export function webUrl(value: unknown): string | null {
 }
 
 /**
- * The contact page has nothing to show: no text from the panel, no e-mail or
- * phone, and no usable profile link. A profile alone is enough to show the
- * page — otherwise it would say "being prepared" and hide the very links.
- */
-export function contactIsEmpty(
-  content: unknown,
-  site: {
-    email?: string | null
-    phone?: string | null
-    instagram?: string | null
-    facebook?: string | null
-  },
-): boolean {
-  return (
-    !hasRichText(content) &&
-    !hasText(site.email) &&
-    !hasText(site.phone) &&
-    !webUrl(site.instagram) &&
-    !webUrl(site.facebook)
-  )
-}
-
-/**
  * `object-position` from the photo's focal point (rule 22): a photo cropped
  * to a card's shape is cut around the point Agata set in the media library,
  * not silently from the centre. Payload's default point is the centre.

@@ -108,3 +108,38 @@ export function newsletterConsentForStorage(
 ): string {
   return `[${NEWSLETTER_CONSENT_VERSION} ${lang}] ${newsletterConsentText(lang, company)}`
 }
+
+/**
+ * The contact form's clause (19.12.2026) — like the booking's, an
+ * ACKNOWLEDGEMENT, not a consent: answering a message someone sent us is our
+ * legitimate interest, or a step before a contract they asked about (art.
+ * 6(1)(f) and (b) GDPR), so nothing here pretends it could be withdrawn.
+ * Same rule 16: TEXT + version, one string under the checkbox and in the
+ * database. Change the words — change the version.
+ */
+export const CONTACT_CONSENT_VERSION = '2026-12-19'
+
+const CONTACT_TEXT: Record<Locale, (controller: string) => string> = {
+  pl: (controller) =>
+    `Zapoznałem(-am) się z ${PRIVACY_LINK_TEXT.pl}. Przyjmuję do wiadomości, że ` +
+    'moje dane (imię i nazwisko, e-mail, telefon, jeśli go podam, i treść ' +
+    'wiadomości) są przetwarzane, żeby odpowiedzieć na tę wiadomość. ' +
+    `Administratorem danych jest ${controller}.`,
+  en: (controller) =>
+    `I have read the ${PRIVACY_LINK_TEXT.en}. I understand that my data (name, ` +
+    'email, phone if I give it, and the message) is processed to answer this ' +
+    `message. The data controller is ${controller}.`,
+}
+
+/** The clause as the visitor reads it under the contact form. */
+export function contactConsentText(lang: Locale, company: Controller | null | undefined): string {
+  return CONTACT_TEXT[lang](controllerLine(company))
+}
+
+/** What goes into the database: version, language, text — the row stands alone. */
+export function contactConsentForStorage(
+  lang: Locale,
+  company: Controller | null | undefined,
+): string {
+  return `[${CONTACT_CONSENT_VERSION} ${lang}] ${contactConsentText(lang, company)}`
+}

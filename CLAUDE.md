@@ -175,7 +175,16 @@ visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
 - **Every 404 comes as Next's `__next_error__` shell**: the server HTML has no
   body, the content is in the RSC data and the browser draws it (seen
   17.12.2026 in dev and standalone, on `main` too; status 404 is right).
-  Not investigated yet — tests check the text in the response, not a
+  Looked at 19.12.2026 (standalone build, `/nie-ma-takiej`, `/en/nope`,
+  `/wyjazdy/nie-ma`): status 404 and `noindex` are there, the `<body>` is an
+  empty `<div hidden>`, the flight data holds the whole not-found tree (the
+  `<h1>`) and ends with `E{"digest":"NEXT_HTTP_ERROR_FALLBACK;404"}`; no
+  CSR-bailout marker, nothing in the server log. Not what Next's docs
+  describe (the not-found UI "renders in the response"). Impact is small — a
+  browser with JavaScript shows the page, crawlers drop a 404 anyway; only
+  a visitor without JavaScript sees a blank page. Cause not found; next
+  things to try: a not-found that does not read `headers()`, and Next's
+  `global-not-found.js`. Tests check the text in the response, not a
   rendered `<h1>`.
 - **A trip exists in a language once it has a title there** — otherwise 404,
   off the list, out of the sitemap, and no `hreflang` pair to it

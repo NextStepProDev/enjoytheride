@@ -19,8 +19,8 @@ Polish & English · bookings without an account · run from one panel
 
 ---
 
-> **Status: in development.** The foundations and the trip pages in the design's
-> look are in place; the home page and the booking form are next. Not deployed yet.
+> **Status: built, not deployed yet.** The site, bookings, the contact form, the
+> newsletter and the panel all work; the production server is the next step.
 
 ## What this is
 
@@ -54,20 +54,41 @@ and nothing to keep in sync by hand.
   `/en`, each page with its own address in both. When an English text is
   missing, the page shows that it is missing; it never quietly falls back to
   Polish.
+- **Booking without an account.** A form per person, adults only. Places are
+  counted under a lock, so five people booking at once never get the last
+  seat together; when a trip is full the booking goes to a waiting list, and
+  the organiser is told when a place comes back. The rider gets a
+  confirmation in their language, the organiser a notice; "deposit received",
+  statuses and an Excel export live in the panel. Bots are stopped by a hidden
+  field and a signed timestamp: no third-party script, no cookie.
+- **A contact form.** Questions land in the panel with a status, and in the
+  organiser's inbox with a reply that goes straight to the person who wrote.
+  A trip page's "Ask about this trip" opens the form with the trip chosen.
+  Messages are deleted after twelve months.
+- **Newsletter and messages to participants.** A sign-up with a confirmation
+  by button (a mail scanner opening a link cannot subscribe anyone), a real
+  one-click unsubscribe, and a "Wysyłki" section in the panel for messages to
+  the people booked on a trip. The recipient list is fixed when the message is
+  sent, and the queue pauses by itself at the email provider's daily limit.
+- **Documents that prove what was shown.** The terms of participation, the
+  financial guarantee, the Standard Information Form and the terms of service
+  are written in the panel and every version is kept. A booking confirms the
+  terms and the form and stores which version, so what a rider was told can be
+  shown a year later.
+- **Privacy built in.** A privacy policy in both languages; personal data of
+  old bookings is anonymised automatically, and no cookie banner is needed
+  because the site sets no cookies that require consent: no trackers, no
+  embedded players or feeds.
+- **A contract PDF from the booking.** Generated from the booking with the
+  organiser's signature; a working draft until her template is in.
+- **Pages the organiser writes herself.** The home page, "Why ride with us?",
+  FAQ, About us, Gallery (a photo opens enlarged, by its own address) and
+  Contact are edited in the panel, in both languages, with drafts and a
+  preview. A page with nothing written yet says so and stays out of search
+  results.
 - **The organiser's details where the law wants them.** Company name, address,
   NIP and REGON are kept in the panel, checked against their checksums, and
-  shown on every page. Later the contracts and the privacy policy will read
-  them from the same place.
-- **A list of trips and a page for each.** Upcoming trips on `/wyjazdy`, each
-  with its dates, price per person, deposit, places, distance and climbing,
-  the day-by-day programme, the route and photos. A past trip keeps its page
-  and says it took place; a trip not yet translated simply has no English page.
-- **Pages the organiser writes herself.** "Why ride with us?", FAQ, About us,
-  Gallery, Contact and the terms documents are edited in the panel, in both
-  languages. A page with nothing written yet says so and stays out of search
-  results; earlier versions of the terms are kept.
-- **No cookie banner.** The site sets no cookies that need consent: no
-  trackers, no embedded players or feeds.
+  shown where they belong.
 - **Emails that cannot be switched off by accident.** A one-click "unsubscribe"
   in Gmail would otherwise silence booking emails for good, so it leads to a
   page explaining why those emails come at all.
@@ -78,11 +99,11 @@ and nothing to keep in sync by hand.
 
 | Stage | What |
 |-------|------|
-| **The offer** | The home page with the drone video, and the accent colour from the logo. |
-| **Bookings** | A public form, confirmation emails in the rider's language, booking statuses and "deposit received" in the panel, export. |
-| **Contracts** | A PDF contract generated from the booking, signed and sent by email. |
-| **Privacy** | A privacy policy in both languages, and bookings removed when they are no longer needed. |
-| **Payments** *(maybe)* | Paying the deposit online. |
+| **Going live** | The production server and the first deploy. |
+| **A fuller booking form** | Separate name fields, a split address, an emergency contact, invoice details, and a catalogue of add-ons the organiser switches on per trip (bike hire, a single room, a T-shirt), each changing the price. |
+| **Contracts** | The organiser's own template, an English copy, and sending the PDF as an attachment. |
+| **The privacy policy in the panel** | Written and published by the organiser herself, with every version kept. |
+| **Payments** *(later)* | Paying the deposit online, the booking's status set by the payment provider's confirmation. Nothing in the data model blocks it. |
 
 ## Under the hood
 

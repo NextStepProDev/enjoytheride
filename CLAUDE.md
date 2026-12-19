@@ -868,6 +868,13 @@ Screenshots for a look: headless Chrome's window is at least 500 px wide, so
   only locally (empty, so never committed) — 12.12.2026.
 - **Image cleanup before `pull`**, by image ID, `KEEP=2`.
 - **Deploy verifies the container's TAG**, then health, then the smoke test.
+  ⚠️ The smoke test runs ON THE SERVER (over SSH, `curl --resolve` to the local
+  nginx), not from the runner: Cloudflare's Bot Fight Mode (on since
+  19.12.2026; free plan, cannot be skipped for chosen addresses) answers every
+  GitHub runner with 403 — the first run after turning it on failed on a healthy
+  site. It checks nginx, the certificate, the app and the database; it does not
+  check the Cloudflare hop (look at the site from outside after a deploy). The
+  same wall will meet Stripe's webhook (stage 5): plan for it then.
 - **`nginx.conf` is mounted** — Deploy runs `nginx -t` and `nginx -s reload`.
 - Commits and PRs in English, squash merge, a branch per change.
 

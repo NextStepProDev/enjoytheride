@@ -43,3 +43,12 @@ export function anyone(): boolean {
 export function publishedOrAdmin(args: AccessArgs) {
   return isAdmin(args) ? true : { _status: { equals: 'published' } }
 }
+
+/**
+ * Nobody through the REST API or the panel — a collection written only by
+ * the site's own server code (the contact form's messages), which passes
+ * `overrideAccess: true` after doing its own checks.
+ */
+export function nobody(): boolean {
+  return false
+}

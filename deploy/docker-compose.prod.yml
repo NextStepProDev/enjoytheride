@@ -100,6 +100,7 @@ services:
       EMAIL_FROM: ${EMAIL_FROM:-}
       EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Enjoy the Ride}
       NEWSLETTER_FROM: ${NEWSLETTER_FROM:-}
+      CONTACT_FROM: ${CONTACT_FROM:-}
       ADMIN_NOTIFY_EMAIL: ${ADMIN_NOTIFY_EMAIL:-}
       # The address the site ACTUALLY runs at — links in emails are built from
       # it (panel password reset). See deploy/.env.example.

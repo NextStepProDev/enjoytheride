@@ -71,6 +71,12 @@ export function looksLikeEmail(value: string): boolean {
 // Digits with the usual separators, an optional leading "+": 7–15 digits.
 const PHONE = /^\+?[\d\s()./-]+$/
 
+/** The same check for every form that takes a phone number (the booking, the contact form). */
+export function looksLikePhone(value: string): boolean {
+  const digits = value.replace(/\D/g, '').length
+  return PHONE.test(value) && digits >= 7 && digits <= 15
+}
+
 /** `YYYY-MM-DD` of a real calendar day, or null. */
 export function parseDay(value: string): { year: number; month: number; day: number } | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
@@ -127,10 +133,7 @@ export function checkBooking(
   }
 
   if (!errors.email && !EMAIL.test(values.email)) errors.email = 'email'
-  if (!errors.phone) {
-    const digits = values.phone.replace(/\D/g, '').length
-    if (!PHONE.test(values.phone) || digits < 7 || digits > 15) errors.phone = 'phone'
-  }
+  if (!errors.phone && !looksLikePhone(values.phone)) errors.phone = 'phone'
   if (!errors.birthDate) {
     const age = ageOn(values.birthDate, tripStartDay)
     // Over 110 is a typo in the year, not a participant.

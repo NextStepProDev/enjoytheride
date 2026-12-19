@@ -382,3 +382,53 @@ export function placeFreedEmail(data: PlaceFreedData): Email {
     }),
   }
 }
+
+// --- The contact form ------------------------------------------------------------
+
+export interface ContactNoticeData {
+  name: string
+  email: string
+  phone?: string | null
+  /** "Wyjazd z oferty" / "Inna sprawa", or empty. */
+  topic?: string | null
+  /** The trip's title with its dates, when one was chosen. */
+  trip?: string | null
+  message: string
+  lang: Locale
+  /** The message in the panel. */
+  panelUrl: string
+}
+
+/**
+ * To Agata, in Polish: a message from the contact form, in full — she can
+ * answer from her inbox without opening the panel. `replyTo` (set by the
+ * caller) is the person who wrote, so "Odpowiedz" answers them.
+ */
+export function contactNoticeEmail(data: ContactNoticeData): Email {
+  const details: [string, string][] = [
+    ['Od', data.name],
+    ['E-mail', data.email],
+  ]
+  if (data.phone) details.push(['Telefon', data.phone])
+  if (data.topic) details.push(['Czego dotyczy', data.topic])
+  if (data.trip) details.push(['Wyjazd', data.trip])
+  details.push(['Wiadomość', data.message])
+  details.push(['Język strony', data.lang === 'pl' ? 'polski' : 'angielski'])
+  const about = data.trip ? ` — ${data.trip}` : ''
+  return {
+    subject: `Wiadomość ze strony: ${data.name}${about}`.replace(/\s+/g, ' ').trim(),
+    ...renderEmail({
+      lang: 'pl',
+      preheader: data.message.slice(0, 120),
+      heading: 'Nowa wiadomość ze strony',
+      paragraphs: [
+        data.lang === 'en'
+          ? `${data.name} pisze przez formularz kontaktowy na angielskiej stronie — warto odpowiedzieć po angielsku.`
+          : `${data.name} pisze przez formularz kontaktowy.`,
+      ],
+      details,
+      action: { label: 'Otwórz wiadomość w panelu', href: data.panelUrl },
+      note: 'Odpowiedź na tego maila trafi wprost do osoby, która pisała.',
+    }),
+  }
+}

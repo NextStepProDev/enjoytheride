@@ -72,3 +72,25 @@ export async function bookingAllowed(): Promise<boolean> {
   bookingStore.__bookingBuckets ??= new Map()
   return takeToken(bookingStore.__bookingBuckets, ip, BOOKING_LIMIT, Date.now())
 }
+
+/**
+ * A budget for CONTACT MESSAGES only: 5 per address, one back every 10
+ * minutes. Each sends Agata an email (Brevo's daily 300, shared) and fills
+ * her panel; a person writes once or twice. Counted for a form that passed
+ * the checks, i.e. for real attempts.
+ */
+const CONTACT_LIMIT = { capacity: 5, perMinute: 0.1 }
+
+const contactStore = globalThis as typeof globalThis & { __contactBuckets?: Map<string, Bucket> }
+
+export async function contactAllowed(): Promise<boolean> {
+  let ip: string | undefined
+  try {
+    ip = (await headers()).get('x-real-ip')?.trim()
+  } catch {
+    return true
+  }
+  if (!ip) return true
+  contactStore.__contactBuckets ??= new Map()
+  return takeToken(contactStore.__contactBuckets, ip, CONTACT_LIMIT, Date.now())
+}

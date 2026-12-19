@@ -27,6 +27,7 @@ import {
 } from '@/lib/broadcasts'
 import { publicUrl, SERVICE_EMAILS_UNSUBSCRIBE_PATH } from '@/lib/email/links'
 import { renderRichText } from '@/lib/email/richText'
+import { newsletterSender } from '@/lib/email/senders'
 import { newToken, oneClickUnsubscribeUrl, unsubscribeUrl } from '@/lib/newsletter'
 import { broadcastEmail, type BroadcastReason } from '@/lib/email/templates'
 import { startOfPolishDay } from '@/lib/polishDay'
@@ -153,21 +154,6 @@ async function tripLabel(payload: Payload, tripId: number | null, lang: Locale):
   // No English title: the Polish one, rather than an empty label.
   const title = trip.title || (lang === 'en' ? (await read('pl'))?.title : '') || ''
   return title ? `${title}, ${formatDateRange(lang, trip.startDate, trip.endDate)}` : ''
-}
-
-/**
- * The newsletter's sender: its own address on the domain (`NEWSLETTER_FROM`,
- * default `newsletter@` + the domain of `EMAIL_FROM`), so "spam" clicks on a
- * promotion do not weigh on the address booking emails come from. Brevo
- * accepts any address on the authenticated domain. Without `EMAIL_FROM`
- * (local, CI) the adapter's default.
- */
-export function newsletterSender(): { address: string; name: string } | undefined {
-  const explicit = process.env.NEWSLETTER_FROM?.trim()
-  const domain = process.env.EMAIL_FROM?.split('@')[1]?.trim()
-  const address = explicit || (domain ? `newsletter@${domain}` : '')
-  if (!address) return undefined
-  return { address, name: process.env.EMAIL_FROM_NAME?.trim() || 'Enjoy the Ride' }
 }
 
 /**

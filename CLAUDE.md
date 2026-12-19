@@ -94,6 +94,7 @@ API (`/api`) are the same Next server.
 | `Bookings` | `bookings` | **no** (create too — only the form's action) | one person = one booking: the person, birth date, home address, the trip, price and deposit of the day, consent and terms version, `locale` — what the contract (stage 3) is built from; rule 39 |
 | `Broadcasts` | `broadcasts` | **no** | "Wysyłki" — messages to the participants of a trip or of all upcoming trips (rule 40) |
 | `BroadcastDeliveries` | `broadcast-deliveries` | **no** | one row per address of a sent broadcast — the fixed list and the queue; hidden from the menu |
+| `Messages` | `messages` | **no** (create closed to everyone, the panel too — only the contact form's action) | messages from `/kontakt`: name, email, optional phone, topic and trip, the text, status (nowa → w toku → załatwiona), the clause TEXT + version, a failed-email note; deleted after 12 months; rule 44 |
 | `Newsletter` | `newsletter` | **no** (create too — only the footer's action) | newsletter sign-ups: address, language, status (pending → subscribed → unsubscribed), token, consent TEXT + version; rule 42 |
 | `PrivateFiles` | `private-files` | **no** | files for the panel only — the stamp with signature for contracts; `uploads/private`, `no-store`, deliberately no `next/image` pattern or nginx cache block |
 | `Users` | `users` | **no** | panel accounts — the ONLY `auth` collection |
@@ -104,7 +105,7 @@ API (`/api`) are the same Next server.
 | `WhyUsPage` | `why-us-page` | "Dlaczego z nami?" — intro + reasons; drafts (rule 38) |
 | `FaqPage` | `faq-page` | FAQ — questions as an array (order by dragging); drafts |
 | `AboutPage` | `about-page` | "O nas" — Agata's bio and up to two photos: one shows whole, two stand beside the text, slightly turned and overlapping (`components/TiltedPhotos.tsx`); drafts |
-| `ContactPage` | `contact-page` | "Kontakt" text; the details come from `site-config`; drafts |
+| `ContactPage` | `contact-page` | "Kontakt" text above the contact form (rule 44); the details beside it come from `site-config`; drafts |
 | `TermsOfParticipation`, `FinancialGuarantee`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking will point at the text in force |
 | `ContractConfig` | `contract-config` | "Umowy" — the stamp with signature put into every contract; read by the panel only (`site-config` is public) |
 | `SiteConfig` | `site-config` | contact details, social profiles, company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, later the contract and privacy policy |
@@ -321,7 +322,9 @@ the panel.
   third year after the trip (art. 118 KC: the limitation ends with the
   calendar year — Agata, 18.12.2026); no payment ("zgłoszony", waiting
   list) — 12 months. Through `payload.db.updateOne` (the
-  collection would refuse the empty names). The Excel export leaves them
+  collection would refuse the empty names). Contact-form messages are
+  DELETED 12 months after they were sent (`CONTACT_MESSAGE_MONTHS`,
+  `sweepOldMessages`). The Excel export leaves them
   out. `npm run sweep` runs it now. Covered by `retention.int.ts`.
 - Covered by `tests/integration/privacy.int.ts`.
 
@@ -661,6 +664,39 @@ Carried over from `abcwspinania` (its rule number in brackets):
     - Covered by `tests/integration/gallery.int.ts` (server HTML) and
       `lib/gallery.test.ts`.
 
+44. **The contact form** (19.12.2026, from abcwspinania's `kontakt`):
+    `/kontakt` ↔ `/en/contact` — the panel's text, then the form, the
+    details from `site-config` beside it. `lib/contactForm.ts` (pure checks),
+    `lib/contactAction.ts` (the server action), `lib/contactService.ts`
+    (save + Agata's email), `components/ContactForm.tsx`,
+    `collections/Messages.ts`, `components/admin/NewMessagesNotice.tsx`.
+    - **Only the action creates a message**: `create: nobody`, the panel
+      too (a message "from" Agata would store a clause nobody ticked —
+      `access.test.ts` keeps the exception by name). The action: the
+      `actionAllowed()` budget, the bot traps of rule 39 (the page is
+      `usesQuery`, so dynamic — the signed render time is per request), the
+      checks, `contactAllowed()` (5 messages per address, one back every 10
+      min), then saves with `overrideAccess`.
+    - **The clause is an acknowledgement** of the privacy policy (art.
+      6(1)(b)/(f)), TEXT + version (`CONTACT_CONSENT_VERSION`) + language,
+      like a booking's.
+    - **No email to the sender** — a form that mails any address it is
+      given is a spam relay. Agata gets the whole message with `replyTo` =
+      the sender, so "Odpowiedz" answers the person; a failed email is
+      written on the message (`emailIssue`), which is never lost.
+    - **From `kontakt@`** (`CONTACT_FROM`, default `kontakt@` + the domain of
+      `EMAIL_FROM` — the name chosen 19.12.2026; `formularz@` read as the
+      booking form): a question from the site is told apart from a
+      booking in her inbox. Senders live in `lib/email/senders.ts`, the
+      newsletter's too. No mailbox behind it.
+    - **"Zapytaj o ten wyjazd"** on a trip links `contactHref()` —
+      `?wyjazd=<slug>` ↔ `?trip=<slug>` chooses the topic and the trip.
+      A trip not published by the time it is sent is dropped from the
+      message, never the message itself.
+    - The list shows "N nowych wiadomości"; status by hand after replying.
+    - Covered by `tests/integration/contact.int.ts` and
+      `lib/contactForm.test.ts`.
+
 ## Design tokens
 
 **Agata's logo** (18.12.2026): sky `#0BC0F5`, navy `#063989`, white. The
@@ -888,7 +924,13 @@ docker run --rm -v "$PWD/..:/repo" -w /repo rhysd/actionlint:latest -color
   `deploy/nginx.conf`; `SITE_URL=https://enjoy-the-ride.eu` in GitHub —
   set BEFORE the image that gets deployed is built (it is baked in).
 - No mailbox on the domain (the owner's mailbox is elsewhere), so SEOHOST's MX/SPF
-  records need not be carried over — the only mail records are Brevo's.
+  records need not be carried over. Mail to the domain comes through
+  **Cloudflare Email Routing** (decided 19.12.2026): `kontakt@` — the
+  contact notices' sender, which people will write to — forwarded to the
+  owner's mailbox (a verified destination: she clicks Cloudflare's link).
+  It adds the MX records and an SPF TXT; with Brevo the root keeps ONE SPF
+  record: `v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all`.
+  The privacy policy names Cloudflare as forwarding these emails.
 - Brevo: authenticate the domain (SPF + DKIM + DMARC records), turn on
   "Anonymous email tracking", create an API key → `BREVO_API_KEY`.
 

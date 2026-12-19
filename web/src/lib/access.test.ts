@@ -21,6 +21,7 @@ const rule = (r: unknown) => r as Rule
 const PRIVATE = new Set([
   'users',
   'bookings',
+  'messages',
   'broadcasts',
   'broadcast-deliveries',
   'private-files',
@@ -97,6 +98,14 @@ test('no one but the panel changes anything', () => {
   }
 })
 
+test('contact messages: nobody creates them through REST or the panel — only the form', () => {
+  const messages = collections.find((c) => c.slug === 'messages')
+  assert.ok(messages, 'messages is registered')
+  for (const who of [admin, stranger, anonymous]) {
+    assert.equal(rule(messages.access?.create)(who), false, 'messages.create is open')
+  }
+})
+
 test('personal data is readable by the panel only', () => {
   for (const c of collections.filter((c) => PRIVATE.has(c.slug))) {
     assert.ok(!rule(c.access?.read)(stranger), `stranger may read ${name(c)}`)
@@ -119,9 +128,18 @@ test('nothing public hands drafts to visitors', () => {
   }
 })
 
+/**
+ * Collections only the site's own code may ADD to — the panel reads, edits
+ * and deletes them, but its "Utwórz nowy" is off on purpose:
+ * - `messages` — a message "from" Agata would email Agata and store a
+ *   clause nobody ticked (rule 44).
+ */
+const SERVER_CREATES_ONLY = new Set(['messages'])
+
 test('the panel keeps full access everywhere', () => {
   for (const c of collections) {
     for (const op of ['create', 'read', 'update', 'delete'] as const) {
+      if (op === 'create' && SERVER_CREATES_ONLY.has(c.slug)) continue
       assert.equal(rule(c.access?.[op])(admin), true, `admin denied ${op} on ${name(c)}`)
     }
   }

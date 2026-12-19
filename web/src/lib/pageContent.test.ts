@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
-  contactIsEmpty,
   filledRows,
   focalPosition,
   hasRichText,
@@ -57,15 +56,6 @@ test('a profile link is used only when it is a web address', () => {
   assert.equal(webUrl('javascript:alert(1)'), null)
   assert.equal(webUrl(''), null)
   assert.equal(webUrl(null), null)
-})
-
-test('the contact page is empty only when it has no text, no details and no profile', () => {
-  const none = { email: null, phone: null, instagram: null, facebook: null }
-  assert.equal(contactIsEmpty(null, none), true)
-  assert.equal(contactIsEmpty(paragraph(''), { ...none, facebook: 'javascript:alert(1)' }), true)
-  assert.equal(contactIsEmpty(paragraph('Napisz do nas.'), none), false)
-  assert.equal(contactIsEmpty(null, { ...none, email: 'a@b.pl' }), false)
-  assert.equal(contactIsEmpty(null, { ...none, instagram: 'https://instagram.com/x' }), false)
 })
 
 test('a cropped photo is positioned on its focal point, the centre by default', () => {

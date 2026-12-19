@@ -12,7 +12,7 @@ name: Deploy
 #      the database alone.
 #   2. migrate — the "Migrate" workflow (migrate.yml), from the same commit.
 #      If it fails, `release` does not run and the old version keeps running.
-#   3. release — `up -d`, nginx reload, health, smoke test.
+#   3. release — `up -d`, nginx reload, health, smoke test (run on the server).
 #
 # With an explicit version (e.g. going back to an older one) migrations are
 # SKIPPED: the code of this commit need not match the chosen image. Down
@@ -283,6 +283,12 @@ jobs:
             exit 1
 
       - name: Smoke test public endpoints
+        # Runs ON THE SERVER, against the local nginx, not from the runner
+        # through Cloudflare. Since 19.12.2026: Cloudflare's Bot Fight Mode
+        # (free plan, cannot be skipped for chosen addresses) answers every
+        # GitHub runner with 403, so a test from the runner failed on a healthy
+        # site. This still checks nginx, the certificate it serves, the app and
+        # the database behind them — not the Cloudflare hop itself.
         # Checks SMOKE_URL, or SITE_URL when it is not set. Two variables,
         # because while the site runs on a temporary domain, SITE_URL already
         # points at the TARGET domain (baked into the image: sitemap, canonical
@@ -290,38 +296,55 @@ jobs:
         # there on every deploy. SMOKE_URL is deleted after the domain switch.
         # Without either variable the step is skipped.
         if: vars.SMOKE_URL != '' || vars.SITE_URL != ''
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
           BASE_URL: ${{ vars.SMOKE_URL || vars.SITE_URL }}
-        run: |
-          # The value is a space-separated list of accepted HTTP codes.
-          # /api/trips must return 200 even with an empty collection — public
-          # read access is declared in CODE (access.read in src/collections).
-          # /en checks the English half of the site, which is a separate route.
-          declare -A CHECKS=(
-            ["${BASE_URL}/"]=200
-            ["${BASE_URL}/robots.txt"]=200
-            ["${BASE_URL}/sitemap.xml"]=200
-            ["${BASE_URL}/en"]=200
-            ["${BASE_URL}/api/trips"]=200
-            ["${BASE_URL}/admin"]="200 302"
-          )
-          FAILED=0
-          for url in "${!CHECKS[@]}"; do
-            WANT="${CHECKS[$url]}"
-            CODE="000"
-            for attempt in 1 2 3; do
-              CODE=$(curl -sS -m 15 -o /dev/null -w "%{http_code}" "$url" || echo "000")
-              case " $WANT " in *" $CODE "*) break;; esac
-              echo "  ${url} -> HTTP ${CODE} (attempt ${attempt}/3), retrying in 5 s..."
-              sleep 5
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: BASE_URL
+          script: |
+            # `--resolve` sends the request to this machine under the site's
+            # own host name, so nginx picks the right server block. `-k`: the
+            # certificate is a Cloudflare Origin CA one, which Cloudflare trusts
+            # and this machine's trust store does not — and the connection never
+            # leaves the machine.
+            SCHEME="${BASE_URL%%://*}"
+            REST="${BASE_URL#*://}"
+            HOST="${REST%%/*}"
+            PORT=443
+            [ "$SCHEME" = "http" ] && PORT=80
+            # The value is a space-separated list of accepted HTTP codes.
+            # /api/trips must return 200 even with an empty collection — public
+            # read access is declared in CODE (access.read in src/collections).
+            # /en checks the English half of the site, which is a separate route.
+            declare -A CHECKS=(
+              ["/"]=200
+              ["/robots.txt"]=200
+              ["/sitemap.xml"]=200
+              ["/en"]=200
+              ["/api/trips"]=200
+              ["/admin"]="200 302"
+            )
+            FAILED=0
+            for path in "${!CHECKS[@]}"; do
+              WANT="${CHECKS[$path]}"
+              URL="${SCHEME}://${HOST}${path}"
+              CODE="000"
+              for attempt in 1 2 3; do
+                CODE=$(curl -sk -m 15 --resolve "${HOST}:${PORT}:127.0.0.1" -o /dev/null -w "%{http_code}" "$URL" || echo "000")
+                case " $WANT " in *" $CODE "*) break;; esac
+                echo "  ${URL} -> HTTP ${CODE} (attempt ${attempt}/3), retrying in 5 s..."
+                sleep 5
+              done
+              case " $WANT " in
+                *" $CODE "*) echo "OK   HTTP ${CODE}  ${URL}" ;;
+                *) echo "FAIL HTTP ${CODE} (expected ${WANT})  ${URL}"; FAILED=1 ;;
+              esac
             done
-            case " $WANT " in
-              *" $CODE "*) echo "OK   HTTP ${CODE}  ${url}" ;;
-              *) echo "FAIL HTTP ${CODE} (expected ${WANT})  ${url}"; FAILED=1 ;;
-            esac
-          done
-          if [ "$FAILED" -ne 0 ]; then
-            echo "ERROR: at least one public URL did not respond correctly."
-            exit 1
-          fi
-          echo "Smoke test passed."
+            if [ "$FAILED" -ne 0 ]; then
+              echo "ERROR: at least one public URL did not respond correctly."
+              exit 1
+            fi
+            echo "Smoke test passed."

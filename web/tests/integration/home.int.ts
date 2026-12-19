@@ -83,7 +83,10 @@ test('home: the heading ends in the accent colour; one h1, preview noindex', asy
   const html = (await previewHtml('pl')).replaceAll('<!-- -->', '')
   assert.match(
     html,
-    new RegExp(`<h1[^>]*>Szkic ${tag} <span class="text-accent-light">koniec ${tag}</span></h1>`),
+    // The accent words in sky — and no hand-drawn underline on the home page.
+    new RegExp(
+      `<h1[^>]*>Szkic ${tag} <span class="[^"]*text-accent-light[^"]*">koniec ${tag}</span></h1>`,
+    ),
   )
   assert.equal(html.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1')
   assert.match(html, /<meta name="robots" content="noindex, nofollow"/)
@@ -115,4 +118,37 @@ test('home: the next dates list published trips only', async () => {
     'its dates are missing',
   )
   assert.ok(!html.includes(hidden.slug), 'a draft trip reached the home page')
+})
+
+test('brand: every page has the logo, the favicon and the link preview — subpages too (rule 27)', async () => {
+  for (const path of ['/', '/faq', '/en/trips', '/polityka-prywatnosci']) {
+    const html = await (await http(path)).text()
+    const head = html.slice(0, html.indexOf('</head>'))
+    assert.match(head, /<meta property="og:image" content="https?:\/\/[^"]+\/logo\/og\.png"/, path)
+    assert.match(head, /<link rel="icon" href="\/icon\.png[^"]*"/, path)
+    assert.match(head, /<link rel="apple-touch-icon" href="\/apple-icon\.png[^"]*"/, path)
+    assert.match(head, /<meta name="theme-color" content="#0bc0f5"/, path)
+    // The header's logo (navy) and the dark footer's (white), named for screen readers.
+    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/logo-navy\.svg"/, path)
+    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/logo-white\.svg"/, path)
+  }
+  const logo = await http('/logo/logo-navy.svg')
+  assert.equal(logo.status, 200)
+  assert.match(logo.headers.get('content-type') ?? '', /image\/svg\+xml/)
+  const manifest = await (await http('/manifest.webmanifest')).json()
+  assert.equal(manifest.icons[0].src, '/logo/icon-196.png')
+  assert.equal((await http(manifest.icons[0].src)).status, 200)
+})
+
+test('reveal on scroll: the server HTML marks cards but hides nothing (works without JS)', async () => {
+  await makeTrip(true, {
+    startDate: new Date(Date.now() + 2 * DAY).toISOString(),
+    endDate: new Date(Date.now() + 9 * DAY).toISOString(),
+  })
+  const html = await previewHtml('pl')
+  assert.match(html, /<li[^>]*data-reveal=""/, 'no card is marked to reveal')
+  // Only the script may switch hiding on, after it has shown the first screen.
+  const htmlTag = html.match(/<html[^>]*>/)?.[0] ?? ''
+  assert.ok(!htmlTag.includes('reveal-ready'), `hidden before any script ran: ${htmlTag}`)
+  assert.ok(!/data-revealed/.test(html), 'the server cannot know what is on screen')
 })

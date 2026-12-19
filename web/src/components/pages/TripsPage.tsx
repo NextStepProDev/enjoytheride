@@ -30,7 +30,7 @@ export const tripsPage: PageDefinition = {
         ) : (
           <ul className="mt-12 grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-x-8 gap-y-12">
             {trips.map((trip) => (
-              <li key={trip.id}>
+              <li key={trip.id} data-reveal="">
                 <TripCard trip={trip} lang={lang} />
               </li>
             ))}

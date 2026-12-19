@@ -1,3 +1,4 @@
+import { HandUnderlined } from '@/components/HandUnderlined'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -6,11 +7,13 @@ import { notFound } from 'next/navigation'
 import { hasLocale, LOCALES, localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { CoverImage } from '@/components/CoverImage'
+import { Lightbox, type Query } from '@/components/Lightbox'
 import { PreviewBanner } from '@/components/PreviewBanner'
 import { tripEyebrow, TripStatus } from '@/components/TripStatus'
 import { RichText } from '@/components/RichText'
 import { bookingHref } from '@/components/pages/BookingPage'
 import { getTripBySlug } from '@/lib/content'
+import { photoHref, tileDomId } from '@/lib/gallery'
 import { isPreviewRequest } from '@/lib/preview'
 import { tripPreviewTarget } from '@/lib/previewPaths'
 import { filledRows, hasRichText, hasText, textLines } from '@/lib/pageContent'
@@ -24,6 +27,8 @@ import {
   tripDays,
 } from '@/lib/tripFormat'
 import type { Media, Trip } from '@/payload-types'
+
+import { PAGE_FRAME } from '../pageFrame'
 
 type Params = Promise<{ lang: string; slug: string }>
 
@@ -72,7 +77,7 @@ export function tripRoute(only: Locale) {
         alternates: alternates(lang, tripPaths(slug), await languagesOf(slug)),
       }
     },
-    async Page({ params }: { params: Params }) {
+    async Page({ params, searchParams }: { params: Params; searchParams: Promise<Query> }) {
       const { lang, slug } = await params
       if (!accepts(lang)) notFound()
       const preview = await isPreviewRequest()
@@ -81,7 +86,7 @@ export function tripRoute(only: Locale) {
       return (
         <>
           {preview && <PreviewBanner lang={lang} path={tripPreviewTarget(slug, lang)} />}
-          <TripContent trip={trip} lang={lang} />
+          <TripContent trip={trip} lang={lang} query={await searchParams} />
         </>
       )
     },
@@ -101,7 +106,8 @@ function dayNumbers(
     .join(' · ')
 }
 
-const WRAP = 'mx-auto max-w-7xl px-5 sm:px-8 xl:px-12'
+// The site's frame — the heading on the logo's line.
+const WRAP = PAGE_FRAME
 const H2 = 'text-[30px] leading-[1.1] sm:text-[40px]'
 
 /**
@@ -114,7 +120,7 @@ const H2 = 'text-[30px] leading-[1.1] sm:text-[40px]'
  * na listę rezerwową" when the places are counted out — until the trip
  * starts, and "Zapytaj o ten wyjazd" under it.
  */
-function TripContent({ trip, lang }: { trip: Trip; lang: Locale }) {
+function TripContent({ trip, lang, query }: { trip: Trip; lang: Locale; query: Query }) {
   const t = getDictionary(lang).trips
   const booking = getDictionary(lang).booking
   const today = startOfPolishDay(new Date())
@@ -126,7 +132,21 @@ function TripContent({ trip, lang }: { trip: Trip; lang: Locale }) {
     (trip.days ?? []).map((day, index) => ({ ...day, number: index + 1 })),
     ['title'],
   )
-  const gallery = (trip.gallery ?? []).filter(isMedia)
+  // Only photos the enlargement can show: a file and its size (next/image).
+  const gallery = (trip.gallery ?? []).filter(isMedia).flatMap((photo) =>
+    photo.url && photo.width && photo.height
+      ? [
+          {
+            ...photo,
+            url: photo.url,
+            width: photo.width,
+            height: photo.height,
+            alt: photo.alt ?? '',
+          },
+        ]
+      : [],
+  )
+  const tripPath = localePath(lang, tripPaths(trip.slug)[lang])
   const included = textLines(trip.included)
   const excluded = textLines(trip.excluded)
   // A map shows only with its size known (next/image needs it). The SAME test
@@ -201,7 +221,9 @@ function TripContent({ trip, lang }: { trip: Trip; lang: Locale }) {
         <div className="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div className="flex max-w-3xl flex-col gap-3.5">
             {eyebrow && <p className="eyebrow text-accent-dark">{eyebrow}</p>}
-            <h1 className="text-[38px] leading-[1.04] sm:text-[60px]">{trip.title}</h1>
+            <h1 className="text-[38px] leading-[1.04] sm:text-[60px]">
+              <HandUnderlined text={trip.title} />
+            </h1>
             <p className="text-xl font-medium">
               {formatDateRange(lang, trip.startDate, trip.endDate)} ·{' '}
               {formatDayCount(lang, tripDays(trip.startDate, trip.endDate))}
@@ -251,7 +273,11 @@ function TripContent({ trip, lang }: { trip: Trip; lang: Locale }) {
                   const numbers = dayNumbers(lang, day)
                   return (
                     // `<details>`: the whole programme is in the HTML (rule 8).
-                    <details key={day.id ?? day.number} className="group border-b border-line">
+                    <details
+                      key={day.id ?? day.number}
+                      data-reveal=""
+                      className="group border-b border-line"
+                    >
                       <summary className="flex min-h-[68px] cursor-pointer list-none items-center gap-4 py-2 [&::-webkit-details-marker]:hidden">
                         <span className="eyebrow w-[72px] shrink-0 text-accent-dark">
                           {t.day} {day.number}
@@ -377,31 +403,33 @@ function TripContent({ trip, lang }: { trip: Trip; lang: Locale }) {
           <h2 id="trip-gallery" className={H2}>
             {t.gallery}
           </h2>
+          {/* A photo opens enlarged on this page (`Lightbox`), not as a bare file. */}
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-3">
-            {gallery.map((photo, index) =>
-              photo.url ? (
-                <li key={photo.id}>
-                  <a
-                    href={photo.url}
-                    aria-label={
-                      photo.alt?.trim()
-                        ? undefined
-                        : `${getDictionary(lang).pages.photo} ${index + 1}`
-                    }
-                    className="relative block aspect-[4/3] overflow-hidden rounded-card bg-placeholder"
-                  >
-                    <CoverImage
-                      media={photo}
-                      size="medium"
-                      sizes="(min-width: 80rem) 25rem, (min-width: 40rem) 50vw, 100vw"
-                    />
-                  </a>
-                </li>
-              ) : null,
-            )}
+            {gallery.map((photo, index) => (
+              <li key={photo.id} data-reveal="">
+                <Link
+                  id={tileDomId(photo.id)}
+                  href={photoHref(tripPath, lang, photo.id)}
+                  scroll={false}
+                  aria-label={
+                    photo.alt?.trim()
+                      ? undefined
+                      : `${getDictionary(lang).pages.photo} ${index + 1}`
+                  }
+                  className="relative block aspect-[4/3] overflow-hidden rounded-card bg-placeholder hover:opacity-90"
+                >
+                  <CoverImage
+                    media={photo}
+                    size="medium"
+                    sizes="(min-width: 80rem) 25rem, (min-width: 40rem) 50vw, 100vw"
+                  />
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
       )}
+      <Lightbox lang={lang} path={tripPath} photos={gallery} query={query} />
     </main>
   )
 }

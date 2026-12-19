@@ -3,6 +3,7 @@ import { getDictionary, type Dictionary } from '@/i18n/dictionaries'
 import { RichText } from '@/components/RichText'
 import { getPageContent, type PageSlug } from '@/lib/content'
 import { hasRichText } from '@/lib/pageContent'
+import { richTextToc } from '@/lib/toc'
 import {
   FINANCIAL_GUARANTEE,
   TERMS_OF_PARTICIPATION,
@@ -43,14 +44,23 @@ function legalDocumentPage(
     async render(lang) {
       const t = getDictionary(lang)
       const page = await getPageContent(slug, lang)
+      // Agata's section headings (H2 in the editor) become the contents.
+      const toc = richTextToc(page?.content)
       return (
-        <ContentPage lang={lang} heading={t.documents[name]} empty={!hasRichText(page?.content)}>
+        <ContentPage
+          lang={lang}
+          heading={t.documents[name]}
+          empty={!hasRichText(page?.content)}
+          toc={toc.entries}
+        >
           {page?.effectiveFrom && (
             <p className="mt-3 text-sm text-muted">
               {t.pages.effectiveFrom} {effectiveDate(lang, page.effectiveFrom)}
             </p>
           )}
-          {page?.content && <RichText data={page.content} className="rich-text mt-10" />}
+          {page?.content && (
+            <RichText data={page.content} headingIds={toc.ids} className="rich-text mt-10" />
+          )}
         </ContentPage>
       )
     },

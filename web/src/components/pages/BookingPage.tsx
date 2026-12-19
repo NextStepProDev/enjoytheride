@@ -1,3 +1,4 @@
+import { HandUnderlined } from '@/components/HandUnderlined'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -13,6 +14,8 @@ import { hasText } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
 import { bookingPaths, PRIVACY_POLICY, TERMS_OF_PARTICIPATION, tripPaths } from '@/lib/seo'
 import { formatDateRange, formatPrice } from '@/lib/tripFormat'
+
+import { PAGE_FRAME } from '../pageFrame'
 
 type Params = Promise<{ lang: string; slug: string }>
 
@@ -52,44 +55,48 @@ export function bookingRoute(only: Locale) {
       const [siteConfig, terms] = await Promise.all([getSiteConfig(lang), getTermsInForce(lang)])
 
       return (
-        <main className="mx-auto max-w-3xl px-5 pt-12 pb-24 sm:px-8 sm:pt-16">
-          <Link
-            href={localePath(lang, tripPaths(trip.slug)[lang])}
-            className="inline-flex min-h-11 items-center text-[15px] text-accent-dark underline underline-offset-4 hover:text-ink"
-          >
-            ← {t.booking.back}
-          </Link>
-          <p className="eyebrow mt-6 text-accent-dark">{t.booking.title}</p>
-          <h1 className="mt-3 text-[34px] leading-[1.05] sm:text-[48px]">{trip.title}</h1>
-          <p className="mt-4 text-lg font-medium">
-            {formatDateRange(lang, trip.startDate, trip.endDate)} · {formatPrice(lang, trip.price)}{' '}
-            {t.trips.perPerson}
-          </p>
+        <main className={`${PAGE_FRAME} pt-12 pb-24 sm:pt-16`}>
+          <div className="max-w-3xl">
+            <Link
+              href={localePath(lang, tripPaths(trip.slug)[lang])}
+              className="inline-flex min-h-11 items-center text-[15px] text-accent-dark underline underline-offset-4 hover:text-ink"
+            >
+              ← {t.booking.back}
+            </Link>
+            <p className="eyebrow mt-6 text-accent-dark">{t.booking.title}</p>
+            <h1 className="mt-3 text-[34px] leading-[1.05] sm:text-[48px]">
+              <HandUnderlined text={trip.title} />
+            </h1>
+            <p className="mt-4 text-lg font-medium">
+              {formatDateRange(lang, trip.startDate, trip.endDate)} ·{' '}
+              {formatPrice(lang, trip.price)} {t.trips.perPerson}
+            </p>
 
-          {started ? (
-            <p className="mt-10 rounded-card bg-surface p-6 text-lg">{t.booking.closed}</p>
-          ) : (
-            <>
-              <p className="mt-6 max-w-2xl text-muted">{t.booking.lead}</p>
-              {trip.bookingStatus === 'full' && (
-                <p className="mt-6 rounded-card bg-surface p-5 font-medium">{t.booking.full}</p>
-              )}
-              <div className="mt-12">
-                <BookingForm
-                  t={t.booking}
-                  tooManyAttempts={t.forms.tooManyAttempts}
-                  action={bookTrip.bind(null, lang, trip.slug)}
-                  consentText={bookingConsentText(lang, siteConfig.company)}
-                  privacyLink={{
-                    words: PRIVACY_LINK_TEXT[lang],
-                    href: localePath(lang, PRIVACY_POLICY[lang]),
-                  }}
-                  termsHref={terms ? localePath(lang, TERMS_OF_PARTICIPATION[lang]) : null}
-                  stamp={issueFormStamp(process.env.PAYLOAD_SECRET ?? '', Date.now())}
-                />
-              </div>
-            </>
-          )}
+            {started ? (
+              <p className="mt-10 rounded-card bg-surface p-6 text-lg">{t.booking.closed}</p>
+            ) : (
+              <>
+                <p className="mt-6 max-w-2xl text-muted">{t.booking.lead}</p>
+                {trip.bookingStatus === 'full' && (
+                  <p className="mt-6 rounded-card bg-surface p-5 font-medium">{t.booking.full}</p>
+                )}
+                <div className="mt-12">
+                  <BookingForm
+                    t={t.booking}
+                    tooManyAttempts={t.forms.tooManyAttempts}
+                    action={bookTrip.bind(null, lang, trip.slug)}
+                    consentText={bookingConsentText(lang, siteConfig.company)}
+                    privacyLink={{
+                      words: PRIVACY_LINK_TEXT[lang],
+                      href: localePath(lang, PRIVACY_POLICY[lang]),
+                    }}
+                    termsHref={terms ? localePath(lang, TERMS_OF_PARTICIPATION[lang]) : null}
+                    stamp={issueFormStamp(process.env.PAYLOAD_SECRET ?? '', Date.now())}
+                  />
+                </div>
+              </>
+            )}
+          </div>
         </main>
       )
     },

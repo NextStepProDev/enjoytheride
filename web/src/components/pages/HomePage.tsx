@@ -1,17 +1,24 @@
+import Image from 'next/image'
 import Link from 'next/link'
 
 import { CoverImage } from '@/components/CoverImage'
 import { TripCard } from '@/components/TripCard'
 import { localePath } from '@/i18n/config'
+import { LOGO } from '@/lib/brandAssets'
 import { getDictionary } from '@/i18n/dictionaries'
-import { getPageContent, getUpcomingTrips } from '@/lib/content'
-import { hasText } from '@/lib/pageContent'
+import { getPageContent, getSiteConfig, getUpcomingTrips } from '@/lib/content'
+import { hasRichText, hasText } from '@/lib/pageContent'
 import { alternates, HOME, TRIPS, tripPaths, WHY_US } from '@/lib/seo'
 import { formatDateRangeShort } from '@/lib/tripFormat'
 
+import { PAGE_FRAME } from '../pageFrame'
+
+import { getTiles } from './GalleryPage'
+import { AboutTeaser, GalleryStrip, TrustStrip, WhyUsTeaser } from './HomeSections'
 import type { PageDefinition } from './pageRoute'
 
-const WRAP = 'mx-auto w-full max-w-7xl px-5 sm:px-8 xl:px-12'
+// The site's frame — the heading on the logo's line.
+const WRAP = PAGE_FRAME
 // The first screen fills the window under the header: `SiteHeader` is h-20
 // plus its 1 px border — change one, change the other.
 const FIRST_SCREEN = 'min-h-[calc(100svh-81px)]'
@@ -22,7 +29,13 @@ const NEXT = 3
  * The home page (18.12.2026, slide 4 of the reference-sites deck): a first
  * screen with the photo (the drone video from mid-January), the heading whose
  * ending is in the accent colour, two actions, and the next dates along its
- * bottom; below it the coming trips as cards.
+ * bottom; below it the coming trips as cards, then glimpses of "O nas",
+ * "Dlaczego z nami?" and the gallery, and who organises (`HomeSections`).
+ *
+ * Under the photo lies the brand: navy with the white logo drawn large —
+ * what shows until the photo is in, and a calm frame while it loads. The
+ * accent words are the logo's sky — with no underline: the subpages' hand-
+ * drawn line stays theirs (decided 19.12.2026).
  *
  * The texts are the `home-page` global, with drafts and the preview. With
  * nothing written in a language the page still stands: the site's name and
@@ -37,9 +50,15 @@ export const homePage: PageDefinition = {
   },
   async render(lang, draft) {
     const t = getDictionary(lang)
-    const [page, upcoming] = await Promise.all([
+    // The glimpses read the PUBLISHED pages: the preview is of this page only.
+    const [page, upcoming, about, whyUs, tiles, config, guarantee] = await Promise.all([
       getPageContent('home-page', lang, draft),
       getUpcomingTrips(lang),
+      getPageContent('about-page', lang),
+      getPageContent('why-us-page', lang),
+      getTiles(lang),
+      getSiteConfig(lang),
+      getPageContent('financial-guarantee', lang),
     ])
     const trips = upcoming.filter((trip) => hasText(trip.title)).slice(0, NEXT)
     const filled = (value: string | null | undefined) => (hasText(value) ? value.trim() : null)
@@ -50,9 +69,18 @@ export const homePage: PageDefinition = {
     return (
       <main>
         <section
-          className={`relative isolate flex ${FIRST_SCREEN} flex-col justify-end overflow-hidden bg-ink text-white`}
+          className={`relative isolate flex ${FIRST_SCREEN} flex-col justify-end overflow-hidden bg-accent text-white`}
         >
           <div className="absolute inset-0 -z-10">
+            <Image
+              src={LOGO.white.src}
+              width={LOGO.white.width}
+              height={LOGO.white.height}
+              alt=""
+              unoptimized
+              loading="eager"
+              className="absolute -top-[4%] -right-[12%] h-auto w-[min(95vw,1100px)] max-w-none rotate-[-6deg] opacity-[0.13]"
+            />
             <CoverImage media={page?.heroImage} size="original" sizes="100vw" priority />
             {/* Dark at the bottom, where the text is, so it reads on any photo. */}
             <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/50 to-ink/15" />
@@ -71,7 +99,7 @@ export const homePage: PageDefinition = {
             </h1>
             <p className="max-w-2xl text-lg text-on-ink sm:text-xl">{lead}</p>
             <div className="flex flex-wrap gap-3.5">
-              <Link href={localePath(lang, TRIPS[lang])} className="btn">
+              <Link href={localePath(lang, TRIPS[lang])} className="btn-sky">
                 {t.home.cta} →
               </Link>
               <Link href={localePath(lang, WHY_US[lang])} className="btn-outline">
@@ -112,13 +140,18 @@ export const homePage: PageDefinition = {
             </div>
             <ul className="mt-10 grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-x-8 gap-y-12">
               {trips.map((trip) => (
-                <li key={trip.id}>
+                <li key={trip.id} data-reveal="">
                   <TripCard trip={trip} lang={lang} heading="h3" />
                 </li>
               ))}
             </ul>
           </section>
         )}
+
+        <AboutTeaser lang={lang} page={about} />
+        <WhyUsTeaser lang={lang} page={whyUs} />
+        <GalleryStrip lang={lang} tiles={tiles} />
+        <TrustStrip lang={lang} config={config} guarantee={hasRichText(guarantee?.content)} />
       </main>
     )
   },

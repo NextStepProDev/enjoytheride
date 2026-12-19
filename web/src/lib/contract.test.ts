@@ -154,11 +154,13 @@ test('contract PDF: every character has a letter in the font — no empty boxes'
   assert.deepEqual(missing, [])
 })
 
-test('contract PDF: the signature goes in when set; the draft mark is on every page', async () => {
+test('contract PDF: the logo always, the signature when set; the draft mark on every page', async () => {
   const signed = await contractPdf(data, { bytes: PNG, type: 'png' })
   const unsigned = await contractPdf(data, null)
-  assert.equal(await imageCount(signed), 1)
-  assert.equal(await imageCount(unsigned), 0)
+  // The logo is there either way (a PNG with transparency: the image and its
+  // alpha mask); the signature adds one more.
+  assert.ok((await imageCount(unsigned)) > 0, 'no logo')
+  assert.equal((await imageCount(signed)) - (await imageCount(unsigned)), 1)
   const doc = await PDFDocument.load(unsigned)
   assert.equal(
     doc.getTitle(),

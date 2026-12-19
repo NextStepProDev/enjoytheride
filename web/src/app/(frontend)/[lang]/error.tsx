@@ -1,10 +1,12 @@
 'use client'
 
+import { HandUnderlined } from '@/components/HandUnderlined'
 import { useParams } from 'next/navigation'
 import { useEffect } from 'react'
 
 import { DEFAULT_LOCALE, hasLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { PAGE_FRAME } from '@/components/pageFrame'
 import { errorDigest } from '@/lib/errorDigest'
 
 /**
@@ -33,8 +35,10 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   }, [error])
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 px-6">
-      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">{t.error.heading}</h1>
+    <main className={`${PAGE_FRAME} flex min-h-dvh flex-col justify-center gap-4 *:max-w-2xl`}>
+      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">
+        <HandUnderlined text={t.error.heading} />
+      </h1>
       <p className="text-muted">{t.error.lead}</p>
       {digest && (
         <p className="text-sm text-muted">

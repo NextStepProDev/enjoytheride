@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { isValidElement, type ReactNode } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -14,6 +14,7 @@ import {
   UNREALISED_BOOKING_MONTHS,
 } from '@/lib/privacy'
 import { PRIVACY_POLICY } from '@/lib/seo'
+import { headingId, tocEntries, type TocEntry } from '@/lib/toc'
 import type { SiteConfig } from '@/payload-types'
 
 import { ContentPage } from './ContentPage'
@@ -67,10 +68,30 @@ function controllerOf(config: SiteConfig): Controller | null {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-12">
-      <h2 className="text-[24px] leading-tight sm:text-[28px]">{title}</h2>
+      <h2 id={headingId(title)} className="text-[24px] leading-tight sm:text-[28px]">
+        {title}
+      </h2>
       <div className="mt-4 flex flex-col gap-3 text-[17px] leading-7">{children}</div>
     </section>
   )
+}
+
+/**
+ * The contents of the policy, read from its own `Section`s — the titles are
+ * written once, in the text; this walks the elements the policy returns.
+ * A `Section` inside a condition (the social profiles) counts only when it
+ * renders. The ids are `Section`'s own (`headingId`), so the links match.
+ */
+function sectionsOf(node: ReactNode): TocEntry[] {
+  const titles: string[] = []
+  const walk = (child: ReactNode): void => {
+    if (Array.isArray(child)) return child.forEach(walk)
+    if (!isValidElement<{ title?: string; children?: ReactNode }>(child)) return
+    if (child.type === Section && child.props.title) titles.push(child.props.title)
+    walk(child.props.children)
+  }
+  walk(node)
+  return tocEntries(titles)
 }
 
 function List({ children }: { children: ReactNode }) {
@@ -839,12 +860,24 @@ export const privacyPolicyPage: PageDefinition = {
   async render(lang: Locale) {
     const t = getDictionary(lang)
     const controller = controllerOf(await getSiteConfig(lang))
+    // Called, not mounted: the policy is plain elements (no hooks), and its
+    // tree is what the contents are read from.
+    const policy = controller
+      ? lang === 'pl'
+        ? PolicyPl({ c: controller })
+        : PolicyEn({ c: controller })
+      : null
     return (
-      <ContentPage lang={lang} heading={t.documents.privacyPolicy} empty={!controller}>
+      <ContentPage
+        lang={lang}
+        heading={t.documents.privacyPolicy}
+        empty={!controller}
+        toc={policy ? sectionsOf(policy) : undefined}
+      >
         <p className="mt-3 text-sm text-muted">
           {`${t.privacy.version} ${policyDate(PRIVACY_POLICY_VERSION)}`}
         </p>
-        {controller && (lang === 'pl' ? <PolicyPl c={controller} /> : <PolicyEn c={controller} />)}
+        {policy}
       </ContentPage>
     )
   },

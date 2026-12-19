@@ -1,9 +1,12 @@
+import { HandUnderlined } from '@/components/HandUnderlined'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { alternates, SERVICE_EMAILS } from '@/lib/seo'
+
+import { PAGE_FRAME } from './pageFrame'
 
 /**
  * The page behind "Anuluj subskrypcję" / "Unsubscribe" on a booking email.
@@ -28,8 +31,10 @@ export function serviceEmailsMetadata(lang: Locale): Metadata {
 export function ServiceEmailsContent({ lang }: { lang: Locale }) {
   const t = getDictionary(lang)
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 px-6">
-      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">{t.serviceEmails.heading}</h1>
+    <main className={`${PAGE_FRAME} flex min-h-dvh flex-col justify-center gap-4 *:max-w-2xl`}>
+      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">
+        <HandUnderlined text={t.serviceEmails.heading} />
+      </h1>
       <p className="text-muted">{t.serviceEmails.lead}</p>
       <p className="text-muted">{t.serviceEmails.cancel}</p>
       <Link

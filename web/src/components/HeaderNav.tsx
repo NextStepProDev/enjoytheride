@@ -109,7 +109,7 @@ export function HeaderNav({
               <Link
                 href={link.href}
                 aria-current={link.current ? 'page' : undefined}
-                className="flex min-h-14 items-center border-b border-line font-display text-[22px] leading-tight font-semibold aria-[current=page]:text-accent-dark"
+                className="flex min-h-14 origin-left items-center border-b border-line font-display text-[22px] leading-tight font-semibold aria-[current=page]:text-accent-dark"
               >
                 {link.label}
               </Link>

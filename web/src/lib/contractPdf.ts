@@ -14,6 +14,8 @@ import { BRAND } from '@/lib/site'
  *
  * Fonts are read from `process.cwd()`, not from the source tree: in the
  * standalone image the compiled code lives elsewhere (CLAUDE.md, rule 15).
+ * The logo (navy, `public/logo/contract.png`) heads the first page, at the
+ * left, 110 pt wide.
  * The organiser's stamp and signature come from the panel ("Umowy",
  * `globals/ContractConfig.ts`) — never from the repository, which is public.
  */
@@ -25,17 +27,23 @@ const LEADING = 14
 const INK = rgb(0.12, 0.12, 0.12)
 const WARN = rgb(0.69, 0.18, 0.1)
 
-let fonts: Promise<[Uint8Array, Uint8Array]> | null = null
+/** The logo's width on the page, in points (≈ 39 mm). */
+const LOGO_WIDTH = 110
 
-function fontFiles() {
-  fonts ??= Promise.all([
+let assets: Promise<[Uint8Array, Uint8Array, Uint8Array]> | null = null
+
+function assetFiles() {
+  assets ??= Promise.all([
     readFile(path.join(process.cwd(), 'public/fonts/Inter-Regular.ttf')),
     readFile(path.join(process.cwd(), 'public/fonts/Inter-Bold.ttf')),
+    // A literal path, like the fonts': a variable makes Turbopack trace the
+    // whole project into the server bundle (build warning, 18.12.2026).
+    readFile(path.join(process.cwd(), 'public/logo/contract.png')),
   ]).catch((error) => {
-    fonts = null
+    assets = null
     throw error
   })
-  return fonts
+  return assets
 }
 
 /** Lines of `text` that fit in `width` at `size`, broken at spaces. */
@@ -62,7 +70,7 @@ export async function contractPdf(
   doc.registerFontkit(fontkit)
   doc.setTitle(`Umowa o udział w imprezie turystycznej — ${data.trip.title}`)
   doc.setAuthor(BRAND)
-  const [regularBytes, boldBytes] = await fontFiles()
+  const [regularBytes, boldBytes, logoBytes] = await assetFiles()
   // Whole fonts, not subsets: fontkit's subsetting drops most of Inter's glyphs
   // (the text extracts fine, the page shows gaps — seen 22.10.2026).
   const regular = await doc.embedFont(regularBytes)
@@ -71,6 +79,11 @@ export async function contractPdf(
   let page: PDFPage = doc.addPage(A4)
   let y = A4[1] - MARGIN
   const width = A4[0] - 2 * MARGIN
+
+  const logo = await doc.embedPng(logoBytes)
+  const logoHeight = (LOGO_WIDTH * logo.height) / logo.width
+  page.drawImage(logo, { x: MARGIN, y: y - logoHeight, width: LOGO_WIDTH, height: logoHeight })
+  y -= logoHeight + 18
 
   const room = (needed: number) => {
     if (y - needed >= MARGIN) return

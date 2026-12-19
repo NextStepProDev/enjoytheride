@@ -72,7 +72,7 @@ test('privacy: the policy names the controller from the panel, in both languages
     assert.equal(response.status, 200, path)
     const html = (await response.text()).replaceAll('\u00A0', ' ')
     assert.equal(html.match(/<h1[\s>]/g)?.length, 1, `${path}: one h1`)
-    assert.ok(html.includes(`>${heading}</h1>`), `${path}: heading`)
+    assert.ok(html.includes(`>${heading}</span><svg`), `${path}: heading`)
     assert.match(html, new RegExp(`${version} \\d{2}\\.\\d{2}\\.\\d{4}`), `${path}: version`)
     assert.ok(html.includes(`<strong>${name}</strong>`), `${path}: the controller`)
     assert.ok(html.includes('ul. Testowa 1, 00-001 Warszawa'), `${path}: the address`)
@@ -92,6 +92,23 @@ test('privacy: the policy names the controller from the panel, in both languages
       const label = text.replace(/\s*\(.*\)$/, '')
       assert.ok(html.includes(`${open}${label}${close}`), `${path}: no ${open}${label}${close}`)
     }
+  }
+  // The contents beside the text: every link lands on a section heading, every
+  // section is listed, every id is unique.
+  for (const [path, label] of [
+    ['/polityka-prywatnosci', 'Spis treści'],
+    ['/en/privacy-policy', 'Contents'],
+  ] as const) {
+    const html = await text(path)
+    const nav = html.match(new RegExp(`<nav aria-label="${label}">([\\s\\S]*?)</nav>`))?.[1]
+    assert.ok(nav, `${path}: no contents`)
+    const links = [...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]!)
+    // The page's own sections — the footer has a heading with an id too.
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
+    const headings = [...main.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]!)
+    assert.ok(links.length >= 10, `${path}: ${links.length} entries`)
+    assert.deepEqual(links, headings, `${path}: contents and sections differ`)
+    assert.equal(new Set(headings).size, headings.length, `${path}: a duplicate id`)
   }
   // Only in its own language.
   assert.equal((await http('/en/polityka-prywatnosci')).status, 404)

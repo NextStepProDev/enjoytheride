@@ -11,7 +11,7 @@ import { ContentPage, headingOr } from './ContentPage'
 import { contentMetadata, type PageDefinition } from './pageRoute'
 
 /** A photo as a document, or null — missing, deleted, or an id at depth 0. */
-function asMedia(media: Media | number | null | undefined): Media | null {
+export function asMedia(media: Media | number | null | undefined): Media | null {
   return media && typeof media !== 'number' && media.url ? media : null
 }
 

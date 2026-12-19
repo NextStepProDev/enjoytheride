@@ -1,3 +1,4 @@
+import { HandUnderlined } from '@/components/HandUnderlined'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getPayload } from 'payload'
@@ -7,6 +8,8 @@ import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { findByToken } from '@/lib/newsletter'
 import { confirmNewsletter, unsubscribeNewsletter } from '@/lib/newsletterAction'
+
+import { PAGE_FRAME } from './pageFrame'
 
 import { NewsletterButton } from './NewsletterButton'
 
@@ -36,8 +39,10 @@ function Shell({
 }) {
   const t = getDictionary(lang).newsletter
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-5 px-6">
-      <h1 className="text-[38px] leading-[1.05] sm:text-[52px]">{title}</h1>
+    <main className={`${PAGE_FRAME} flex min-h-dvh flex-col justify-center gap-5 *:max-w-2xl`}>
+      <h1 className="text-[38px] leading-[1.05] sm:text-[52px]">
+        <HandUnderlined text={title} />
+      </h1>
       {children}
       <Link
         href={localePath(lang)}

@@ -612,6 +612,20 @@ test('bookings: once the Standard Information Form is published, a booking must 
       'the box does not link to the document',
     )
 
+    // The English form has its own text to confirm: published only in Polish, no box there.
+    // (A trip exists in a language once it has a title there — without one the page is a 404
+    // and the check would pass for nothing, so the form itself must be on the page.)
+    await payload.update({
+      collection: 'trips',
+      id: trip.id,
+      locale: 'en',
+      data: { title: `Test trip ${tag}` },
+      overrideAccess: true,
+    })
+    const english = await (await http(`/en/trips/${trip.slug}/book`)).text()
+    assert.ok(english.includes('name="formStamp"'), 'the English booking form did not render')
+    assert.ok(!english.includes('name="sfi"'), 'the English form asks for a Polish-only document')
+
     // Without the box: refused, nothing saved, the message shown.
     const refused = (await postForm(trip.slug, good, MIN_FILL_MS + 200)).replaceAll('\u00A0', ' ')
     assert.match(refused, /<p id="sfi-error"[^>]*>Zapis wymaga potwierdzenia, że znasz Standardowy/)
@@ -632,7 +646,7 @@ test('bookings: once the Standard Information Form is published, a booking must 
     assert.equal((await http('/en/standard-information-form')).status, 200)
     assert.equal((await http('/standard-information-form')).status, 404)
   } finally {
-    // The shared database must not keep a form the other suites' bookings would have to confirm.
+    // Put back what was there: the shared database is not this test's to change.
     await payload.updateGlobal({
       slug: 'standard-information-form',
       locale: 'pl',

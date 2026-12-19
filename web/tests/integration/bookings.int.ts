@@ -586,7 +586,8 @@ test('bookings: once the Standard Information Form is published, a booking must 
     fallbackLocale: false,
     depth: 0,
   })
-  const good = { ...values(), ...CONFIRMED } as Record<string, string>
+  // Every box but the one under test — this test is about the Standard Information Form's.
+  const good = { ...values(), consent: 'on', terms: 'on' } as Record<string, string>
   try {
     // Not published in Polish — whatever was there before — so no box.
     await payload.updateGlobal({

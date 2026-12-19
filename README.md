@@ -1,6 +1,9 @@
 <div align="center">
 
-# 🚴 Enjoy the Ride
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="web/public/logo/logo-white.svg">
+  <img src="design/logo/derived/logo-navy-full.svg" alt="Enjoy the Ride — wyjazdy rowerowe" width="280">
+</picture>
 
 **The digital home of a small cycling-trip company: camps and journeys across Europe, and the person who plans every kilometre.**
 
@@ -111,6 +114,6 @@ You need Node ≥ 26.13.1 (`.nvmrc`) and Docker.
 
 <div align="center">
 
-*Built for the joy of the ride.* 🚲
+*Built for the joy of the ride.*
 
 </div>

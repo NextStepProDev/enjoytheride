@@ -20,7 +20,10 @@ const NOT_A_PROFILE = new Set([
   'watch',
 ])
 
-/** Letters, digits, dots and underscores — what both networks allow in a username. */
+/**
+ * Letters, digits, dots and underscores: Instagram's usernames (up to 30);
+ * Facebook's are a subset (no underscore, up to 50) — one check covers both.
+ */
 const USERNAME = /^[A-Za-z0-9._]{1,50}$/
 
 /**

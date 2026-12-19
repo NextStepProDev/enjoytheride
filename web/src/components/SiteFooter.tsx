@@ -10,6 +10,7 @@ import { LOGO } from '@/lib/brandAssets'
 import { BRAND } from '@/lib/site'
 import {
   FINANCIAL_GUARANTEE,
+  STANDARD_INFORMATION_FORM,
   PRIVACY_POLICY,
   TERMS_OF_PARTICIPATION,
   TERMS_OF_SERVICE,
@@ -71,6 +72,7 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
   const documents = [
     [TERMS_OF_PARTICIPATION, t.documents.termsOfParticipation],
     [FINANCIAL_GUARANTEE, t.documents.financialGuarantee],
+    [STANDARD_INFORMATION_FORM, t.documents.standardInformationForm],
     [TERMS_OF_SERVICE, t.documents.termsOfService],
     [PRIVACY_POLICY, t.documents.privacyPolicy],
   ] as const

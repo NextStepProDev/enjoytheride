@@ -6,6 +6,7 @@ import { hasRichText } from '@/lib/pageContent'
 import { richTextToc } from '@/lib/toc'
 import {
   FINANCIAL_GUARANTEE,
+  STANDARD_INFORMATION_FORM,
   TERMS_OF_PARTICIPATION,
   TERMS_OF_SERVICE,
   type LocalizedPaths,
@@ -16,7 +17,10 @@ import { contentMetadata, type PageDefinition } from './pageRoute'
 
 type DocumentSlug = Extract<
   PageSlug,
-  'terms-of-participation' | 'financial-guarantee' | 'terms-of-service'
+  | 'terms-of-participation'
+  | 'financial-guarantee'
+  | 'standard-information-form'
+  | 'terms-of-service'
 >
 type DocumentName = Exclude<keyof Dictionary['documents'], 'label' | 'privacyPolicy'>
 
@@ -76,6 +80,11 @@ export const financialGuaranteePage = legalDocumentPage(
   'financial-guarantee',
   FINANCIAL_GUARANTEE,
   'financialGuarantee',
+)
+export const standardInformationFormPage = legalDocumentPage(
+  'standard-information-form',
+  STANDARD_INFORMATION_FORM,
+  'standardInformationForm',
 )
 export const termsOfServicePage = legalDocumentPage(
   'terms-of-service',

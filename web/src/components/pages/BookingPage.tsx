@@ -9,10 +9,21 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { bookTrip } from '@/lib/bookingAction'
 import { bookingConsentText, PRIVACY_LINK_TEXT } from '@/lib/consent'
 import { issueFormStamp } from '@/lib/formGuard'
-import { getSiteConfig, getTermsInForce, getTripBySlug } from '@/lib/content'
+import {
+  getSiteConfig,
+  getStandardInformationFormInForce,
+  getTermsInForce,
+  getTripBySlug,
+} from '@/lib/content'
 import { hasText } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
-import { bookingPaths, PRIVACY_POLICY, TERMS_OF_PARTICIPATION, tripPaths } from '@/lib/seo'
+import {
+  bookingPaths,
+  PRIVACY_POLICY,
+  STANDARD_INFORMATION_FORM,
+  TERMS_OF_PARTICIPATION,
+  tripPaths,
+} from '@/lib/seo'
 import { formatDateRange, formatPrice } from '@/lib/tripFormat'
 
 import { PAGE_FRAME } from '../pageFrame'
@@ -52,7 +63,11 @@ export function bookingRoute(only: Locale) {
       if (!trip) notFound()
       const t = getDictionary(lang)
       const started = new Date(trip.startDate) < startOfPolishDay(new Date())
-      const [siteConfig, terms] = await Promise.all([getSiteConfig(lang), getTermsInForce(lang)])
+      const [siteConfig, terms, sfi] = await Promise.all([
+        getSiteConfig(lang),
+        getTermsInForce(lang),
+        getStandardInformationFormInForce(lang),
+      ])
 
       return (
         <main className={`${PAGE_FRAME} pt-12 pb-24 sm:pt-16`}>
@@ -91,6 +106,7 @@ export function bookingRoute(only: Locale) {
                       href: localePath(lang, PRIVACY_POLICY[lang]),
                     }}
                     termsHref={terms ? localePath(lang, TERMS_OF_PARTICIPATION[lang]) : null}
+                    sfiHref={sfi ? localePath(lang, STANDARD_INFORMATION_FORM[lang]) : null}
                     stamp={issueFormStamp(process.env.PAYLOAD_SECRET ?? '', Date.now())}
                   />
                 </div>

@@ -157,10 +157,11 @@ function PolicyPl({ c }: { c: Controller }) {
           <li>
             <strong>Potwierdzenie zapoznania się z polityką.</strong> Przy zapisie zapisujemy
             dokładną treść zaznaczonej klauzuli, jej wersję i datę, a jeśli obowiązują — wersję
-            zaakceptowanych Ogólnych Warunków Uczestnictwa. Po to, żeby móc wykazać, co i kiedy
-            zostało Ci przekazane. Podstawa: obowiązek wykazania zgodności z RODO (art. 6 ust. 1
-            lit. c w zw. z art. 5 ust. 2 RODO) oraz nasz prawnie uzasadniony interes (art. 6 ust. 1
-            lit. f RODO).
+            zaakceptowanych Ogólnych Warunków Uczestnictwa oraz Standardowego Formularza
+            Informacyjnego, z którym potwierdzasz zapoznanie się. Po to, żeby móc wykazać, co i
+            kiedy zostało Ci przekazane. Podstawa: obowiązek wykazania zgodności z RODO (art. 6 ust.
+            1 lit. c w zw. z art. 5 ust. 2 RODO) oraz nasz prawnie uzasadniony interes (art. 6 ust.
+            1 lit. f RODO).
           </li>
           <li>
             <strong>Osoba, z którą jedziesz.</strong> Jeśli w polu „Z kim jedziesz” podasz imię i
@@ -554,9 +555,10 @@ function PolicyEn({ c }: { c: Controller }) {
           <li>
             <strong>Acknowledging this policy.</strong> With your booking we store the exact text of
             the clause you ticked, its version and date, and — where they apply — the version of the
-            General Terms of Participation you accepted, so that we can show what you were told and
-            when. Legal basis: our duty to demonstrate compliance (Art. 6(1)(c) in connection with
-            Art. 5(2) GDPR) and our legitimate interest (Art. 6(1)(f) GDPR).
+            General Terms of Participation you accepted and of the Standard Information Form you
+            confirmed having read, so that we can show what you were told and when. Legal basis: our
+            duty to demonstrate compliance (Art. 6(1)(c) in connection with Art. 5(2) GDPR) and our
+            legitimate interest (Art. 6(1)(f) GDPR).
           </li>
           <li>
             <strong>The person you travel with.</strong> If you give another person’s name under

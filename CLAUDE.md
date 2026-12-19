@@ -106,7 +106,7 @@ API (`/api`) are the same Next server.
 | `FaqPage` | `faq-page` | FAQ — questions as an array (order by dragging); drafts |
 | `AboutPage` | `about-page` | "O nas" — Agata's bio and up to two photos: one shows whole, two stand beside the text, slightly turned and overlapping (`components/TiltedPhotos.tsx`); drafts |
 | `ContactPage` | `contact-page` | "Kontakt" text above the contact form (rule 44); the details beside it come from `site-config`; drafts |
-| `TermsOfParticipation`, `FinancialGuarantee`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking will point at the text in force |
+| `TermsOfParticipation`, `FinancialGuarantee`, `StandardInformationForm`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `standard-information-form`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking points at the text in force (terms and the Standard Information Form, rule 39) |
 | `ContractConfig` | `contract-config` | "Umowy" — the stamp with signature put into every contract; read by the panel only (`site-config` is public) |
 | `SiteConfig` | `site-config` | contact details, social profiles, company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, later the contract and privacy policy |
 
@@ -286,7 +286,7 @@ bring the banner back (the question is open — `pytania.md`).
 
 `/polityka-prywatnosci` ↔ `/en/privacy-policy`
 (`components/pages/PrivacyPolicyPage.tsx`), **in code**, as in abcwspinania:
-it describes what the code does. The other three documents are Agata's, in
+it describes what the code does. The other four documents are Agata's, in
 the panel.
 
 - **The controller is Agata** (decided 18.12.2026), as a sole trader. Her
@@ -499,6 +499,16 @@ Carried over from `abcwspinania` (its rule number in brackets):
       `[version lang] text`. The **terms of participation** are asked for only
       once published in that language; the booking keeps which version
       (`getTermsInForce`).
+    - **The Standard Information Form** (19.12.2026, Agata's request): a
+      document of its own (`standard-information-form`, `/standardowy-formularz-
+      informacyjny` ↔ `/en/standard-information-form`) and a SEPARATE required
+      box on the form, asked for once the text is published in that language
+      (`getStandardInformationFormInForce`, both through `getDocumentInForce`).
+      The booking keeps which version (`sfiVersion`). Why: art. 41 of the
+      package travel act puts the burden of proving the duty to inform on the
+      organiser — the confirmation is that proof, so the history of versions
+      must never be pruned (`versions.max: 0`). Not yet in the contract's text
+      (waiting for Agata's template).
     - **No public create**: `POST /api/bookings` would skip the checks, the
       consent and the rate limit. The action calls `actionAllowed()` first,
       and `bookingAllowed()` (6 bookings per address, one back every 10 min)
@@ -729,7 +739,7 @@ the header, the footer, the preview banner and every page: each page's `<h1>`
 starts on the logo's line. A page narrows its TEXT (`max-w-3xl`, left
 aligned), never its frame — a centred narrow column made the heading jump
 sideways between menu items (18.12.2026, measured on 15 pages, both widths).
-Long documents (the privacy policy, the three documents from the panel) put
+Long documents (the privacy policy, the four documents from the panel) put
 their **contents beside the text** on a wide screen (`toc` on `ContentPage`,
 `lib/toc.ts`, `components/TableOfContents.tsx`; from 3 sections; hidden
 below `lg`): the policy reads its own `Section` titles, a panel document its

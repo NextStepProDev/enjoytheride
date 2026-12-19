@@ -400,6 +400,18 @@ export const Bookings: CollectionConfig = {
       },
     },
     {
+      name: 'sfiVersion',
+      type: 'text',
+      label: 'Potwierdzony Standardowy Formularz Informacyjny',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description:
+          'Wersja z zakładki „Wersje” dokumentu, z którą uczestnik potwierdził zapoznanie się ' +
+          'przy zapisie — dowód spełnienia obowiązku informacyjnego.',
+      },
+    },
+    {
       // Set by the nightly sweep (`lib/dailySweep.ts`) when the retention the
       // privacy policy promises has passed (`lib/retention.ts`).
       name: 'anonymizedAt',

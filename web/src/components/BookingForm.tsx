@@ -46,6 +46,7 @@ export function BookingForm({
   consentText,
   privacyLink,
   termsHref,
+  sfiHref,
   stamp,
 }: {
   t: Texts
@@ -56,6 +57,8 @@ export function BookingForm({
   privacyLink: { words: string; href: string }
   /** The terms of participation, when published — otherwise no box. */
   termsHref: string | null
+  /** The Standard Information Form, when published — otherwise no box. */
+  sfiHref: string | null
   /** When the page was rendered, signed (`lib/formGuard.ts`). */
   stamp: string
 }) {
@@ -115,7 +118,7 @@ export function BookingForm({
     )
   }
 
-  const box = (name: 'consent' | 'terms', label: ReactNode) => (
+  const box = (name: 'consent' | 'terms' | 'sfi', label: ReactNode) => (
     <div className="flex flex-col gap-1.5">
       <label className="flex items-start gap-3">
         <input
@@ -222,6 +225,21 @@ export function BookingForm({
                 {t.termsLink}
               </a>
               {t.termsAfter}
+            </>,
+          )}
+        {sfiHref &&
+          box(
+            'sfi',
+            <>
+              {t.sfiBefore}
+              <a
+                href={sfiHref}
+                target="_blank"
+                className="text-accent-dark underline underline-offset-4"
+              >
+                {t.sfiLink}
+              </a>
+              {t.sfiAfter}
             </>,
           )}
       </div>

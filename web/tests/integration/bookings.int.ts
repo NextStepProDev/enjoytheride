@@ -57,8 +57,17 @@ async function book(tripId: number, changes: Partial<BookingValues> = {}, locale
     locale,
     consentText: `[test] zgoda ${tag}`,
     termsVersion: null,
+    sfiVersion: null,
   })
 }
+
+/**
+ * Every box the form may ask for, ticked. Which boxes exist depends on the
+ * documents published in the database (terms, Standard Information Form) —
+ * a field the form does not ask for is ignored, so posting them all keeps
+ * these tests independent of what Agata has written so far.
+ */
+const CONFIRMED = { consent: 'on', terms: 'on', sfi: 'on' }
 
 async function bookingsOf(tripId: number): Promise<Booking[]> {
   return (
@@ -318,7 +327,7 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
   assert.ok(!refused.includes('role="status"'), 'a thank-you for a refused booking')
   assert.equal((await bookingsOf(trip.id)).length, 0)
 
-  const good = { ...values(), consent: 'on', source: 'instagram' } as Record<string, string>
+  const good = { ...values(), ...CONFIRMED, source: 'instagram' } as Record<string, string>
   const answer = (await (await send(good)).text()).replaceAll('<!-- -->', '')
   assert.match(answer, /<div role="status"[^>]*><h2[^>]*>Dziękujemy — zapis przyjęty!<\/h2>/)
   assert.ok(!answer.includes('id="firstName"'), 'the form is still there')
@@ -348,7 +357,7 @@ async function postForm(slug: string, fields: Record<string, string>, waitMs: nu
 test('bookings: a bot gets the thank-you and nothing is saved or sent', async () => {
   const trip = await makeTrip()
   dropBookingsOf(trip.id)
-  const good = { ...values(), consent: 'on' } as Record<string, string>
+  const good = { ...values(), ...CONFIRMED } as Record<string, string>
 
   // The honeypot filled, after a human-like wait.
   const trapped = await postForm(
@@ -359,14 +368,14 @@ test('bookings: a bot gets the thank-you and nothing is saved or sent', async ()
   assert.match(trapped, /<div role="status"/, 'a bot must see the same thank-you')
   // Sent at once: maybe a bot, maybe a person with autofill — asked to
   // check and send again, with what was typed kept; nothing saved yet.
-  const quick = { ...values(), consent: 'on' } as Record<string, string>
+  const quick = { ...values(), ...CONFIRMED } as Record<string, string>
   const fast = (await postForm(trip.slug, quick, 0)).replaceAll('\u00A0', ' ')
   assert.match(fast, /<p role="alert"[^>]*>Sprawdź jeszcze raz swoje dane/)
   assert.ok(fast.includes(`value="${quick.email}"`), 'the typed values were lost')
   // A forged stamp.
   const forged = await postForm(
     trip.slug,
-    { ...values(), consent: 'on', formStamp: `${Date.now() - 60_000}.forged` } as Record<
+    { ...values(), ...CONFIRMED, formStamp: `${Date.now() - 60_000}.forged` } as Record<
       string,
       string
     >,
@@ -449,7 +458,7 @@ test('bookings: an email that did not go out is noted, counted, and sent again f
 test('bookings: a person asked to send again (too fast) is booked on the second click', async () => {
   const trip = await makeTrip()
   dropBookingsOf(trip.id)
-  const person = { ...values(), consent: 'on' } as Record<string, string>
+  const person = { ...values(), ...CONFIRMED } as Record<string, string>
   const first = await postForm(trip.slug, person, 0)
   assert.match(first.replaceAll('\u00A0', ' '), /<p role="alert"[^>]*>Sprawdź jeszcze raz/)
   // The second click sends the form the answer rendered, a moment later.
@@ -548,4 +557,101 @@ test('bookings: the trip list for Excel — panel only, places first, nothing ru
   // A trip that does not exist, and a bad id.
   assert.equal((await http('/api/trips/999999999/export', { token: admin.token })).status, 404)
   assert.equal((await http('/api/trips/abc/export', { token: admin.token })).status, 404)
+})
+
+/** One paragraph in the editor's own shape (Lexical JSON). */
+const paragraphOf = (words: string) => ({
+  root: {
+    type: 'root',
+    direction: 'ltr' as const,
+    format: '' as const,
+    indent: 0,
+    version: 1,
+    children: [
+      {
+        type: 'paragraph',
+        version: 1,
+        children: [{ type: 'text', text: words, format: 0, version: 1 }],
+      },
+    ],
+  },
+})
+
+test('bookings: once the Standard Information Form is published, a booking must confirm it — and keeps which version', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const before = await payload.findGlobal({
+    slug: 'standard-information-form',
+    locale: 'pl',
+    fallbackLocale: false,
+    depth: 0,
+  })
+  // Every box but the one under test — this test is about the Standard Information Form's.
+  const good = { ...values(), consent: 'on', terms: 'on' } as Record<string, string>
+  try {
+    // Not published in Polish — whatever was there before — so no box.
+    await payload.updateGlobal({
+      slug: 'standard-information-form',
+      locale: 'pl',
+      data: { content: null },
+      overrideAccess: true,
+    })
+    const unpublished = await (await http(`/wyjazdy/${trip.slug}/zapis`)).text()
+    assert.ok(!unpublished.includes('name="sfi"'), 'a box for a document nobody wrote')
+
+    await payload.updateGlobal({
+      slug: 'standard-information-form',
+      locale: 'pl',
+      data: { effectiveFrom: '2027-01-01T12:00:00.000Z', content: paragraphOf(`Treść ${tag}`) },
+      overrideAccess: true,
+    })
+    const page = await (await http(`/wyjazdy/${trip.slug}/zapis`)).text()
+    assert.match(page, /<input[^>]*name="sfi"[^>]*>/, 'no box once the form is published')
+    assert.ok(
+      page.includes('href="/standardowy-formularz-informacyjny"'),
+      'the box does not link to the document',
+    )
+
+    // The English form has its own text to confirm: published only in Polish, no box there.
+    // (A trip exists in a language once it has a title there — without one the page is a 404
+    // and the check would pass for nothing, so the form itself must be on the page.)
+    await payload.update({
+      collection: 'trips',
+      id: trip.id,
+      locale: 'en',
+      data: { title: `Test trip ${tag}` },
+      overrideAccess: true,
+    })
+    const english = await (await http(`/en/trips/${trip.slug}/book`)).text()
+    assert.ok(english.includes('name="formStamp"'), 'the English booking form did not render')
+    assert.ok(!english.includes('name="sfi"'), 'the English form asks for a Polish-only document')
+
+    // Without the box: refused, nothing saved, the message shown.
+    const refused = (await postForm(trip.slug, good, MIN_FILL_MS + 200)).replaceAll('\u00A0', ' ')
+    assert.match(refused, /<p id="sfi-error"[^>]*>Zapis wymaga potwierdzenia, że znasz Standardowy/)
+    assert.equal((await bookingsOf(trip.id)).length, 0, 'booked without confirming the form')
+
+    // With it: saved, and the booking says which version was confirmed.
+    const answer = await postForm(trip.slug, { ...good, sfi: 'on' }, MIN_FILL_MS + 200)
+    assert.match(answer.replaceAll('<!-- -->', ''), /<div role="status"/)
+    const [saved] = await bookingsOf(trip.id)
+    assert.ok(saved, 'nothing saved')
+    assert.match(
+      saved.sfiVersion ?? '',
+      /^wersja \d+ z \d{4}-\d{2}-\d{2}, obowiązuje od .*, język pl$/,
+    )
+
+    // Its page is public, in both languages' own addresses.
+    assert.equal((await http('/standardowy-formularz-informacyjny')).status, 200)
+    assert.equal((await http('/en/standard-information-form')).status, 200)
+    assert.equal((await http('/standard-information-form')).status, 404)
+  } finally {
+    // Put back what was there: the shared database is not this test's to change.
+    await payload.updateGlobal({
+      slug: 'standard-information-form',
+      locale: 'pl',
+      data: { effectiveFrom: before.effectiveFrom ?? null, content: before.content ?? null },
+      overrideAccess: true,
+    })
+  }
 })

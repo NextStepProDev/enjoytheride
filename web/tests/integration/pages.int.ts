@@ -20,6 +20,7 @@ const PAGES: [pl: string, en: string][] = [
   ['/kontakt', '/en/contact'],
   ['/ogolne-warunki-uczestnictwa', '/en/terms-of-participation'],
   ['/zabezpieczenie-finansowe', '/en/financial-guarantee'],
+  ['/standardowy-formularz-informacyjny', '/en/standard-information-form'],
   ['/regulamin', '/en/terms-of-service'],
 ]
 
@@ -61,7 +62,12 @@ test('every content page is in the sitemap, with its English pair', async () => 
 })
 
 test('the documents history is the panel’s only; their text is public', async () => {
-  for (const slug of ['terms-of-participation', 'financial-guarantee', 'terms-of-service']) {
+  for (const slug of [
+    'terms-of-participation',
+    'financial-guarantee',
+    'standard-information-form',
+    'terms-of-service',
+  ]) {
     assert.equal((await http(`/api/globals/${slug}`)).status, 200, `${slug} not readable`)
     const versions = await http(`/api/globals/${slug}/versions`)
     assert.equal(versions.status, 403, `${slug} versions readable by anyone: ${versions.status}`)

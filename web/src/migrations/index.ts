@@ -13,6 +13,7 @@ import * as migration_20261218_110645_contract_pdf from './20261218_110645_contr
 import * as migration_20261218_121008_booking_source from './20261218_121008_booking_source';
 import * as migration_20261218_181607_newsletter from './20261218_181607_newsletter';
 import * as migration_20261219_010615_contact_messages from './20261219_010615_contact_messages';
+import * as migration_20261219_183756_standard_information_form from './20261219_183756_standard_information_form';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261219_010615_contact_messages.up,
     down: migration_20261219_010615_contact_messages.down,
-    name: '20261219_010615_contact_messages'
+    name: '20261219_010615_contact_messages',
+  },
+  {
+    up: migration_20261219_183756_standard_information_form.up,
+    down: migration_20261219_183756_standard_information_form.down,
+    name: '20261219_183756_standard_information_form'
   },
 ];

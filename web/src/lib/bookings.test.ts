@@ -70,9 +70,9 @@ const GOOD: Record<string, string> = {
   terms: 'on',
 }
 
-function check(changes: Record<string, string | undefined>, withTerms = true) {
+function check(changes: Record<string, string | undefined>, withTerms = true, withSfi = false) {
   const form = { ...GOOD, ...changes }
-  return checkBooking((name) => form[name], '2027-06-14', withTerms)
+  return checkBooking((name) => form[name], '2027-06-14', withTerms, withSfi)
 }
 
 test('a complete form passes, trimmed, the email in lower case', () => {
@@ -94,6 +94,11 @@ test('each required field, the format checks and the two boxes', () => {
   assert.equal(check({ consent: undefined }).errors.consent, 'consent')
   assert.equal(check({ terms: undefined }).errors.terms, 'terms')
   assert.equal(check({ terms: undefined }, false).errors.terms, undefined, 'no terms published')
+  // The Standard Information Form: required only once published, and only a ticked box counts.
+  assert.equal(check({}, true, true).errors.sfi, 'sfi')
+  assert.equal(check({ sfi: 'on' }, true, true).errors.sfi, undefined)
+  assert.equal(check({ sfi: 'yes' }, true, true).errors.sfi, 'sfi')
+  assert.equal(check({}, true, false).errors.sfi, undefined, 'no form published')
 })
 
 test('adults only: 18 on the first day of the trip', () => {

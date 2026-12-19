@@ -61,6 +61,14 @@ async function book(tripId: number, changes: Partial<BookingValues> = {}, locale
   })
 }
 
+/**
+ * Every box the form may ask for, ticked. Which boxes exist depends on the
+ * documents published in the database (terms, Standard Information Form) —
+ * a field the form does not ask for is ignored, so posting them all keeps
+ * these tests independent of what Agata has written so far.
+ */
+const CONFIRMED = { consent: 'on', terms: 'on', sfi: 'on' }
+
 async function bookingsOf(tripId: number): Promise<Booking[]> {
   return (
     await payload.find({
@@ -319,7 +327,7 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
   assert.ok(!refused.includes('role="status"'), 'a thank-you for a refused booking')
   assert.equal((await bookingsOf(trip.id)).length, 0)
 
-  const good = { ...values(), consent: 'on', source: 'instagram' } as Record<string, string>
+  const good = { ...values(), ...CONFIRMED, source: 'instagram' } as Record<string, string>
   const answer = (await (await send(good)).text()).replaceAll('<!-- -->', '')
   assert.match(answer, /<div role="status"[^>]*><h2[^>]*>Dziękujemy — zapis przyjęty!<\/h2>/)
   assert.ok(!answer.includes('id="firstName"'), 'the form is still there')
@@ -349,7 +357,7 @@ async function postForm(slug: string, fields: Record<string, string>, waitMs: nu
 test('bookings: a bot gets the thank-you and nothing is saved or sent', async () => {
   const trip = await makeTrip()
   dropBookingsOf(trip.id)
-  const good = { ...values(), consent: 'on' } as Record<string, string>
+  const good = { ...values(), ...CONFIRMED } as Record<string, string>
 
   // The honeypot filled, after a human-like wait.
   const trapped = await postForm(
@@ -360,14 +368,14 @@ test('bookings: a bot gets the thank-you and nothing is saved or sent', async ()
   assert.match(trapped, /<div role="status"/, 'a bot must see the same thank-you')
   // Sent at once: maybe a bot, maybe a person with autofill — asked to
   // check and send again, with what was typed kept; nothing saved yet.
-  const quick = { ...values(), consent: 'on' } as Record<string, string>
+  const quick = { ...values(), ...CONFIRMED } as Record<string, string>
   const fast = (await postForm(trip.slug, quick, 0)).replaceAll('\u00A0', ' ')
   assert.match(fast, /<p role="alert"[^>]*>Sprawdź jeszcze raz swoje dane/)
   assert.ok(fast.includes(`value="${quick.email}"`), 'the typed values were lost')
   // A forged stamp.
   const forged = await postForm(
     trip.slug,
-    { ...values(), consent: 'on', formStamp: `${Date.now() - 60_000}.forged` } as Record<
+    { ...values(), ...CONFIRMED, formStamp: `${Date.now() - 60_000}.forged` } as Record<
       string,
       string
     >,
@@ -450,7 +458,7 @@ test('bookings: an email that did not go out is noted, counted, and sent again f
 test('bookings: a person asked to send again (too fast) is booked on the second click', async () => {
   const trip = await makeTrip()
   dropBookingsOf(trip.id)
-  const person = { ...values(), consent: 'on' } as Record<string, string>
+  const person = { ...values(), ...CONFIRMED } as Record<string, string>
   const first = await postForm(trip.slug, person, 0)
   assert.match(first.replaceAll('\u00A0', ' '), /<p role="alert"[^>]*>Sprawdź jeszcze raz/)
   // The second click sends the form the answer rendered, a moment later.
@@ -578,9 +586,15 @@ test('bookings: once the Standard Information Form is published, a booking must 
     fallbackLocale: false,
     depth: 0,
   })
-  const good = { ...values(), consent: 'on', terms: 'on' } as Record<string, string>
+  const good = { ...values(), ...CONFIRMED } as Record<string, string>
   try {
-    // Not published in Polish: no box, and a booking goes through without it.
+    // Not published in Polish — whatever was there before — so no box.
+    await payload.updateGlobal({
+      slug: 'standard-information-form',
+      locale: 'pl',
+      data: { content: null },
+      overrideAccess: true,
+    })
     const unpublished = await (await http(`/wyjazdy/${trip.slug}/zapis`)).text()
     assert.ok(!unpublished.includes('name="sfi"'), 'a box for a document nobody wrote')
 

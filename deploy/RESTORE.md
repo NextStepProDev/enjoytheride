@@ -310,7 +310,7 @@ najpierw `sudo rclone copy "etr-crypt:db/${DATE}.sql.gz" /tmp/drill/` i wlej tam
 
 | Data ćwiczenia | Kopia z | trips | media | migracje | Kto |
 |---|---|---|---|---|---|
-| | | | | | |
+| 19.12.2026 | Dysk Google (`etr-crypt`, rozszyfrowana) | 0 | 0 | 16 | Claude z Mateuszem — pusta świeża baza po pierwszym wdrożeniu; liczby zgadzają się z produkcją, `psql` kod 0 |
 
 ---
 

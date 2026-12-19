@@ -4,7 +4,7 @@ import { anyone, isAdmin } from '../lib/access'
 
 /**
  * The organiser's documents, linked from the footer — one global each, so the
- * panel shows exactly these three and nothing can be created beside them.
+ * panel shows exactly these four and nothing can be created beside them.
  *
  * Versions are kept, ALL of them (`max: 0`): a booking will record which terms
  * the participant accepted (stage 2, rule 16), and the text in force on that
@@ -58,6 +58,14 @@ export const FinancialGuarantee = legalDocument(
   'financial-guarantee',
   'Zabezpieczenie finansowe',
   'Gwarancja ubezpieczeniowa i Turystyczny Fundusz Gwarancyjny.',
+)
+
+export const StandardInformationForm = legalDocument(
+  'standard-information-form',
+  'Standardowy Formularz Informacyjny',
+  'Obowiązkowy dokument informacyjny dla imprez turystycznych. Przy zapisie uczestnik ' +
+    'potwierdza, że się z nim zapoznał (art. 41 ustawy o imprezach turystycznych — ciężar ' +
+    'dowodu spoczywa na organizatorze), więc każda wersja zostaje zapisana.',
 )
 
 export const TermsOfService = legalDocument(

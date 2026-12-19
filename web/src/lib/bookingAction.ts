@@ -10,7 +10,12 @@ import { checkBooking, type BookingCheck, type BookingValues } from '@/lib/booki
 import { normalizeEmail } from '@/lib/bookings'
 import { createBooking } from '@/lib/bookingService'
 import { bookingConsentForStorage } from '@/lib/consent'
-import { getSiteConfig, getTermsInForce, getTripBySlug } from '@/lib/content'
+import {
+  getSiteConfig,
+  getStandardInformationFormInForce,
+  getTermsInForce,
+  getTripBySlug,
+} from '@/lib/content'
 import { judgeForm } from '@/lib/formGuard'
 import { polishDate } from '@/lib/polishDay'
 
@@ -67,11 +72,16 @@ export async function bookTrip(
   const trip = await getTripBySlug(lang, slug)
   if (!trip || !trip.title?.trim()) return fail('closed')
 
-  const [siteConfig, terms] = await Promise.all([getSiteConfig(lang), getTermsInForce(lang)])
+  const [siteConfig, terms, sfi] = await Promise.all([
+    getSiteConfig(lang),
+    getTermsInForce(lang),
+    getStandardInformationFormInForce(lang),
+  ])
   const check = checkBooking(
     (name) => form.get(name),
     polishDate(new Date(trip.startDate)),
     !!terms,
+    !!sfi,
   )
   if (Object.keys(check.errors).length > 0) {
     return { status: 'error', problem: null, errors: check.errors, values: check.values }
@@ -87,6 +97,7 @@ export async function bookTrip(
       locale: lang,
       consentText: bookingConsentForStorage(lang, siteConfig.company),
       termsVersion: terms?.label ?? null,
+      sfiVersion: sfi?.label ?? null,
     })
     if (result.kind === 'unavailable') return fail('closed', check.values)
     if (result.kind === 'created') await sendBookingEmails(payload, result.booking, result.trip)

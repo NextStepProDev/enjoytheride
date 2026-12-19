@@ -57,6 +57,7 @@ async function book(tripId: number, changes: Partial<BookingValues> = {}, locale
     locale,
     consentText: `[test] zgoda ${tag}`,
     termsVersion: null,
+    sfiVersion: null,
   })
 }
 
@@ -548,4 +549,80 @@ test('bookings: the trip list for Excel — panel only, places first, nothing ru
   // A trip that does not exist, and a bad id.
   assert.equal((await http('/api/trips/999999999/export', { token: admin.token })).status, 404)
   assert.equal((await http('/api/trips/abc/export', { token: admin.token })).status, 404)
+})
+
+/** One paragraph in the editor's own shape (Lexical JSON). */
+const paragraphOf = (words: string) => ({
+  root: {
+    type: 'root',
+    direction: 'ltr' as const,
+    format: '' as const,
+    indent: 0,
+    version: 1,
+    children: [
+      {
+        type: 'paragraph',
+        version: 1,
+        children: [{ type: 'text', text: words, format: 0, version: 1 }],
+      },
+    ],
+  },
+})
+
+test('bookings: once the Standard Information Form is published, a booking must confirm it — and keeps which version', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const before = await payload.findGlobal({
+    slug: 'standard-information-form',
+    locale: 'pl',
+    fallbackLocale: false,
+    depth: 0,
+  })
+  const good = { ...values(), consent: 'on', terms: 'on' } as Record<string, string>
+  try {
+    // Not published in Polish: no box, and a booking goes through without it.
+    const unpublished = await (await http(`/wyjazdy/${trip.slug}/zapis`)).text()
+    assert.ok(!unpublished.includes('name="sfi"'), 'a box for a document nobody wrote')
+
+    await payload.updateGlobal({
+      slug: 'standard-information-form',
+      locale: 'pl',
+      data: { effectiveFrom: '2027-01-01T12:00:00.000Z', content: paragraphOf(`Treść ${tag}`) },
+      overrideAccess: true,
+    })
+    const page = await (await http(`/wyjazdy/${trip.slug}/zapis`)).text()
+    assert.match(page, /<input[^>]*name="sfi"[^>]*>/, 'no box once the form is published')
+    assert.ok(
+      page.includes('href="/standardowy-formularz-informacyjny"'),
+      'the box does not link to the document',
+    )
+
+    // Without the box: refused, nothing saved, the message shown.
+    const refused = (await postForm(trip.slug, good, MIN_FILL_MS + 200)).replaceAll('\u00A0', ' ')
+    assert.match(refused, /<p id="sfi-error"[^>]*>Zapis wymaga potwierdzenia, że znasz Standardowy/)
+    assert.equal((await bookingsOf(trip.id)).length, 0, 'booked without confirming the form')
+
+    // With it: saved, and the booking says which version was confirmed.
+    const answer = await postForm(trip.slug, { ...good, sfi: 'on' }, MIN_FILL_MS + 200)
+    assert.match(answer.replaceAll('<!-- -->', ''), /<div role="status"/)
+    const [saved] = await bookingsOf(trip.id)
+    assert.ok(saved, 'nothing saved')
+    assert.match(
+      saved.sfiVersion ?? '',
+      /^wersja \d+ z \d{4}-\d{2}-\d{2}, obowiązuje od .*, język pl$/,
+    )
+
+    // Its page is public, in both languages' own addresses.
+    assert.equal((await http('/standardowy-formularz-informacyjny')).status, 200)
+    assert.equal((await http('/en/standard-information-form')).status, 200)
+    assert.equal((await http('/standard-information-form')).status, 404)
+  } finally {
+    // The shared database must not keep a form the other suites' bookings would have to confirm.
+    await payload.updateGlobal({
+      slug: 'standard-information-form',
+      locale: 'pl',
+      data: { effectiveFrom: before.effectiveFrom ?? null, content: before.content ?? null },
+      overrideAccess: true,
+    })
+  }
 })

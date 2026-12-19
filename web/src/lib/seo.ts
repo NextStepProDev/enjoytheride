@@ -62,6 +62,10 @@ export const FINANCIAL_GUARANTEE: LocalizedPaths = {
   pl: '/zabezpieczenie-finansowe',
   en: '/financial-guarantee',
 }
+export const STANDARD_INFORMATION_FORM: LocalizedPaths = {
+  pl: '/standardowy-formularz-informacyjny',
+  en: '/standard-information-form',
+}
 export const TERMS_OF_SERVICE: LocalizedPaths = { pl: '/regulamin', en: '/terms-of-service' }
 export const PRIVACY_POLICY: LocalizedPaths = {
   pl: '/polityka-prywatnosci',
@@ -83,6 +87,7 @@ export const TRANSLATED_PAGES: LocalizedPaths[] = [
   CONTACT,
   TERMS_OF_PARTICIPATION,
   FINANCIAL_GUARANTEE,
+  STANDARD_INFORMATION_FORM,
   TERMS_OF_SERVICE,
   PRIVACY_POLICY,
   SERVICE_EMAILS,

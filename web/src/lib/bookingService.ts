@@ -59,8 +59,10 @@ export interface BookingInput {
   locale: Locale
   /** `bookingConsentForStorage` — built by the action, never sent by the browser. */
   consentText: string
-  /** The terms of participation accepted, as `termsVersionLabel` writes them; null when none are published. */
+  /** The terms of participation accepted, as `getTermsInForce` labels them; null when none are published. */
   termsVersion: string | null
+  /** The Standard Information Form confirmed, written the same way; null when none is published. */
+  sfiVersion: string | null
 }
 
 export type BookingResult =
@@ -173,6 +175,7 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
         consentText: input.consentText,
         consentDate: new Date().toISOString(),
         termsVersion: input.termsVersion,
+        sfiVersion: input.sfiVersion,
       },
       req,
       overrideAccess: true,

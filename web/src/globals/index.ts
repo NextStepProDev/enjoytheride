@@ -5,7 +5,12 @@ import { ContactPage } from './ContactPage'
 import { ContractConfig } from './ContractConfig'
 import { FaqPage } from './FaqPage'
 import { HomePage } from './HomePage'
-import { FinancialGuarantee, TermsOfParticipation, TermsOfService } from './legalDocuments'
+import {
+  FinancialGuarantee,
+  StandardInformationForm,
+  TermsOfParticipation,
+  TermsOfService,
+} from './legalDocuments'
 import { SiteConfig } from './SiteConfig'
 import { WhyUsPage } from './WhyUsPage'
 
@@ -21,6 +26,7 @@ export const globals: GlobalConfig[] = [
   ContactPage,
   TermsOfParticipation,
   FinancialGuarantee,
+  StandardInformationForm,
   TermsOfService,
   SiteConfig,
   ContractConfig,

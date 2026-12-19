@@ -46,7 +46,7 @@ export const MAX_LENGTH: Record<TextField, number> = {
 }
 
 export type FieldError =
-  'required' | 'tooLong' | 'email' | 'phone' | 'birthDate' | 'adult' | 'consent' | 'terms'
+  'required' | 'tooLong' | 'email' | 'phone' | 'birthDate' | 'adult' | 'consent' | 'terms' | 'sfi'
 
 /**
  * `source` — "Skąd o nas wiesz?", a list, not a text: an answer off the list
@@ -56,7 +56,7 @@ export type BookingValues = Record<TextField, string> & { source: BookingSource 
 
 export interface BookingCheck {
   values: BookingValues
-  errors: Partial<Record<TextField | 'consent' | 'terms', FieldError>>
+  errors: Partial<Record<TextField | 'consent' | 'terms' | 'sfi', FieldError>>
 }
 
 /** Adults only (decided 18.12.2026) — 18 on the trip's FIRST day. */
@@ -106,12 +106,15 @@ export function ageOn(birthDay: string, onDay: string): number | null {
  *
  * `withTerms`: the terms of participation are published, so the form asks
  * for their acceptance. Until Agata writes them there is nothing to accept,
- * and the box is not shown — nor required.
+ * and the box is not shown — nor required. `withSfi`: the same for the Standard
+ * Information Form — the organiser must prove she gave it (art. 41 of the
+ * package travel act), so the box confirms the participant read it.
  */
 export function checkBooking(
   read: (name: string) => unknown,
   tripStartDay: string,
   withTerms: boolean,
+  withSfi = false,
 ): BookingCheck {
   const values = Object.fromEntries(
     TEXT_FIELDS.map((name) => {
@@ -143,6 +146,7 @@ export function checkBooking(
 
   if (read('consent') !== 'on') errors.consent = 'consent'
   if (withTerms && read('terms') !== 'on') errors.terms = 'terms'
+  if (withSfi && read('sfi') !== 'on') errors.sfi = 'sfi'
 
   return { values, errors }
 }

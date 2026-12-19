@@ -185,6 +185,7 @@ export type PageSlug =
   | 'contact-page'
   | 'terms-of-participation'
   | 'financial-guarantee'
+  | 'standard-information-form'
   | 'terms-of-service'
 
 // `cache`: a page reads its global twice per request — for `generateMetadata`
@@ -252,33 +253,39 @@ export const getGalleryPhotos = cache((locale: Locale): Promise<GalleryPhoto[]> 
   ),
 )
 
+/** The documents a booking confirms: each is asked for only once published in the form's language. */
+type ConfirmedDocument = 'terms-of-participation' | 'standard-information-form'
+
 /**
- * The terms of participation a booking accepts, in `locale` — null until they
- * are published there (the form then does not ask). `label` goes into the
- * booking: which version, in force from when, in which language — the
+ * The text of a document a booking confirms, as it stands in `locale` — null
+ * until it is published there (the form then does not ask). `label` goes into
+ * the booking: which version, in force from when, in which language — the
  * version history (`versions.max: 0`) keeps that text for good.
  */
-export function getTermsInForce(locale: Locale): Promise<{ label: string } | null> {
+function getDocumentInForce(
+  slug: ConfirmedDocument,
+  locale: Locale,
+): Promise<{ label: string } | null> {
   return withPayloadSafe(
-    'terms-in-force',
+    `${slug}-in-force`,
     async (payload) => {
-      const terms = await payload.findGlobal({
-        slug: 'terms-of-participation',
+      const doc = await payload.findGlobal({
+        slug,
         locale,
         fallbackLocale: false,
         depth: 0,
       })
-      if (!hasRichText(terms.content)) return null
+      if (!hasRichText(doc.content)) return null
       const { docs } = await payload.findGlobalVersions({
-        slug: 'terms-of-participation',
+        slug,
         sort: '-createdAt',
         limit: 1,
         depth: 0,
       })
       const version = docs[0]
-      const from = terms.effectiveFrom
+      const from = doc.effectiveFrom
         ? new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw' }).format(
-            new Date(terms.effectiveFrom),
+            new Date(doc.effectiveFrom),
           )
         : 'bez daty'
       return {
@@ -287,4 +294,16 @@ export function getTermsInForce(locale: Locale): Promise<{ label: string } | nul
     },
     null,
   )
+}
+
+/** The terms of participation a booking accepts, in `locale`. */
+export function getTermsInForce(locale: Locale): Promise<{ label: string } | null> {
+  return getDocumentInForce('terms-of-participation', locale)
+}
+
+/** The Standard Information Form a booking confirms having read, in `locale`. */
+export function getStandardInformationFormInForce(
+  locale: Locale,
+): Promise<{ label: string } | null> {
+  return getDocumentInForce('standard-information-form', locale)
 }

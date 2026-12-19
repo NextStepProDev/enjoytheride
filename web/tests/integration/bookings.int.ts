@@ -318,6 +318,13 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
     refused,
     /<p id="birthDate-error"[^>]*>W dniu wyjazdu trzeba mieć ukończone 18 lat\./,
   )
+  // What `useRevealOnError` takes the visitor to — see contact.int.ts.
+  const summary = refused.match(/<p[^>]*role="alert"[^>]*>/)?.[0] ?? ''
+  assert.ok(summary.includes('tabindex="-1"'), `the summary cannot take focus: ${summary}`)
+  assert.match(
+    refused,
+    /<input[^>]*id="birthDate"[^>]*aria-invalid="true"|<input[^>]*aria-invalid="true"[^>]*id="birthDate"/,
+  )
   assert.match(
     refused,
     /<p id="consent-error"[^>]*>Bez tego potwierdzenia nie możemy przyjąć zapisu\./,

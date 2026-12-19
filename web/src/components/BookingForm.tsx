@@ -8,13 +8,14 @@ import { BOOKING_SOURCES } from '@/lib/bookings'
 import { MAX_LENGTH, type TextField } from '@/lib/bookingForm'
 import { HONEYPOT_FIELD, STAMP_FIELD } from '@/lib/formGuard'
 
+import { useRevealOnError } from './useRevealOnError'
 import { withPolicyLink } from './withPolicyLink'
 
 type Texts = Dictionary['booking']
 type Action = (state: BookingState, form: FormData) => Promise<BookingState>
 
 const INPUT =
-  'w-full rounded-field border border-line bg-white px-4 py-3 text-[17px] aria-invalid:border-accent-dark focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent'
+  'w-full rounded-field border border-line bg-white px-4 py-3 text-[17px] aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 /** What the browser may fill in for each field. */
 const AUTOCOMPLETE: Record<TextField, string> = {
@@ -63,6 +64,7 @@ export function BookingForm({
   stamp: string
 }) {
   const [state, formAction, pending] = useActionState(action, { status: 'idle' })
+  const summaryRef = useRevealOnError(state.status === 'error', state)
 
   if (state.status === 'done') {
     return (
@@ -110,7 +112,7 @@ export function BookingForm({
           <input {...common} type={type} />
         )}
         {error && (
-          <p id={`${name}-error`} className="text-[15px] font-medium text-accent-dark">
+          <p id={`${name}-error`} className="text-[15px] font-medium text-danger">
             {t.errors[error]}
           </p>
         )}
@@ -132,7 +134,7 @@ export function BookingForm({
         <span className="text-[15px] leading-relaxed">{label}</span>
       </label>
       {errors[name] && (
-        <p id={`${name}-error`} className="pl-8 text-[15px] font-medium text-accent-dark">
+        <p id={`${name}-error`} className="pl-8 text-[15px] font-medium text-danger">
           {t.errors[errors[name]!]}
         </p>
       )}
@@ -156,7 +158,12 @@ export function BookingForm({
         />
       </div>
       {(problem || hasFieldErrors) && (
-        <p role="alert" className="rounded-card bg-surface p-5 font-medium text-accent-dark">
+        <p
+          ref={summaryRef}
+          role="alert"
+          tabIndex={-1}
+          className="rounded-card border-l-4 border-danger bg-surface p-5 font-medium text-danger outline-none"
+        >
           {problem === 'tooManyAttempts'
             ? tooManyAttempts
             : problem === 'closed'

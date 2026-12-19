@@ -433,8 +433,11 @@ Carried over from `abcwspinania` (its rule number in brackets):
 34. **Colours only through the tokens** — `bg-accent`, `text-muted`,
     `border-line`, … from `@theme` in `globals.css`; never a hex value or
     Tailwind's palette (`neutral-*`) in a component. `sky` is never text on
-    a light background (2.1:1) — surfaces and decoration only. Places
-    Tailwind does not reach repeat the hex with a pointer to `globals.css`:
+    a light background (2.1:1) — surfaces and decoration only. `danger` is
+    for ERRORS only (a message under a field, an invalid field's ring, a form's
+    summary): the logo has no warning colour, and a navy message read as
+    ordinary text — a refused contact form looked as if nothing had happened
+    (19.12.2026). Places Tailwind does not reach repeat the hex with a pointer to `globals.css`:
     the emails (`lib/email/layout.ts`), the panel's logo badge
     (`components/admin/BrandGraphics.tsx`), the manifest and `themeColor`.
 35. **Headings take the display face from the base layer** (`h1`–`h4` in
@@ -714,6 +717,17 @@ Carried over from `abcwspinania` (its rule number in brackets):
       `?wyjazd=<slug>` ↔ `?trip=<slug>` chooses the topic and the trip.
       A trip not published by the time it is sent is dropped from the
       message, never the message itself.
+    - **A refused send takes the visitor to what is wrong**
+      (`useRevealOnError`, both forms): the first `aria-invalid="true"` field,
+      centred and focused, else the summary (`tabIndex={-1}`). Measured on the
+      built app with JavaScript running (headless Chromium): before, focus
+      fell to `<body>` and in the booking form the first error sat 668 px
+      ABOVE a 700 px screen. The markup it relies on is asserted in
+      `contact.int.ts` and `bookings.int.ts`; the behaviour itself has no
+      automated test (the repo has no browser tests). To re-measure: build,
+      copy `.next/static` and `public` into `.next/standalone` (CI does;
+      without them the page runs WITHOUT JavaScript and every such
+      measurement is wrong), start it, drive it with Playwright.
     - The list shows "N nowych wiadomości"; status by hand after replying.
     - Covered by `tests/integration/contact.int.ts` and
       `lib/contactForm.test.ts`.

@@ -275,7 +275,9 @@ No cookie banner and no "cookie settings": the site sets only what it needs
 to work (the panel's session; for panel accounts only, the preview's
 draft-mode cookie `__prerender_bypass`), which the privacy policy describes. Hence:
 the home video is served from our server, not YouTube/Vimeo; social profiles
-are plain links (`components/SocialLinks.tsx`), never embedded feeds; maps
+are plain links (`components/SocialLinks.tsx`, the networks' own glyphs
+from Simple Icons — never redrawn — and the `@name` read from the link,
+`lib/social.ts`), never embedded feeds; maps
 are images/OpenStreetMap, not Google Maps; visitor statistics, if ever, are
 cookieless (Cloudflare Web Analytics). A Meta pixel or Google Analytics would
 bring the banner back (the question is open — `pytania.md`).

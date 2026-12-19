@@ -129,6 +129,7 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
           )}
           <SocialLinks
             lang={lang}
+            tone="onDark"
             label={t.footer.social}
             heading={<h2 className={heading}>{t.footer.social}</h2>}
             className="flex flex-col gap-2"

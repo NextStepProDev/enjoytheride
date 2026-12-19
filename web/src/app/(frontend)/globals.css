@@ -28,6 +28,11 @@
   --color-accent-light: #0bc0f5;
   /* The logo's sky: surfaces and decoration only, never text on light. */
   --color-sky: #0bc0f5;
+  /* Errors only — a message under a field, an invalid field's ring, the summary
+     above a form (19.12.2026: a navy message read as ordinary text and a
+     refused contact form looked as if nothing had happened). The logo has no
+     warning colour; this is the one outside it. */
+  --color-danger: #b3261e;
   /* Text on dark (ink, navy, the home page's scrim). */
   --color-on-ink: #eaf6fd;
   --color-on-ink-muted: #a9cbe6;

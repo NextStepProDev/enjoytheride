@@ -56,6 +56,11 @@ test('contrast: every text colour on its background reaches 4.5:1', () => {
     ['light text on navy', color('on-ink'), color('accent')],
     ['secondary light text on navy', color('on-ink-muted'), color('accent')],
     ['badge "full"', color('bg'), color('ink')],
+    // Errors (19.12.2026): the form's messages under a field (the page, a card,
+    // and the white of the inputs) and the summary box above the form.
+    ['error text on the page', color('danger'), color('bg')],
+    ['error text on a card', color('danger'), color('surface')],
+    ['error text on white (inputs)', color('danger'), WHITE],
   ]
   for (const [what, text, background] of pairs) {
     const ratio = contrast(text, background)

@@ -121,6 +121,12 @@ test('contact: the real form, posted without JavaScript, refuses, keeps, then se
   )
   assert.match(refused, /<p id="contact-name-error"[^>]*>To pole jest wymagane\./)
   assert.match(refused, /<p id="contact-message-error"[^>]*>Napisz trochę więcej/)
+  // What `useRevealOnError` takes the visitor to: the summary can take focus
+  // (a live form with a navy, unmoving error read as "nothing happened") and
+  // the field to blame is marked.
+  const summary = refused.match(/<p[^>]*role="alert"[^>]*>/)?.[0] ?? ''
+  assert.ok(summary.includes('tabindex="-1"'), `the summary cannot take focus: ${summary}`)
+  assert.match(refused, /<textarea[^>]*aria-invalid="true"/, 'the invalid field is not marked')
   assert.ok(refused.includes(`value="${address}"`), 'the form forgot the address')
   // Attribute order is React's, not ours: find the box, then look inside it.
   const box = refused.match(/<input type="checkbox"[^>]*name="consent"[^>]*>/)?.[0] ?? ''

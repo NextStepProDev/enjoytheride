@@ -162,7 +162,7 @@ export function BookingForm({
           ref={summaryRef}
           role="alert"
           tabIndex={-1}
-          className="scroll-mt-28 rounded-card border-l-4 border-danger bg-surface p-5 font-medium text-danger outline-none"
+          className="rounded-card border-l-4 border-danger bg-surface p-5 font-medium text-danger outline-none"
         >
           {problem === 'tooManyAttempts'
             ? tooManyAttempts

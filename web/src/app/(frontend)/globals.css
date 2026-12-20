@@ -439,15 +439,49 @@
    widen the page while it travels. A photo inside `.reveal-settle` also
    settles from a slight zoom; its frame clips it. */
 @media (min-width: 64rem) {
+  /* Slower and longer than the rise from below: a photo gliding in is the
+     effect itself, so it must be seen (at 600 ms it was over in a blink). */
+  [data-reveal='from-left'],
+  [data-reveal='from-right'] {
+    transition:
+      opacity 900ms ease-out,
+      translate 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
   .reveal-ready [data-reveal='from-left']:not([data-revealed]) {
-    translate: -40px 0;
+    translate: -72px 0;
   }
   .reveal-ready [data-reveal='from-right']:not([data-revealed]) {
-    translate: 40px 0;
+    translate: 72px 0;
+  }
+  /* A photo on screen from the start is never hidden (the first screen does
+     not wait for JavaScript) — it only glides the same way, fully visible. */
+  [data-reveal='from-left'][data-reveal-initial] {
+    animation: reveal-glide-left 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-reveal='from-right'][data-reveal-initial] {
+    animation: reveal-glide-right 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-reveal-initial] .reveal-settle {
+    animation: reveal-settle 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes reveal-glide-left {
+  from {
+    translate: -72px 0;
+  }
+}
+@keyframes reveal-glide-right {
+  from {
+    translate: 72px 0;
+  }
+}
+@keyframes reveal-settle {
+  from {
+    scale: 1.06;
   }
 }
 .reveal-settle {
-  transition: scale 1400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: scale 1600ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .reveal-ready [data-reveal]:not([data-revealed]) .reveal-settle {
   scale: 1.06;
@@ -459,6 +493,10 @@
   }
   .reveal-ready [data-reveal]:not([data-revealed]) .reveal-settle {
     scale: none;
+  }
+  [data-reveal-initial],
+  [data-reveal-initial] .reveal-settle {
+    animation: none;
   }
 }
 @media print {

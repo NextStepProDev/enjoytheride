@@ -5,6 +5,8 @@
 
 /** The attribute that marks an element to reveal; the CSS reads it. */
 export const REVEAL_ATTRIBUTE = 'data-reveal'
+/** On an element that was on screen when the script started (never hidden). */
+export const REVEAL_INITIAL_ATTRIBUTE = 'data-reveal-initial'
 /** Set once an element has been revealed — never taken away. */
 export const REVEALED_ATTRIBUTE = 'data-revealed'
 /** On `<html>` once the script runs: only then may anything be hidden. */

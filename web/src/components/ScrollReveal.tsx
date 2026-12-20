@@ -6,6 +6,7 @@ import { useEffect } from 'react'
 import {
   alreadyInView,
   REVEAL_ATTRIBUTE,
+  REVEAL_INITIAL_ATTRIBUTE,
   REVEAL_READY_CLASS,
   REVEALED_ATTRIBUTE,
   revealDelay,
@@ -24,7 +25,10 @@ import {
  * print show everything (`globals.css`).
  *
  * Used sparingly, on purpose (home, trip list, a trip's programme and
- * photos): never documents, forms, the FAQ or anything on the first screen.
+ * photos, the "Dlaczego z nami?" rows): never documents, forms or the FAQ.
+ * What is on the first screen is never hidden; it is marked
+ * `data-reveal-initial`, and only a photo coming in from its side glides
+ * into place from there, fully visible (20.12.2026).
  */
 export function ScrollReveal() {
   // Every page (a client navigation) brings its own elements. There
@@ -41,6 +45,10 @@ export function ScrollReveal() {
       const { top, bottom } = element.getBoundingClientRect()
       if (!alreadyInView(top, bottom, window.innerHeight)) return true
       element.setAttribute(REVEALED_ATTRIBUTE, '')
+      // On screen from the start: never hidden. A photo that comes in from
+      // its side (`data-reveal="from-left|from-right"`) still glides into
+      // place — fully visible all along (`globals.css`).
+      element.setAttribute(REVEAL_INITIAL_ATTRIBUTE, '')
       return false
     })
     document.documentElement.classList.add(REVEAL_READY_CLASS)

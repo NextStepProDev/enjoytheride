@@ -839,7 +839,11 @@ order is the order); the photo comes in from its own side on a wide screen
 (`data-reveal="from-left|from-right"`, from below on a phone — sideways it
 would widen the page while travelling) and settles from 106% (`.reveal-settle`
 inside the photo's frame), the text a step after; the page ends with a navy
-card to the trips. A number as the eyebrow, the title
+card to the trips. The glide is slow on purpose (1.2 s, 72 px — at 600 ms and
+40 px it was over in a blink and Mateusz saw "no effect"), and a photo on the
+first screen glides too: `ScrollReveal` marks it `data-reveal-initial` and a
+CSS animation moves it while it stays fully visible, so nothing waits for
+JavaScript. Measured frame by frame in Chromium, both cases. A number as the eyebrow, the title
 as `<h2>`, the description plain text: a blank line = a paragraph, a line
 starting with "- " = a point with a sky dot (`textBlocks`, `lib/pageContent.ts`)
 — no new field, no migration. Covered by `tests/integration/whyUs.int.ts`

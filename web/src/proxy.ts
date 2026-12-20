@@ -11,6 +11,12 @@ import { resolveLocaleRoute } from '@/i18n/routing'
  * "drop the /pl prefix" redirect sent it back to `/`, a 308 loop on every
  * Polish page. A visitor sending this header only gets the Polish page under
  * `/pl/…`, whose canonical still points at the address without the prefix.
+ *
+ * ⚠️ The marker is honoured ONLY for `/pl/…`, the address of that second pass
+ * (found 20.12.2026): a server action's `redirect()` makes Next fetch the new
+ * address with the headers of the action request — marker included — and a
+ * blanket "marked, so skip" left `/newsletter/potwierdz?result=confirmed`
+ * unrewritten: a 404 for every Polish visitor after the confirm button.
  */
 const REWRITTEN = 'x-locale-rewritten'
 
@@ -32,8 +38,11 @@ function withLocale(request: NextRequest, locale: string, extra?: string) {
  * away. The decision itself is the pure `resolveLocaleRoute` (tested).
  */
 export function proxy(request: NextRequest) {
-  if (request.headers.has(REWRITTEN)) return NextResponse.next()
-  const route = resolveLocaleRoute(request.nextUrl.pathname)
+  const path = request.nextUrl.pathname
+  if (request.headers.has(REWRITTEN) && (path === '/pl' || path.startsWith('/pl/'))) {
+    return NextResponse.next()
+  }
+  const route = resolveLocaleRoute(path)
   if (route.action === 'next') {
     const locale = request.nextUrl.pathname.split('/')[1] ?? ''
     return NextResponse.next(withLocale(request, locale))

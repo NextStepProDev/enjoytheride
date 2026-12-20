@@ -158,6 +158,11 @@ visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
   "drop /pl" redirect looped. The rewrite marks the request with
   `x-locale-rewritten`. Covered by `tests/integration/routing.int.ts` — run it
   after every Next upgrade.
+  ⚠️ The marker is honoured ONLY for `/pl/…` (the second pass): a server
+  action's `redirect()` makes Next fetch the target with the action request's
+  headers, marker included, and a blanket "marked, skip" gave a 404 on every
+  Polish address after the newsletter's confirm and unsubscribe buttons
+  (found 20.12.2026; English addresses carry a prefix and were fine).
 - **`dynamicParams = false` is NOT used on `[lang]`**: the image build strips
   pages baked without a database (rule 2 below), and with `false` Next answers
   404 for a stripped page instead of rendering it.

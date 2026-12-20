@@ -116,11 +116,6 @@ const pl = {
     termsOfService: 'Regulamin świadczenia usług drogą elektroniczną',
     privacyPolicy: 'Polityka prywatności',
   },
-  privacy: {
-    description:
-      'Kto przetwarza Twoje dane przy zapisie na wyjazd Enjoy the Ride, w jakim celu, jak długo, komu je przekazujemy i jakie masz prawa.',
-    version: 'Wersja z dnia',
-  },
   home: {
     heading: 'Enjoy the Ride',
     lead: 'Obozy i wyjazdy kolarskie po Europie.',

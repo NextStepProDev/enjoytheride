@@ -118,6 +118,35 @@ test('newsletter: the footer form signs up — pending, its clause stored, nothi
   assert.equal(await find(bot), undefined)
 })
 
+test('newsletter: the sign-up confirmation comes from newsletter@ too — and a reply reaches the owner', async () => {
+  const before = { from: process.env.EMAIL_FROM, owner: process.env.ADMIN_NOTIFY_EMAIL }
+  process.env.EMAIL_FROM = 'rezerwacje@enjoy-the-ride.test'
+  process.env.ADMIN_NOTIFY_EMAIL = 'wlascicielka@enjoy-the-ride.test'
+  try {
+    const address = email('nl-sender')
+    const sent = outbox.length
+    await subscribe(payload, address, 'pl', null)
+    const [confirmation] = outbox.slice(sent)
+    assert.ok(confirmation, 'no confirmation email')
+    assert.equal(
+      confirmation.from,
+      'newsletter@enjoy-the-ride.test',
+      'the confirmation left from the bookings address',
+    )
+    // Rule: every email to a person sets replyTo (the sender has no mailbox).
+    assert.equal(confirmation.replyTo, 'wlascicielka@enjoy-the-ride.test', 'a reply goes nowhere')
+  } finally {
+    // `delete`, not `= undefined`: process.env would keep the string "undefined".
+    for (const [key, value] of [
+      ['EMAIL_FROM', before.from],
+      ['ADMIN_NOTIFY_EMAIL', before.owner],
+    ] as const) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+})
+
 test('newsletter: the email links to a BUTTON — opening the link confirms nothing', async () => {
   const address = email('nl-confirm')
   const sent = outbox.length

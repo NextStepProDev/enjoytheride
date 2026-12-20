@@ -81,3 +81,42 @@ export function textLines(value: unknown): string[] {
     .map((line) => line.replace(/^\s*[-–•*]\s*/, '').trim())
     .filter(Boolean)
 }
+
+/** A block of a plain-text description: a paragraph, or a list of points. */
+export type TextBlock = { kind: 'paragraph'; text: string } | { kind: 'list'; items: string[] }
+
+/**
+ * A plain textarea as paragraphs and lists, so Agata can write a reason's
+ * points without a rich-text editor: a blank line starts a new paragraph,
+ * and a line that starts with "-", "–", "•" or "*" and a space is a point
+ * of a list (points in a row form one list; a marker alone is dropped).
+ * Lines of one paragraph keep
+ * their breaks (the page renders them `whitespace-pre-line`).
+ */
+export function textBlocks(value: unknown): TextBlock[] {
+  if (!hasText(value)) return []
+  const blocks: TextBlock[] = []
+  let lines: string[] = []
+  let items: string[] = []
+  const flush = () => {
+    if (lines.length) blocks.push({ kind: 'paragraph', text: lines.join('\n') })
+    if (items.length) blocks.push({ kind: 'list', items })
+    lines = []
+    items = []
+  }
+  for (const raw of value.split(/\r?\n/)) {
+    const line = raw.trim()
+    const point = /^[-–•*](?:\s+(.*))?$/.exec(line)
+    if (!line) {
+      flush()
+    } else if (point) {
+      if (lines.length) flush()
+      if (point[1]?.trim()) items.push(point[1].trim())
+    } else {
+      if (items.length) flush()
+      lines.push(line)
+    }
+  }
+  flush()
+  return blocks
+}

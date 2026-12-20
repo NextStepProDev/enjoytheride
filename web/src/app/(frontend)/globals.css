@@ -299,6 +299,39 @@
   }
 }
 
+/* A band of colour across the whole screen, from inside the page's frame
+   ("Dlaczego z nami?" rows, 20.12.2026): the box-shadow paints the colour out
+   to the screen's edges and `clip-path` cuts it to the band's own height. It
+   adds no width — `100vw` would, by the scrollbar, and scroll the page
+   sideways. */
+.band {
+  background: var(--band);
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+}
+.band-surface {
+  --band: var(--color-surface);
+}
+.band-white {
+  --band: #fff;
+}
+
+/* A photo behind white text (the "Ruszamy?" card): the photo keeps its own
+   colours at the edges and is darkened with ink only where the text stands,
+   plus a soft shadow under the letters. A flat 80% navy over it hid the photo
+   (20.12.2026). The text's contrast over a real photo is checked from a
+   screenshot's pixels, not by the token test. */
+.photo-scrim {
+  background: radial-gradient(
+    ellipse 65% 75% at 50% 50%,
+    color-mix(in srgb, var(--color-ink) 62%, transparent),
+    color-mix(in srgb, var(--color-ink) 22%, transparent)
+  );
+}
+.photo-text :is(h2, p) {
+  text-shadow: 0 1px 14px color-mix(in srgb, var(--color-ink) 55%, transparent);
+}
+
 /* FAQ cards (`components/pages/FaqPage.tsx`, 20.12.2026): a native <details>
    in a card. Closed: `surface`; open: white, a navy edge and a soft shadow.
    The "+" turns into "×" (sky, as the brand's accent) and the answer opens

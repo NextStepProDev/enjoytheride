@@ -1100,11 +1100,21 @@ export interface WhyUsPage {
   reasons?:
     | {
         title?: string | null;
+        /**
+         * Pusta linia = nowy akapit. Linia zaczynająca się od „- ” to punkt listy (kilka takich linii pod sobą = jedna lista).
+         */
         description?: string | null;
+        /**
+         * Powody ze zdjęciem układają się na przemian: zdjęcie po lewej, w następnym po prawej. Zdjęcie jest kadrowane do 4:3 wokół punktu ostrości z biblioteki.
+         */
         image?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Tło karty na końcu strony. Zdjęcie jest przyciemnione tylko pod napisem, żeby był czytelny — najlepiej krajobraz bez ważnych szczegółów na środku. Bez zdjęcia karta jest po prostu granatowa.
+   */
+  ctaPhoto?: (number | null) | Media;
   /**
    * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
    */
@@ -1489,6 +1499,7 @@ export interface WhyUsPageSelect<T extends boolean = true> {
         image?: T;
         id?: T;
       };
+  ctaPhoto?: T;
   metaDescription?: T;
   _status?: T;
   updatedAt?: T;

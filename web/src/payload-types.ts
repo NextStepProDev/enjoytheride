@@ -119,6 +119,7 @@ export interface Config {
     'terms-of-participation': TermsOfParticipation;
     'financial-guarantee': FinancialGuarantee;
     'standard-information-form': StandardInformationForm;
+    'privacy-policy': PrivacyPolicy;
     'terms-of-service': TermsOfService;
     'site-config': SiteConfig;
     'contract-config': ContractConfig;
@@ -132,6 +133,7 @@ export interface Config {
     'terms-of-participation': TermsOfParticipationSelect<false> | TermsOfParticipationSelect<true>;
     'financial-guarantee': FinancialGuaranteeSelect<false> | FinancialGuaranteeSelect<true>;
     'standard-information-form': StandardInformationFormSelect<false> | StandardInformationFormSelect<true>;
+    'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
     'terms-of-service': TermsOfServiceSelect<false> | TermsOfServiceSelect<true>;
     'site-config': SiteConfigSelect<false> | SiteConfigSelect<true>;
     'contract-config': ContractConfigSelect<false> | ContractConfigSelect<true>;
@@ -1341,6 +1343,39 @@ export interface StandardInformationForm {
   createdAt?: string | null;
 }
 /**
+ * Pisze i publikuje właścicielka. Dopóki tekst nie jest wpisany w danym języku, strona pokazuje „w przygotowaniu” i nie trafia do wyszukiwarek. Każda wersja zostaje zapisana.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacy-policy".
+ */
+export interface PrivacyPolicy {
+  id: number;
+  /**
+   * Pokazuje się pod tytułem dokumentu. Zmień przy każdej zmianie treści.
+   */
+  effectiveFrom?: string | null;
+  /**
+   * Wpisz w obu językach (przełącznik u góry). Poprzednie wersje są zapisane w zakładce „Wersje”.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Regulamin świadczenia usług drogą elektroniczną (formularz, maile).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1536,6 +1571,17 @@ export interface FinancialGuaranteeSelect<T extends boolean = true> {
  * via the `definition` "standard-information-form_select".
  */
 export interface StandardInformationFormSelect<T extends boolean = true> {
+  effectiveFrom?: T;
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacy-policy_select".
+ */
+export interface PrivacyPolicySelect<T extends boolean = true> {
   effectiveFrom?: T;
   content?: T;
   updatedAt?: T;

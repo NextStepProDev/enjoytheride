@@ -1,11 +1,11 @@
-import { privacyPolicyPage } from '@/components/pages/PrivacyPolicyPage'
+import { privacyPolicyPage } from '@/components/pages/LegalDocumentPage'
 import { pageRoute } from '@/components/pages/pageRoute'
 
-/** `/en/privacy-policy` — English only; `/polityka-prywatnosci` is the Polish one. */
+/** `/privacy-policy` exists in English only — 404 under the other language (see `pageRoute`). */
 const route = pageRoute(privacyPolicyPage, 'en')
 
-// Dynamic: it names the controller from the panel, and a copy baked before
-// Agata filled in her details would keep saying "being prepared" (ISR, 5 min).
+// Dynamic, unlike the other documents: a legal text must show the moment Agata
+// publishes it, not after the page's 5-minute cache.
 export const dynamic = 'force-dynamic'
 
 export const generateMetadata = route.generateMetadata

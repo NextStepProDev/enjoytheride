@@ -6,6 +6,7 @@ import { hasRichText } from '@/lib/pageContent'
 import { richTextToc } from '@/lib/toc'
 import {
   FINANCIAL_GUARANTEE,
+  PRIVACY_POLICY,
   STANDARD_INFORMATION_FORM,
   TERMS_OF_PARTICIPATION,
   TERMS_OF_SERVICE,
@@ -20,9 +21,10 @@ type DocumentSlug = Extract<
   | 'terms-of-participation'
   | 'financial-guarantee'
   | 'standard-information-form'
+  | 'privacy-policy'
   | 'terms-of-service'
 >
-type DocumentName = Exclude<keyof Dictionary['documents'], 'label' | 'privacyPolicy'>
+type DocumentName = Exclude<keyof Dictionary['documents'], 'label'>
 
 /** "Obowiązuje od 1 stycznia 2027" — the calendar day in Polish time (rule 25). */
 function effectiveDate(lang: Locale, value: string): string {
@@ -85,6 +87,11 @@ export const standardInformationFormPage = legalDocumentPage(
   'standard-information-form',
   STANDARD_INFORMATION_FORM,
   'standardInformationForm',
+)
+export const privacyPolicyPage = legalDocumentPage(
+  'privacy-policy',
+  PRIVACY_POLICY,
+  'privacyPolicy',
 )
 export const termsOfServicePage = legalDocumentPage(
   'terms-of-service',

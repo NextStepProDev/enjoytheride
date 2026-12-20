@@ -7,6 +7,7 @@ import { FaqPage } from './FaqPage'
 import { HomePage } from './HomePage'
 import {
   FinancialGuarantee,
+  PrivacyPolicy,
   StandardInformationForm,
   TermsOfParticipation,
   TermsOfService,
@@ -27,6 +28,7 @@ export const globals: GlobalConfig[] = [
   TermsOfParticipation,
   FinancialGuarantee,
   StandardInformationForm,
+  PrivacyPolicy,
   TermsOfService,
   SiteConfig,
   ContractConfig,

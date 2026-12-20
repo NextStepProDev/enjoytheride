@@ -20,7 +20,7 @@ test('/pl redirects permanently to the address without the prefix', async () => 
 })
 
 test("a request that inherits the rewrite marker is still rewritten — a server action's redirect copies the headers", async () => {
-  // Found 19.12.2026: after "Potwierdź" on the newsletter page the Polish
+  // Found 20.12.2026: after "Potwierdź" on the newsletter page the Polish
   // visitor saw a 404 — the action redirects to an address without a prefix,
   // Next fetches it with the action request's headers (the proxy had marked
   // that one as rewritten), and the proxy let it through unrewritten.

@@ -13,7 +13,7 @@ import { resolveLocaleRoute } from '@/i18n/routing'
  * `/pl/…`, whose canonical still points at the address without the prefix.
  *
  * ⚠️ The marker is honoured ONLY for `/pl/…`, the address of that second pass
- * (found 19.12.2026): a server action's `redirect()` makes Next fetch the new
+ * (found 20.12.2026): a server action's `redirect()` makes Next fetch the new
  * address with the headers of the action request — marker included — and a
  * blanket "marked, so skip" left `/newsletter/potwierdz?result=confirmed`
  * unrewritten: a 404 for every Polish visitor after the confirm button.

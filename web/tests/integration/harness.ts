@@ -69,7 +69,10 @@ export function cleanup(fn: Cleanup) {
  * Call it BEFORE registering any restore: cleanups run in reverse, so this
  * runs after them — and a restore is itself a save that writes a version.
  */
-export function dropVersionsSince(globalSlug: 'home-page' | 'about-page', since: string) {
+export function dropVersionsSince(
+  globalSlug: 'home-page' | 'about-page' | 'faq-page',
+  since: string,
+) {
   cleanup(async () => {
     await payload.db.deleteVersions({
       globalSlug,

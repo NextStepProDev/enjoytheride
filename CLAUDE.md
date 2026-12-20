@@ -811,6 +811,19 @@ the header's logo); a card whose link is its stretched title gets
 `press-card` (`TripCard`). The rule beats Tailwind's `transition-*`,
 `duration-*` and `ease-*` on clickables: change timings there.
 
+**FAQ as cards** (20.12.2026, `components/pages/FaqPage.tsx`, `.faq-card` in
+`globals.css`): a native `<details>` per question (answers in the HTML, no
+script — rule 8), numbered, the first one open, a "+" that turns into "×";
+beside the heading a navy card leads to the contact form. `ContentPage` got an
+optional `side` for it: two columns on a wide screen (the heading, intro and
+card stay in view on the left), heading → list → card on a phone. The heading
+is the SAME `<h1>` with `HandUnderlined` in every layout — it was tuned for
+long and must not be redrawn. The answer opens smoothly only where `height:
+auto` can be animated (`::details-content`, `interpolate-size`); elsewhere at
+once. Covered by `tests/integration/faq.int.ts` (through the panel's preview —
+the page is ISR). Known edge: a very long intro makes the sticky left column
+taller than the screen — its card is then reached at the end of the list.
+
 **Reveal on scroll** (19.12.2026): an element with `data-reveal` fades in,
 16 px up, once it comes on screen, ONCE; a row coming in together follows
 one another (`components/ScrollReveal.tsx`, `lib/reveal.ts`, the rule at the

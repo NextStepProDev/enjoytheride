@@ -1,5 +1,9 @@
+import Link from 'next/link'
+
+import type { Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { RichText } from '@/components/RichText'
+import { contactHref } from '@/lib/contactForm'
 import { getPageContent } from '@/lib/content'
 import { filledRows } from '@/lib/pageContent'
 import { FAQ } from '@/lib/seo'
@@ -8,8 +12,11 @@ import { ContentPage, headingOr } from './ContentPage'
 import { contentMetadata, type PageDefinition } from './pageRoute'
 
 /**
- * FAQ — the `faq-page` global. `<details>`: the answers are in the HTML
- * whether opened or not (rule 8), with no script.
+ * FAQ — the `faq-page` global. Each question is a card over `<details>`: the
+ * answers are in the HTML whether opened or not (rule 8), with no script, and
+ * the keyboard and screen readers get the native behaviour. The look is in
+ * `.faq-card` (`globals.css`). A card beside the heading leads a visitor whose
+ * question is not here to the contact form.
  */
 export const faqPage: PageDefinition = {
   preview: 'faq-page',
@@ -30,18 +37,47 @@ export const faqPage: PageDefinition = {
         heading={headingOr(page?.heading, getDictionary(lang).pages.faqTitle)}
         intro={page?.intro}
         empty={questions.length === 0}
+        side={<AskCard lang={lang} />}
       >
-        <div className="mt-10 divide-y divide-line border-y border-line">
-          {questions.map((item) => (
-            <details key={item.id} className="py-1">
-              <summary className="cursor-pointer py-3 font-display text-xl leading-snug font-semibold">
-                {item.question}
-              </summary>
-              {item.answer && <RichText data={item.answer} className="rich-text mt-3" />}
-            </details>
+        <ul className="flex flex-col gap-3">
+          {questions.map((item, index) => (
+            <li key={item.id}>
+              {/* The first one is open: it shows what a card does. */}
+              <details className="faq-card" open={index === 0}>
+                <summary className="flex min-h-14 cursor-pointer items-center gap-4 px-5 py-4 sm:gap-5 sm:py-5">
+                  <span className="eyebrow w-6 flex-none text-accent">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="flex-1 font-display text-lg leading-snug font-semibold sm:text-xl">
+                    {item.question}
+                  </span>
+                  <span className="faq-plus" aria-hidden="true" />
+                </summary>
+                {item.answer && (
+                  <RichText
+                    data={item.answer}
+                    className="rich-text px-5 pb-6 text-muted sm:pr-6 sm:pl-[3.75rem]"
+                  />
+                )}
+              </details>
+            </li>
           ))}
-        </div>
+        </ul>
       </ContentPage>
     )
   },
+}
+
+/** "Your question is missing?" — a navy card with the way to the contact form. */
+function AskCard({ lang }: { lang: Locale }) {
+  const t = getDictionary(lang).pages
+  return (
+    <div className="rounded-card bg-accent p-6 text-on-ink">
+      <h2 className="text-[22px] leading-tight text-white">{t.faqAskTitle}</h2>
+      <p className="mt-3 text-on-ink-muted">{t.faqAskLead}</p>
+      <Link href={contactHref(lang)} className="btn-sky mt-5">
+        {t.faqAskButton}
+      </Link>
+    </div>
+  )
 }

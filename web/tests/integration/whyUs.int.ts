@@ -80,18 +80,16 @@ test('why us: bands in turn, photos take turns among the rows that have one, "- 
     rows.map((row) => /^[^"]*\bband-(surface|white)\b/.exec(row)?.[1]),
     ['surface', 'white', 'surface', 'white'],
   )
-  // Numbered, and the "- " lines are points of a list.
-  for (const number of ['01', '02', '03', '04']) {
-    assert.ok(html.includes(`>${number}</span>`), `reason ${number} is not numbered`)
-  }
+  // No numbers over the reasons (dropped 20.12.2026), and the "- " lines are
+  // points of a list.
+  assert.ok(!main.includes('why-number'), 'the reasons are numbered')
   assert.match(rows[0]!, /<ul[^>]*>\s*<li[^>]*>[\s\S]*?punkt A[\s\S]*?punkt B/, 'no list')
   assert.ok(!rows[0]!.includes('- punkt'), 'the dash stayed in the text')
   assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, 'exactly one <h1> (rule 10)')
-  // The photo comes in from its own side, the text after it.
-  assert.match(rows[0]!, /data-reveal="from-left"/, 'the left photo does not come from the left')
-  assert.match(rows[1]!, /data-reveal="from-right"/, 'the right photo does not come from the right')
-  // Large outlined numbers, and the page ends with a way to the trips.
-  assert.match(rows[0]!, /class="why-number[^"]*"[^>]*>01<\/span>/, 'no large number')
+  // No animation on this page (decided 20.12.2026): a fade-in read as the
+  // photo turning pale, then normal — everything is simply there.
+  assert.ok(!main.includes('data-reveal'), 'the page fades or slides something in')
+  // The page ends with a way to the trips.
   assert.match(
     main,
     /<a[^>]*href="\/wyjazdy"[^>]*>Zobacz wyjazdy<\/a>/,

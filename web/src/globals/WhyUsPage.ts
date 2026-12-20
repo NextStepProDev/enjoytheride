@@ -47,6 +47,20 @@ export const WhyUsPage: GlobalConfig = draftablePage('why-us-page', {
         },
       ],
     },
+    {
+      // Behind the "Ruszamy?" card at the end of the page, darkened only where
+      // its white text stands (`.photo-scrim`, `components/pages/WhyUsPage.tsx`).
+      name: 'ctaPhoto',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Zdjęcie pod „Ruszamy?” (opcjonalnie)',
+      admin: {
+        description:
+          'Tło karty na końcu strony. Zdjęcie jest przyciemnione tylko pod napisem, żeby ' +
+          'był czytelny — najlepiej krajobraz bez ważnych szczegółów na środku. Bez zdjęcia ' +
+          'karta jest po prostu granatowa.',
+      },
+    },
     metaDescriptionField,
   ],
 })

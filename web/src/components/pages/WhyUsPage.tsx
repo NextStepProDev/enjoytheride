@@ -22,11 +22,12 @@ import { contentMetadata, type PageDefinition } from './pageRoute'
  *
  * The description is plain text: a blank line starts a paragraph, a line
  * starting with "- " is a point (`textBlocks`) — no rich-text editor needed.
- * A row's content rises into view on scrolling (`data-reveal` inside the
- * band — on the band itself the moving band would open a gap above it): the
- * photo from its own side on a wide screen, settling from a slight zoom, the
- * text a moment after. Each reason carries a large outlined number
- * (`.why-number`), and the page ends with a navy card leading to the trips.
+ * No animation (decided 20.12.2026): a sideways glide, then a fade-in were
+ * tried and dropped — the photo read as pale, then normal, and the glide
+ * juddered while photos loaded. Everything is simply there, as on the other
+ * pages. The page ends with a card leading to the trips — over a photo from
+ * the panel (`ctaPhoto`), or plain navy without one (a large outlined number
+ * over each reason was tried and dropped, 20.12.2026).
  */
 export const whyUsPage: PageDefinition = {
   preview: 'why-us-page',
@@ -42,6 +43,7 @@ export const whyUsPage: PageDefinition = {
     const page = await getPageContent('why-us-page', lang, draft)
     const reasons = filledRows(page?.reasons, ['title'])
     const t = getDictionary(lang).pages
+    const ctaPhoto = page?.ctaPhoto && typeof page.ctaPhoto !== 'number' ? page.ctaPhoto : null
     // Which side each photo goes: counted over the rows that have one.
     let photos = 0
     const sides = reasons.map((reason) =>
@@ -51,6 +53,8 @@ export const whyUsPage: PageDefinition = {
           : 'left'
         : null,
     )
+    // The first photo is on the first screen: it loads first.
+    const firstPhoto = sides.findIndex((side) => side !== null)
     return (
       <ContentPage
         lang={lang}
@@ -74,29 +78,19 @@ export const whyUsPage: PageDefinition = {
                   }
                 >
                   {photo && (
-                    <div
-                      data-reveal={right ? 'from-right' : 'from-left'}
-                      className={right ? 'lg:order-2' : undefined}
-                    >
+                    <div className={right ? 'lg:order-2' : undefined}>
                       <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-placeholder">
-                        <div className="reveal-settle absolute inset-0">
-                          <CoverImage
-                            media={photo}
-                            size="original"
-                            sizes="(min-width: 80rem) 37rem, (min-width: 64rem) 45vw, 100vw"
-                          />
-                        </div>
+                        <CoverImage
+                          media={photo}
+                          size="original"
+                          sizes="(min-width: 80rem) 37rem, (min-width: 64rem) 45vw, 100vw"
+                          priority={index === firstPhoto}
+                        />
                       </div>
                     </div>
                   )}
-                  <div data-reveal="" className={photo ? 'max-w-xl' : 'max-w-2xl'}>
-                    {/* The order is in the DOM already; the number is decoration. */}
-                    <span aria-hidden="true" className="why-number block">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <h2 className="mt-4 text-[28px] leading-[1.1] sm:text-[36px]">
-                      {reason.title}
-                    </h2>
+                  <div className={photo ? 'max-w-xl' : 'max-w-2xl'}>
+                    <h2 className="text-[28px] leading-[1.1] sm:text-[36px]">{reason.title}</h2>
                     {textBlocks(reason.description).map((block, at) =>
                       block.kind === 'paragraph' ? (
                         <p
@@ -126,17 +120,32 @@ export const whyUsPage: PageDefinition = {
           })}
         </ul>
         {reasons.length > 0 && (
-          <div
-            data-reveal=""
-            className="mt-16 rounded-card bg-accent px-6 py-14 text-center sm:mt-24 sm:px-12 sm:py-20"
-          >
-            <h2 className="text-[34px] leading-tight text-white sm:text-[48px]">
-              {t.whyUsCtaTitle}
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-[18px] text-on-ink-muted">{t.whyUsCtaLead}</p>
-            <Link href={localePath(lang, TRIPS[lang])} className="btn-sky mt-8">
-              {t.whyUsCtaButton}
-            </Link>
+          <div className="relative mt-16 overflow-hidden rounded-card bg-accent px-6 py-14 text-center sm:mt-24 sm:px-12 sm:py-20">
+            {ctaPhoto && (
+              <>
+                <CoverImage
+                  media={ctaPhoto}
+                  size="original"
+                  sizes="(min-width: 80rem) 78rem, 100vw"
+                />
+                {/* The photo in its own colours, darkened only where the text is
+                    (`.photo-scrim`): 80% navy over it read as blue blotches. */}
+                <span aria-hidden="true" className="photo-scrim absolute inset-0" />
+              </>
+            )}
+            <div className={ctaPhoto ? 'relative photo-text' : 'relative'}>
+              <h2 className="text-[34px] leading-tight text-white sm:text-[48px]">
+                {t.whyUsCtaTitle}
+              </h2>
+              <p
+                className={`mx-auto mt-4 max-w-xl text-[18px] ${ctaPhoto ? 'text-white' : 'text-on-ink-muted'}`}
+              >
+                {t.whyUsCtaLead}
+              </p>
+              <Link href={localePath(lang, TRIPS[lang])} className="btn-sky mt-8">
+                {t.whyUsCtaButton}
+              </Link>
+            </div>
           </div>
         )}
       </ContentPage>

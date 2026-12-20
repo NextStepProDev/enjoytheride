@@ -830,30 +830,29 @@ taking turns on a wide screen — the sides counted over the rows WITH a photo,
 so a reason without one never breaks the zigzag. Each row is a band across the
 whole screen, light blue (`surface`) and white in turn (`.band` in
 `globals.css`: a box-shadow paints it to the edges, `clip-path` cuts it to the
-row — `100vw` would add the scrollbar's width and scroll the page sideways);
-`data-reveal` sits INSIDE the band, as a moving band would open a gap. The
-photo is cropped to 4:3 around its focal point, no frame or shadow (a sky
-block behind it was tried and dropped, 20.12.2026). Premium touches (same day):
-a large outlined number per reason (`.why-number`, `aria-hidden` — the DOM
-order is the order); the photo comes in from its own side on a wide screen
-(`data-reveal="from-left|from-right"`, from below on a phone — sideways it
-would widen the page while travelling) and settles from 106% (`.reveal-settle`
-inside the photo's frame), the text a step after; the page ends with a navy
-card to the trips. The glide is slow on purpose (1.2 s, 72 px — at 600 ms and
-40 px it was over in a blink and Mateusz saw "no effect"), and a photo on the
-first screen glides too: `ScrollReveal` marks it `data-reveal-initial` and a
-CSS animation moves it while it stays fully visible, so nothing waits for
-JavaScript. Measured frame by frame in Chromium, both cases. A number as the eyebrow, the title
-as `<h2>`, the description plain text: a blank line = a paragraph, a line
-starting with "- " = a point with a sky dot (`textBlocks`, `lib/pageContent.ts`)
-— no new field, no migration. Covered by `tests/integration/whyUs.int.ts`
+row — `100vw` would add the scrollbar's width and scroll the page sideways).
+The photo is cropped to 4:3 around its focal point, no frame or shadow (a sky
+block behind it was tried and dropped, 20.12.2026); the first one loads with
+`priority`. The title as `<h2>` (a large outlined number over it was tried
+and dropped, 20.12.2026), the description plain text:
+a blank line = a paragraph, a line starting with "- " = a point with a sky dot
+(`textBlocks`, `lib/pageContent.ts`) — no new field, no migration. The page
+ends with a card to the trips, over an optional photo (`ctaPhoto`, chosen in
+the panel) darkened with ink only where the text stands (`.photo-scrim`, a
+radial gradient, and a text shadow on the heading and line — a flat 80% navy
+hid the photo); without a photo it is plain navy. **No animation on this page** (decided
+20.12.2026, Mateusz): a sideways glide with a zoom juddered and a fade-in read
+as the photo going pale, then normal. Lesson from measuring it: judge motion
+on a PRODUCTION build with the image cache warm — the dev server optimises
+photos on demand while you scroll, and a Chrome trace there dropped 8 frames
+in a row even for a plain fade. Covered by `tests/integration/whyUs.int.ts`
 (through the preview; read the HTML only up to `</main>` — after it Next
 repeats the whole tree in the page's data).
 
 **Reveal on scroll** (19.12.2026): an element with `data-reveal` fades in,
 16 px up, once it comes on screen, ONCE; a row coming in together follows
 one another (`components/ScrollReveal.tsx`, `lib/reveal.ts`, the rule at the
-end of `globals.css`). Sparingly: the home page's sections, the trip list, the "Dlaczego z nami?" rows,
+end of `globals.css`). Sparingly: the home page's sections, the trip list,
 a trip's programme and photos — never documents, forms, the FAQ or the
 first screen. Nothing is hidden by the HTML: the CSS hides only under
 `<html class="reveal-ready">`, set by the script AFTER it has marked what

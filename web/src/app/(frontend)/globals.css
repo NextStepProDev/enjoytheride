@@ -316,22 +316,20 @@
   --band: #fff;
 }
 
-/* The large outlined number of a "Dlaczego z nami?" reason: the heading face
-   at its widest, drawn as a thin navy outline — decoration, so contrast rules
-   for text do not apply (the number is `aria-hidden`). */
-.why-number {
-  font-family: var(--font-display);
-  font-stretch: 125%;
-  font-size: 4.5rem;
-  font-weight: 700;
-  line-height: 0.85;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-accent);
+/* A photo behind white text (the "Ruszamy?" card): the photo keeps its own
+   colours at the edges and is darkened with ink only where the text stands,
+   plus a soft shadow under the letters. A flat 80% navy over it hid the photo
+   (20.12.2026). The text's contrast over a real photo is checked from a
+   screenshot's pixels, not by the token test. */
+.photo-scrim {
+  background: radial-gradient(
+    ellipse 65% 75% at 50% 50%,
+    color-mix(in srgb, var(--color-ink) 62%, transparent),
+    color-mix(in srgb, var(--color-ink) 22%, transparent)
+  );
 }
-@media (min-width: 40rem) {
-  .why-number {
-    font-size: 6.5rem;
-  }
+.photo-text :is(h2, p) {
+  text-shadow: 0 1px 14px color-mix(in srgb, var(--color-ink) 55%, transparent);
 }
 
 /* FAQ cards (`components/pages/FaqPage.tsx`, 20.12.2026): a native <details>
@@ -434,77 +432,15 @@
   opacity: 0;
   translate: 0 16px;
 }
-/* From the side instead of from below ("Dlaczego z nami?" photos: each from
-   its own side). Wide screens only — on a phone a photo moved sideways would
-   widen the page while it travels. A photo inside `.reveal-settle` also
-   settles from a slight zoom; its frame clips it. */
-@media (min-width: 64rem) {
-  /* Slower and longer than the rise from below: a photo gliding in is the
-     effect itself, so it must be seen (at 600 ms it was over in a blink). */
-  [data-reveal='from-left'],
-  [data-reveal='from-right'] {
-    transition:
-      opacity 900ms ease-out,
-      translate 1200ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .reveal-ready [data-reveal='from-left']:not([data-revealed]) {
-    translate: -72px 0;
-  }
-  .reveal-ready [data-reveal='from-right']:not([data-revealed]) {
-    translate: 72px 0;
-  }
-  /* A photo on screen from the start is never hidden (the first screen does
-     not wait for JavaScript) — it only glides the same way, fully visible. */
-  [data-reveal='from-left'][data-reveal-initial] {
-    animation: reveal-glide-left 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  [data-reveal='from-right'][data-reveal-initial] {
-    animation: reveal-glide-right 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  [data-reveal-initial] .reveal-settle {
-    animation: reveal-settle 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-}
-@keyframes reveal-glide-left {
-  from {
-    translate: -72px 0;
-  }
-}
-@keyframes reveal-glide-right {
-  from {
-    translate: 72px 0;
-  }
-}
-@keyframes reveal-settle {
-  from {
-    scale: 1.06;
-  }
-}
-.reveal-settle {
-  transition: scale 1600ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.reveal-ready [data-reveal]:not([data-revealed]) .reveal-settle {
-  scale: 1.06;
-}
 @media (prefers-reduced-motion: reduce) {
   .reveal-ready [data-reveal]:not([data-revealed]) {
     opacity: 1;
     translate: none;
-  }
-  .reveal-ready [data-reveal]:not([data-revealed]) .reveal-settle {
-    scale: none;
-  }
-  [data-reveal-initial],
-  [data-reveal-initial] .reveal-settle {
-    animation: none;
   }
 }
 @media print {
   .reveal-ready [data-reveal]:not([data-revealed]) {
     opacity: 1;
     translate: none;
-  }
-  .reveal-ready [data-reveal]:not([data-revealed]) .reveal-settle {
-    scale: none;
   }
 }

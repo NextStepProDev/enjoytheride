@@ -19,6 +19,22 @@ test('/pl redirects permanently to the address without the prefix', async () => 
   assert.equal(new URL(response.headers.get('location')!, 'http://x').pathname, '/')
 })
 
+test("a request that inherits the rewrite marker is still rewritten — a server action's redirect copies the headers", async () => {
+  // Found 19.12.2026: after "Potwierdź" on the newsletter page the Polish
+  // visitor saw a 404 — the action redirects to an address without a prefix,
+  // Next fetches it with the action request's headers (the proxy had marked
+  // that one as rewritten), and the proxy let it through unrewritten.
+  for (const path of ['/faq', '/newsletter/potwierdz?result=confirmed', '/kontakt']) {
+    const response = await http(path, { headers: { 'x-locale-rewritten': '1' } })
+    assert.equal(response.status, 200, `${path} with the marker: ${response.status}`)
+  }
+  // The marker's own job stays: the SECOND pass sees /pl/… and must not redirect.
+  const second = await http('/pl/faq', { headers: { 'x-locale-rewritten': '1' } })
+  assert.equal(second.status, 200, '/pl/faq with the marker must be served, not redirected')
+  // Without it, /pl/… is still redirected away.
+  assert.equal((await http('/pl/faq')).status, 308)
+})
+
 test('each page carries its hreflang pair', async () => {
   const html = await (await http('/en')).text()
   assert.match(html, /hrefLang="pl"|hreflang="pl"/i)

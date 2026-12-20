@@ -5,8 +5,8 @@ import sharp from 'sharp'
 import { cleanup, dropVersionsSince, http, makeAdmin, payload, tag, test } from './harness'
 
 /**
- * "Dlaczego z nami?" (20.12.2026): each reason a row, the photo and the text
- * taking turns among the rows WITH a photo, a reason without one a light card,
+ * "Dlaczego z nami?" (20.12.2026): each reason a band, light blue and white in
+ * turn, the photo and the text taking turns among the rows WITH a photo,
  * points of a list from "- " lines. The page is ISR, so its HTML is read
  * through the panel's preview; a draft save writes only a version, so the
  * published page is never touched.
@@ -57,7 +57,7 @@ async function preview(reasons: { title: string; description: string; image: num
   ).text()
 }
 
-test('why us: rows take turns among the photos, a reason without one is a card, "- " lines a list', async () => {
+test('why us: bands in turn, photos take turns among the rows that have one, "- " lines a list', async () => {
   const [one, two, three] = [await makePhoto('a'), await makePhoto('b'), await makePhoto('c')]
   const html = await preview([
     { title: `Pierwszy ${tag}`, description: 'Akapit.\n- punkt A\n- punkt B', image: one },
@@ -69,13 +69,17 @@ test('why us: rows take turns among the photos, a reason without one is a card, 
   // after it Next appends the page's data, the whole tree again, which gave
   // the last row every class of the others.
   const main = html.slice(0, html.indexOf('</main>'))
-  const rows = main.split(/<li [^>]*data-reveal=""/).slice(1)
+  const rows = main.split(/<li [^>]*class="band /).slice(1)
   assert.equal(rows.length, 4, 'a row per reason')
   const side = (row: string) =>
     !row.includes('<img') ? 'none' : row.includes('lg:order-2') ? 'right' : 'left'
   // The reason without a photo does not break the zigzag: left, right, -, left.
   assert.deepEqual(rows.map(side), ['left', 'right', 'none', 'left'])
-  assert.ok(rows[2]!.includes('bg-surface'), 'a reason without a photo is not a card')
+  // Bands across the screen, light blue and white in turn — whatever the photos.
+  assert.deepEqual(
+    rows.map((row) => /^[^"]*\bband-(surface|white)\b/.exec(row)?.[1]),
+    ['surface', 'white', 'surface', 'white'],
+  )
   // Numbered, and the "- " lines are points of a list.
   for (const number of ['01', '02', '03', '04']) {
     assert.ok(html.includes(`>${number}</span>`), `reason ${number} is not numbered`)

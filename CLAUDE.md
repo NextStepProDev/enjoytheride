@@ -827,9 +827,13 @@ taller than the screen — its card is then reached at the end of the list.
 **"Dlaczego z nami?" as alternating rows** (20.12.2026, after Boneshakers'
 page, `components/pages/WhyUsPage.tsx`): each reason a row, photo and text
 taking turns on a wide screen — the sides counted over the rows WITH a photo,
-so a reason without one never breaks the zigzag; it is a `surface` card
-instead. The photo is cropped to 4:3 around its focal point over a sky block
-set off behind it (mirrored on the right). A number as the eyebrow, the title
+so a reason without one never breaks the zigzag. Each row is a band across the
+whole screen, light blue (`surface`) and white in turn (`.band` in
+`globals.css`: a box-shadow paints it to the edges, `clip-path` cuts it to the
+row — `100vw` would add the scrollbar's width and scroll the page sideways);
+`data-reveal` sits INSIDE the band, as a moving band would open a gap. The
+photo is cropped to 4:3 around its focal point, no frame or shadow (a sky
+block behind it was tried and dropped, 20.12.2026). A number as the eyebrow, the title
 as `<h2>`, the description plain text: a blank line = a paragraph, a line
 starting with "- " = a point with a sky dot (`textBlocks`, `lib/pageContent.ts`)
 — no new field, no migration. Covered by `tests/integration/whyUs.int.ts`

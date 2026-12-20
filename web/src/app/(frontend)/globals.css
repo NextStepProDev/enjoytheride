@@ -299,6 +299,23 @@
   }
 }
 
+/* A band of colour across the whole screen, from inside the page's frame
+   ("Dlaczego z nami?" rows, 20.12.2026): the box-shadow paints the colour out
+   to the screen's edges and `clip-path` cuts it to the band's own height. It
+   adds no width — `100vw` would, by the scrollbar, and scroll the page
+   sideways. */
+.band {
+  background: var(--band);
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+}
+.band-surface {
+  --band: var(--color-surface);
+}
+.band-white {
+  --band: #fff;
+}
+
 /* FAQ cards (`components/pages/FaqPage.tsx`, 20.12.2026): a native <details>
    in a card. Closed: `surface`; open: white, a navy edge and a soft shadow.
    The "+" turns into "×" (sky, as the brand's accent) and the answer opens

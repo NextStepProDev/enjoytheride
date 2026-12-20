@@ -833,7 +833,13 @@ whole screen, light blue (`surface`) and white in turn (`.band` in
 row — `100vw` would add the scrollbar's width and scroll the page sideways);
 `data-reveal` sits INSIDE the band, as a moving band would open a gap. The
 photo is cropped to 4:3 around its focal point, no frame or shadow (a sky
-block behind it was tried and dropped, 20.12.2026). A number as the eyebrow, the title
+block behind it was tried and dropped, 20.12.2026). Premium touches (same day):
+a large outlined number per reason (`.why-number`, `aria-hidden` — the DOM
+order is the order); the photo comes in from its own side on a wide screen
+(`data-reveal="from-left|from-right"`, from below on a phone — sideways it
+would widen the page while travelling) and settles from 106% (`.reveal-settle`
+inside the photo's frame), the text a step after; the page ends with a navy
+card to the trips. A number as the eyebrow, the title
 as `<h2>`, the description plain text: a blank line = a paragraph, a line
 starting with "- " = a point with a sky dot (`textBlocks`, `lib/pageContent.ts`)
 — no new field, no migration. Covered by `tests/integration/whyUs.int.ts`

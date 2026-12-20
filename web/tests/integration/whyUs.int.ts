@@ -87,4 +87,14 @@ test('why us: bands in turn, photos take turns among the rows that have one, "- 
   assert.match(rows[0]!, /<ul[^>]*>\s*<li[^>]*>[\s\S]*?punkt A[\s\S]*?punkt B/, 'no list')
   assert.ok(!rows[0]!.includes('- punkt'), 'the dash stayed in the text')
   assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, 'exactly one <h1> (rule 10)')
+  // The photo comes in from its own side, the text after it.
+  assert.match(rows[0]!, /data-reveal="from-left"/, 'the left photo does not come from the left')
+  assert.match(rows[1]!, /data-reveal="from-right"/, 'the right photo does not come from the right')
+  // Large outlined numbers, and the page ends with a way to the trips.
+  assert.match(rows[0]!, /class="why-number[^"]*"[^>]*>01<\/span>/, 'no large number')
+  assert.match(
+    main,
+    /<a[^>]*href="\/wyjazdy"[^>]*>Zobacz wyjazdy<\/a>/,
+    'no way to the trips at the end',
+  )
 })

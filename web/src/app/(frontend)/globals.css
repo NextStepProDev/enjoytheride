@@ -316,6 +316,24 @@
   --band: #fff;
 }
 
+/* The large outlined number of a "Dlaczego z nami?" reason: the heading face
+   at its widest, drawn as a thin navy outline — decoration, so contrast rules
+   for text do not apply (the number is `aria-hidden`). */
+.why-number {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-accent);
+}
+@media (min-width: 40rem) {
+  .why-number {
+    font-size: 6.5rem;
+  }
+}
+
 /* FAQ cards (`components/pages/FaqPage.tsx`, 20.12.2026): a native <details>
    in a card. Closed: `surface`; open: white, a navy edge and a soft shadow.
    The "+" turns into "×" (sky, as the brand's accent) and the answer opens
@@ -416,15 +434,39 @@
   opacity: 0;
   translate: 0 16px;
 }
+/* From the side instead of from below ("Dlaczego z nami?" photos: each from
+   its own side). Wide screens only — on a phone a photo moved sideways would
+   widen the page while it travels. A photo inside `.reveal-settle` also
+   settles from a slight zoom; its frame clips it. */
+@media (min-width: 64rem) {
+  .reveal-ready [data-reveal='from-left']:not([data-revealed]) {
+    translate: -40px 0;
+  }
+  .reveal-ready [data-reveal='from-right']:not([data-revealed]) {
+    translate: 40px 0;
+  }
+}
+.reveal-settle {
+  transition: scale 1400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal-ready [data-reveal]:not([data-revealed]) .reveal-settle {
+  scale: 1.06;
+}
 @media (prefers-reduced-motion: reduce) {
   .reveal-ready [data-reveal]:not([data-revealed]) {
     opacity: 1;
     translate: none;
+  }
+  .reveal-ready [data-reveal]:not([data-revealed]) .reveal-settle {
+    scale: none;
   }
 }
 @media print {
   .reveal-ready [data-reveal]:not([data-revealed]) {
     opacity: 1;
     translate: none;
+  }
+  .reveal-ready [data-reveal]:not([data-revealed]) .reveal-settle {
+    scale: none;
   }
 }

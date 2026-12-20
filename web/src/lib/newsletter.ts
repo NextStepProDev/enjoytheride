@@ -5,6 +5,7 @@ import type { Payload, PayloadHandler } from 'payload'
 import { localePath, type Locale } from '@/i18n/config'
 import { newsletterConsentForStorage, type Controller } from '@/lib/consent'
 import { publicUrl } from '@/lib/email/links'
+import { newsletterSender } from '@/lib/email/senders'
 import { newsletterConfirmEmail } from '@/lib/email/templates'
 import { NEWSLETTER_CONFIRM, NEWSLETTER_UNSUBSCRIBE } from '@/lib/seo'
 import type { Newsletter } from '@/payload-types'
@@ -128,8 +129,16 @@ export async function subscribe(
   // Marked as sent only AFTER the email went out: a failed send shows the
   // visitor an error, and their retry must not be swallowed by the pause above.
   const message = newsletterConfirmEmail(lang, { url: confirmUrl(lang, token) })
+  // From `newsletter@`, like the newsletter itself (`lib/email/senders.ts`):
+  // the sign-up confirmation is the newsletter's first email, and it left
+  // from the bookings address (seen 20.12.2026).
+  const sender = newsletterSender()
+  // The sender has no mailbox: a reply goes to the owner (CLAUDE.md, "Emails").
+  const replyTo = process.env.ADMIN_NOTIFY_EMAIL?.trim()
   await payload.sendEmail({
     to: email,
+    ...(sender ? { from: { address: sender.address, name: sender.name } } : {}),
+    ...(replyTo ? { replyTo } : {}),
     subject: message.subject,
     html: message.html,
     text: message.text,

@@ -640,6 +640,12 @@ Carried over from `abcwspinania` (its rule number in brackets):
     - **The footer form has the honeypot only**, not the signed render time:
       it sits on ISR pages, whose stamp could be signed with another
       secret — a person dropped in silence. Rate limit: `actionAllowed()`.
+    - **The sign-up confirmation is from `newsletter@` too**, with `replyTo` =
+      the owner (`subscribe()` in `lib/newsletter.ts`; it left from the bookings
+      address until 20.12.2026 — only the broadcasts had the own sender).
+      Every email the site sends to a person picks its sender on purpose:
+      bookings `EMAIL_FROM`, the contact form's notice `kontakt@`, the
+      newsletter and its confirmation `newsletter@` (`lib/email/senders.ts`).
     - **Sent as the third audience of "Wysyłki"** from `newsletter@`
       (`NEWSLETTER_FROM`, default `newsletter@` + the domain of `EMAIL_FROM`),
       so spam reports do not weigh on booking emails. Each email: an

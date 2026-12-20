@@ -6,6 +6,7 @@ import {
   focalPosition,
   hasRichText,
   hasText,
+  textBlocks,
   textLines,
   webUrl,
 } from '@/lib/pageContent'
@@ -75,4 +76,32 @@ test('a one-item-per-line field becomes a list without blanks or pasted bullets'
   assert.deepEqual(textLines(null), [])
   // A hyphen inside an item stays.
   assert.deepEqual(textLines('Transfer Wenecja-Corvara'), ['Transfer Wenecja-Corvara'])
+})
+
+test('a description becomes paragraphs and lists — a blank line splits, "- " makes a point', () => {
+  assert.deepEqual(textBlocks(null), [])
+  assert.deepEqual(textBlocks('   \n  '), [])
+  assert.deepEqual(textBlocks('Jedno zdanie.'), [{ kind: 'paragraph', text: 'Jedno zdanie.' }])
+  assert.deepEqual(
+    textBlocks(
+      'Pierwszy akapit,\ndruga linia.\n\nDrugi akapit.\n- punkt jeden\n– punkt dwa\n• trzy\n\nKoniec.',
+    ),
+    [
+      { kind: 'paragraph', text: 'Pierwszy akapit,\ndruga linia.' },
+      { kind: 'paragraph', text: 'Drugi akapit.' },
+      { kind: 'list', items: ['punkt jeden', 'punkt dwa', 'trzy'] },
+      { kind: 'paragraph', text: 'Koniec.' },
+    ],
+  )
+  // Windows line ends, a list straight after a heading line, and a dash with no
+  // space (a word like "-10%") is not a point.
+  assert.deepEqual(textBlocks('* a\r\n* b\r\n-10% taniej'), [
+    { kind: 'list', items: ['a', 'b'] },
+    { kind: 'paragraph', text: '-10% taniej' },
+  ])
+  // A marker left alone (an empty point) is dropped, not shown as "-".
+  assert.deepEqual(textBlocks('Tekst.\n-\n- punkt\n•'), [
+    { kind: 'paragraph', text: 'Tekst.' },
+    { kind: 'list', items: ['punkt'] },
+  ])
 })

@@ -70,7 +70,7 @@ export function cleanup(fn: Cleanup) {
  * runs after them — and a restore is itself a save that writes a version.
  */
 export function dropVersionsSince(
-  globalSlug: 'home-page' | 'about-page' | 'faq-page',
+  globalSlug: 'home-page' | 'about-page' | 'faq-page' | 'why-us-page',
   since: string,
 ) {
   cleanup(async () => {

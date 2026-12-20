@@ -23,8 +23,28 @@ export const WhyUsPage: GlobalConfig = draftablePage('why-us-page', {
       admin: { description: 'Kolejność tutaj = kolejność na stronie (przeciągnij, żeby zmienić).' },
       fields: [
         { name: 'title', type: 'text', label: 'Nagłówek', localized: true },
-        { name: 'description', type: 'textarea', label: 'Opis', localized: true },
-        { name: 'image', type: 'upload', relationTo: 'media', label: 'Zdjęcie (opcjonalnie)' },
+        {
+          name: 'description',
+          type: 'textarea',
+          label: 'Opis',
+          localized: true,
+          admin: {
+            description:
+              'Pusta linia = nowy akapit. Linia zaczynająca się od „- ” to punkt listy ' +
+              '(kilka takich linii pod sobą = jedna lista).',
+          },
+        },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Zdjęcie (opcjonalnie)',
+          admin: {
+            description:
+              'Powody ze zdjęciem układają się na przemian: zdjęcie po lewej, w następnym ' +
+              'po prawej. Zdjęcie jest kadrowane do 4:3 wokół punktu ostrości z biblioteki.',
+          },
+        },
       ],
     },
     metaDescriptionField,

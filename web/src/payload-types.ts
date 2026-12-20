@@ -1100,7 +1100,13 @@ export interface WhyUsPage {
   reasons?:
     | {
         title?: string | null;
+        /**
+         * Pusta linia = nowy akapit. Linia zaczynająca się od „- ” to punkt listy (kilka takich linii pod sobą = jedna lista).
+         */
         description?: string | null;
+        /**
+         * Powody ze zdjęciem układają się na przemian: zdjęcie po lewej, w następnym po prawej. Zdjęcie jest kadrowane do 4:3 wokół punktu ostrości z biblioteki.
+         */
         image?: (number | null) | Media;
         id?: string | null;
       }[]

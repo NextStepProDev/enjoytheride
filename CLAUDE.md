@@ -824,10 +824,22 @@ once. Covered by `tests/integration/faq.int.ts` (through the panel's preview —
 the page is ISR). Known edge: a very long intro makes the sticky left column
 taller than the screen — its card is then reached at the end of the list.
 
+**"Dlaczego z nami?" as alternating rows** (20.12.2026, after Boneshakers'
+page, `components/pages/WhyUsPage.tsx`): each reason a row, photo and text
+taking turns on a wide screen — the sides counted over the rows WITH a photo,
+so a reason without one never breaks the zigzag; it is a `surface` card
+instead. The photo is cropped to 4:3 around its focal point over a sky block
+set off behind it (mirrored on the right). A number as the eyebrow, the title
+as `<h2>`, the description plain text: a blank line = a paragraph, a line
+starting with "- " = a point with a sky dot (`textBlocks`, `lib/pageContent.ts`)
+— no new field, no migration. Covered by `tests/integration/whyUs.int.ts`
+(through the preview; read the HTML only up to `</main>` — after it Next
+repeats the whole tree in the page's data).
+
 **Reveal on scroll** (19.12.2026): an element with `data-reveal` fades in,
 16 px up, once it comes on screen, ONCE; a row coming in together follows
 one another (`components/ScrollReveal.tsx`, `lib/reveal.ts`, the rule at the
-end of `globals.css`). Sparingly: the home page's sections, the trip list,
+end of `globals.css`). Sparingly: the home page's sections, the trip list, the "Dlaczego z nami?" rows,
 a trip's programme and photos — never documents, forms, the FAQ or the
 first screen. Nothing is hidden by the HTML: the CSS hides only under
 `<html class="reveal-ready">`, set by the script AFTER it has marked what

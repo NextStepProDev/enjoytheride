@@ -112,11 +112,6 @@ const en: Dictionary = {
     termsOfService: 'Terms of electronic services',
     privacyPolicy: 'Privacy policy',
   },
-  privacy: {
-    description:
-      'Who processes your data when you book an Enjoy the Ride trip, why, for how long, who receives it, and your rights.',
-    version: 'Version of',
-  },
   home: {
     heading: 'Enjoy the Ride',
     lead: 'Cycling camps and trips across Europe.',

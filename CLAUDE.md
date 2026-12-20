@@ -60,7 +60,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 | **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026), in the design's look (17.12.2026); home page (18.12.2026) — the photo until the drone video in January |
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | form, collection, counted places, emails, bot traps, failed-email note (18.12.2026, #25); the trip's "Zapisy" tab and the CSV export (18.12.2026) — rule 39. Extra fields (diet, T-shirt, bike) wait for Agata (`pytania.md`) |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | skeleton done (18.12.2026, rule 41): the PDF from the booking, opened in the panel, marked "WZÓR ROBOCZY"; waits for Agata's template — then the text, the English copy, sending as an attachment |
-| **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | policy and automatic retention of bookings done (18.12.2026, "Privacy policy" below). `abcwspinania/.claude/rules/accounts-and-privacy.md` |
+| **4 — privacy** | privacy policy in both languages, retention and erasure of bookings | automatic retention of bookings done (18.12.2026); the policy itself moved to the panel — Agata's (19.12.2026, "Privacy policy" below). `abcwspinania/.claude/rules/accounts-and-privacy.md` |
 | **5 — payments (optional)** | Stripe Checkout for the deposit, webhook → status | optional |
 | **6 — broadcasts and newsletter** | "Wysyłki" in the panel: a message (PL + EN, each recipient gets their booking's language) to the participants of one trip or of all upcoming trips, a test send first; optionally a newsletter with its own consent (TEXT + version) and a real unsubscribe | broadcasts and the newsletter done (18.12.2026, rules 40 and 42). After stage 2 (no recipients before it); the newsletter sign-up form may come earlier, to collect a list from day one. Copy the shape from `abcwspinania` (`Broadcasts`, `BroadcastDeliveries`, `.claude/rules/broadcasts-and-emails.md`): a fixed recipient list per send, a queue that pauses at Brevo's daily limit (300 on the free plan, shared with every other email of the site), `replyTo` = Agata's mailbox, the newsletter from its own sender address (e.g. `newsletter@`) so spam reports do not hurt booking emails |
 
@@ -106,9 +106,9 @@ API (`/api`) are the same Next server.
 | `FaqPage` | `faq-page` | FAQ — questions as an array (order by dragging); drafts |
 | `AboutPage` | `about-page` | "O nas" — Agata's bio and up to two photos: one shows whole, two stand beside the text, slightly turned and overlapping (`components/TiltedPhotos.tsx`); drafts |
 | `ContactPage` | `contact-page` | "Kontakt" text above the contact form (rule 44); the details beside it come from `site-config`; drafts |
-| `TermsOfParticipation`, `FinancialGuarantee`, `StandardInformationForm`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `standard-information-form`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking points at the text in force (terms and the Standard Information Form, rule 39) |
+| `TermsOfParticipation`, `FinancialGuarantee`, `StandardInformationForm`, `PrivacyPolicy`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `standard-information-form`, `privacy-policy`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking points at the text in force (terms and the Standard Information Form, rule 39) |
 | `ContractConfig` | `contract-config` | "Umowy" — the stamp with signature put into every contract; read by the panel only (`site-config` is public) |
-| `SiteConfig` | `site-config` | contact details, social profiles, company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, later the contract and privacy policy |
+| `SiteConfig` | `site-config` | contact details, social profiles, company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, the contract, and the controller named in the forms' clauses |
 
 ⚠️ **A global's slug must not end in "s"** — Payload strips it to name the
 type (`site-settings` → `SiteSetting`). *(ABC)*
@@ -282,7 +282,7 @@ version running.
 
 No cookie banner and no "cookie settings": the site sets only what it needs
 to work (the panel's session; for panel accounts only, the preview's
-draft-mode cookie `__prerender_bypass`), which the privacy policy describes. Hence:
+draft-mode cookie `__prerender_bypass`), which the privacy policy (Agata's) describes. Hence:
 the home video is served from our server, not YouTube/Vimeo; social profiles
 are plain links (`components/SocialLinks.tsx`, the networks' own glyphs
 from Simple Icons — never redrawn — and the `@name` read from the link,
@@ -291,38 +291,41 @@ are images/OpenStreetMap, not Google Maps; visitor statistics, if ever, are
 cookieless (Cloudflare Web Analytics). A Meta pixel or Google Analytics would
 bring the banner back (the question is open — `pytania.md`).
 
-## Privacy policy *(stage 4, 18.12.2026)*
+## Privacy policy *(in the panel since 19.12.2026)*
 
-`/polityka-prywatnosci` ↔ `/en/privacy-policy`
-(`components/pages/PrivacyPolicyPage.tsx`), **in code**, as in abcwspinania:
-it describes what the code does. The other four documents are Agata's, in
-the panel.
+`/polityka-prywatnosci` ↔ `/en/privacy-policy`: **Agata's document, written
+and published by her in the panel** (`privacy-policy`, group "Dokumenty",
+every version kept) — decided 19.12.2026. **The site carries no policy text of
+its own**: the earlier one, written from the code (stage 4, 18.12.2026), is
+in git history (`components/pages/PrivacyPolicyPage.tsx`, last in 884e8f3)
+and is NOT to come back unless she asks for it as a base. Until she
+publishes in a language, that page says "being prepared" and is `noindex`
+(`legalDocumentPage`); it is `force-dynamic`, so a published text shows at
+once.
 
-- **The controller is Agata** (decided 18.12.2026), as a sole trader. Her
-  company's details and the contact email come from `site-config` — the
-  repository is public and holds none of them. Until the company name AND
-  the email are filled in, the page is "being prepared" and `noindex`. The
-  page is `force-dynamic`: an ISR copy baked before the details were filled
-  in would hide them for 5 minutes.
-- ⚠️ **Change what the site does with personal data — change the policy and
-  `PRIVACY_POLICY_VERSION` (`lib/privacy.ts`) in the same PR**: a new service
-  that sees data (Stripe, a newsletter, analytics), a new field (diet,
-  T-shirt, bike — waiting in `pytania.md`), a retention period (backups in
-  `deploy/RESTORE.md`, logs in `x-logging`). The periods live in
-  `lib/privacy.ts`; tests cannot see a mismatch.
-- **Both languages written out**, Polish binding (the English page says so).
-  A change to one = a change to the other.
+- **She is the controller** (decided 18.12.2026), as a sole trader, and a
+  lawyer: legal questions are hers (19.12.2026). Her company's details and
+  the contact email come from `site-config` — the repository is public and
+  holds none of them. The forms' clauses name the controller from there and
+  link to the policy page.
+- ⚠️ **What the code does with personal data is described for her, not by
+  her tool**: the technical note (a Word file Mateusz hands over; the
+  generator is not in the repo) lists fields, places, recipients, periods and
+  mail. **Change what the site does with personal data — new field, new
+  service that sees data (Stripe, analytics), a changed period in
+  `lib/privacy.ts`, backups in `deploy/RESTORE.md`, logs in `x-logging` — and
+  tell Agata before the deploy** (Mateusz writes to her; she updates the
+  policy). Tests cannot see a mismatch. Mateusz also promised to report such
+  changes (`pytania.md`).
 - **The booking clause is an ACKNOWLEDGEMENT, not a consent** (since
-  18.12.2026, version `2026-12-18b`): the booking is a contract, art. 6(1)(b)
-  GDPR. A withdrawable "consent" pretended the trip depended on it. Its words
+  18.12.2026, version `2026-12-18b`): the booking is a contract. Its words
   `PRIVACY_LINK_TEXT` become the policy's link on the form; the stored text
-  stays plain (rule 16). The field is still named `consent`.
-- **The policy quotes the form's labels** („Z kim jedziesz”, „Skąd o nas
-  wiesz?”, „Uwagi”) — a test compares them with the dictionaries. Rename a
-  field, re-read the policy.
-- **Health data** (art. 9): the form does not ask; the "Uwagi" hint says not
-  to write it there. Collecting diet/allergies properly needs a separate
-  explicit consent — part of the extra fields in `pytania.md`.
+  stays plain (rule 16). The field is still named `consent`. The clauses
+  (booking, contact, newsletter) are Agata's to review; a change of wording is
+  a new version.
+- **Health data**: the form does not ask; the "Uwagi" hint says not to write
+  it there. Collecting diet/allergies properly needs a separate explicit
+  consent — part of the extra fields in `pytania.md`.
 - **Retention is automatic** (`lib/retention.ts`, `lib/dailySweep.ts`): every
   night at 04:00 Polish time (`instrumentation.ts` → a timer in the server
   process, as in abcwspinania — not Payload's job queue) bookings past
@@ -337,7 +340,8 @@ the panel.
   DELETED 12 months after they were sent (`CONTACT_MESSAGE_MONTHS`,
   `sweepOldMessages`). The Excel export leaves them
   out. `npm run sweep` runs it now. Covered by `retention.int.ts`.
-- Covered by `tests/integration/privacy.int.ts`.
+- Covered by `tests/integration/privacy.int.ts` (the page is "being prepared"
+  until she publishes, a published text shows at once, the forms link to it).
 
 ## Code rules
 
@@ -762,7 +766,7 @@ the header, the footer, the preview banner and every page: each page's `<h1>`
 starts on the logo's line. A page narrows its TEXT (`max-w-3xl`, left
 aligned), never its frame — a centred narrow column made the heading jump
 sideways between menu items (18.12.2026, measured on 15 pages, both widths).
-Long documents (the privacy policy, the four documents from the panel) put
+Long documents (the five documents from the panel, the policy among them) put
 their **contents beside the text** on a wide screen (`toc` on `ContentPage`,
 `lib/toc.ts`, `components/TableOfContents.tsx`; from 3 sections; hidden
 below `lg`): the policy reads its own `Section` titles, a panel document its
@@ -835,7 +839,7 @@ Screenshots for a look: headless Chrome's window is at least 500 px wide, so
 - Own HTTP adapter (`lib/email/brevo.ts`): the official nodemailer adapter
   carried `high` advisories.
 - Every recipient gets `contactPixelTrackingConsent: false` (tracking
-  anonymised); say so in the privacy policy.
+  anonymised); it is in the technical note for Agata, who writes the policy.
 - ⚠️ **Brevo adds its own `List-Unsubscribe` to transactional emails.** One
   click in Gmail puts the address on Brevo's blocklist and from then on every
   email to it is silently dropped — a contract, a deposit reminder. The adapter
@@ -972,7 +976,7 @@ docker run --rm -v "$PWD/..:/repo" -w /repo rhysd/actionlint:latest -color
   owner's mailbox (a verified destination: she clicks Cloudflare's link).
   It adds the MX records and an SPF TXT; with Brevo the root keeps ONE SPF
   record: `v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all`.
-  The privacy policy names Cloudflare as forwarding these emails.
+  The technical note for Agata names Cloudflare as forwarding these emails.
 - Brevo: authenticate the domain (SPF + DKIM + DMARC records), turn on
   "Anonymous email tracking", create an API key → `BREVO_API_KEY`.
 

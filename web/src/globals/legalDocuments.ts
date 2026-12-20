@@ -4,15 +4,17 @@ import { anyone, isAdmin } from '../lib/access'
 
 /**
  * The organiser's documents, linked from the footer — one global each, so the
- * panel shows exactly these four and nothing can be created beside them.
+ * panel shows exactly these five and nothing can be created beside them.
  *
  * Versions are kept, ALL of them (`max: 0`): a booking will record which terms
  * the participant accepted (stage 2, rule 16), and the text in force on that
  * day must still exist when a dispute comes a year later. `readVersions` is
  * the panel's only — the published text is public, its history is not.
  *
- * The privacy policy is not one of them: it describes what the code does, so
- * it lives in code (stage 4).
+ * The privacy policy is one of them since 19.12.2026: Agata writes and
+ * publishes it herself — the site carries no text of its own. What the code
+ * does with personal data is in the technical note she was given; a change
+ * that touches it is reported to her (CLAUDE.md, "Privacy policy").
  *
  * ⚠️ Slugs must not end in "s" (Payload strips it for the type name).
  */
@@ -66,6 +68,13 @@ export const StandardInformationForm = legalDocument(
   'Obowiązkowy dokument informacyjny dla imprez turystycznych. Przy zapisie uczestnik ' +
     'potwierdza, że się z nim zapoznał (art. 41 ustawy o imprezach turystycznych — ciężar ' +
     'dowodu spoczywa na organizatorze), więc każda wersja zostaje zapisana.',
+)
+
+export const PrivacyPolicy = legalDocument(
+  'privacy-policy',
+  'Polityka prywatności',
+  'Pisze i publikuje właścicielka. Dopóki tekst nie jest wpisany w danym języku, ' +
+    'strona pokazuje „w przygotowaniu” i nie trafia do wyszukiwarek. Każda wersja zostaje zapisana.',
 )
 
 export const TermsOfService = legalDocument(

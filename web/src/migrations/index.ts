@@ -14,6 +14,7 @@ import * as migration_20261218_121008_booking_source from './20261218_121008_boo
 import * as migration_20261218_181607_newsletter from './20261218_181607_newsletter';
 import * as migration_20261219_010615_contact_messages from './20261219_010615_contact_messages';
 import * as migration_20261219_183756_standard_information_form from './20261219_183756_standard_information_form';
+import * as migration_20261220_002556_privacy_policy from './20261220_002556_privacy_policy';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261219_183756_standard_information_form.up,
     down: migration_20261219_183756_standard_information_form.down,
-    name: '20261219_183756_standard_information_form'
+    name: '20261219_183756_standard_information_form',
+  },
+  {
+    up: migration_20261220_002556_privacy_policy.up,
+    down: migration_20261220_002556_privacy_policy.down,
+    name: '20261220_002556_privacy_policy'
   },
 ];

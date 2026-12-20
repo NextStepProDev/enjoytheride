@@ -22,6 +22,7 @@ const PAGES: [pl: string, en: string][] = [
   ['/zabezpieczenie-finansowe', '/en/financial-guarantee'],
   ['/standardowy-formularz-informacyjny', '/en/standard-information-form'],
   ['/regulamin', '/en/terms-of-service'],
+  ['/polityka-prywatnosci', '/en/privacy-policy'],
 ]
 
 test('content pages answer in both languages, each with one h1 and a switch to its pair', async () => {
@@ -67,6 +68,7 @@ test('the documents history is the panel’s only; their text is public', async 
     'financial-guarantee',
     'standard-information-form',
     'terms-of-service',
+    'privacy-policy',
   ]) {
     assert.equal((await http(`/api/globals/${slug}`)).status, 200, `${slug} not readable`)
     const versions = await http(`/api/globals/${slug}/versions`)

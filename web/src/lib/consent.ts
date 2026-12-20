@@ -18,8 +18,8 @@ import { BRAND } from '@/lib/site'
  * booking is a contract, so its legal basis is art. 6(1)(b) GDPR. A consent
  * one "can withdraw at any time" pretended the trip depended on it — and a
  * withdrawal would have left no basis for data the contract and the tax
- * law still need. The privacy policy (`components/pages/PrivacyPolicyPage`)
- * says the rest; the words `PRIVACY_LINK_TEXT` become its link on the form,
+ * law still need. The privacy policy (Agata's, in the panel) says
+ * the rest; the words `PRIVACY_LINK_TEXT` become its link on the form,
  * while the stored text stays plain.
  */
 export const BOOKING_CONSENT_VERSION = '2026-12-18b'

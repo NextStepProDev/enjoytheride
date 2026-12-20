@@ -80,7 +80,7 @@ test('retention: newsletter — 7 days to confirm, proof of withdrawal for 3 yea
 })
 
 test('retention: a contact message is deleted 12 months after it was sent', () => {
-  assert.equal(CONTACT_MESSAGE_MONTHS, 12, 'the privacy policy says 12 months')
+  assert.equal(CONTACT_MESSAGE_MONTHS, 12, 'the technical note for Agata says 12 months')
   assert.deepEqual(expiredMessagesWhere(NOW), {
     createdAt: { less_than: '2026-06-15T10:00:00.000Z' },
   })

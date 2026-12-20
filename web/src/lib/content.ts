@@ -186,6 +186,7 @@ export type PageSlug =
   | 'terms-of-participation'
   | 'financial-guarantee'
   | 'standard-information-form'
+  | 'privacy-policy'
   | 'terms-of-service'
 
 // `cache`: a page reads its global twice per request — for `generateMetadata`

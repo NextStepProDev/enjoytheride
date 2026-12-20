@@ -1,17 +1,14 @@
 /**
- * The numbers the privacy policy promises (`components/pages/PrivacyPolicyPage.tsx`),
- * in one place so the page and the code that keeps them cannot drift apart.
- * Pure — tested under `node --test`.
+ * How long the site keeps personal data — the periods the nightly sweep
+ * enforces (`lib/retention.ts`, `lib/dailySweep.ts`). Pure — tested under
+ * `node --test`.
  *
- * ⚠️ The policy describes what the SITE DOES (abcwspinania's rule): add a
- * service that sees personal data, collect a new field, change a period
- * here or in `deploy/` (backups: `RESTORE.md`, logs: `x-logging` in the
- * compose file) — change the page AND `PRIVACY_POLICY_VERSION`. Tests cannot
- * see a mismatch; the data protection authority reads what is written.
+ * The privacy policy is Agata's, in the panel; these numbers are described
+ * for her in the technical note (CLAUDE.md, "Privacy policy"). ⚠️ Change a
+ * period here or in `deploy/` (backups: `RESTORE.md`, logs: `x-logging` in the
+ * compose file), add a service that sees personal data or collect a new
+ * field — and TELL HER before the deploy. Tests cannot see a mismatch.
  */
-
-/** The date of the text in force — shown on the page. */
-export const PRIVACY_POLICY_VERSION = '2026-12-19'
 
 /**
  * A booking with a payment (deposit, paid) or ended by cancellation: kept
@@ -21,9 +18,6 @@ export const PRIVACY_POLICY_VERSION = '2026-12-19'
  * Enforced by `lib/retention.ts`.
  */
 export const CONTRACT_RETENTION_YEARS = 3
-
-/** Payment records: five years from the end of the year the tax was due (tax law). */
-export const ACCOUNTING_RETENTION_YEARS = 5
 
 /** A booking with no payment ("zgłoszony", the waiting list): months after the trip ends. */
 export const UNREALISED_BOOKING_MONTHS = 12
@@ -48,11 +42,3 @@ export const NEWSLETTER_PROOF_YEARS = 3
  * booking lives on in the booking, under its own period.
  */
 export const CONTACT_MESSAGE_MONTHS = 12
-
-/** Encrypted database copies — `deploy/RESTORE.md` (40 days remote, 7 locally). */
-export const BACKUP_RETENTION_DAYS = 40
-
-/** "2026-12-18" → "18.12.2026". */
-export function policyDate(version: string): string {
-  return version.split('-').reverse().join('.')
-}

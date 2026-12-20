@@ -19,6 +19,11 @@ const MIN_TOC = 3
  * column is narrow for reading, left aligned — `wide` for grids. A long
  * document passes `toc`: its contents stand beside the text on a wide
  * screen, so the page is not a column with empty space beside it.
+ *
+ * `side` (the FAQ): a card under the heading. On a wide screen the heading,
+ * the intro and `side` stand in a left column that stays in view while the
+ * content scrolls on the right; on a phone the order is heading, content,
+ * `side`. The heading itself is the same element in every layout.
  */
 export function ContentPage({
   lang,
@@ -28,6 +33,7 @@ export function ContentPage({
   children,
   wide = false,
   toc,
+  side,
 }: {
   lang: Locale
   heading: string
@@ -37,11 +43,13 @@ export function ContentPage({
   wide?: boolean
   /** The sections of a long document (`lib/toc.ts`). */
   toc?: TocEntry[]
+  /** A call to action under the heading — see above. Not shown while the page is empty. */
+  side?: ReactNode
 }) {
   const t = getDictionary(lang)
   const showToc = !empty && (toc?.length ?? 0) >= MIN_TOC
-  const text = (
-    <div className={wide ? undefined : 'max-w-3xl'}>
+  const head = (
+    <>
       <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">
         <HandUnderlined text={heading} />
       </h1>
@@ -55,6 +63,26 @@ export function ContentPage({
             {paragraph.trim()}
           </p>
         ))}
+    </>
+  )
+  if (side && !empty) {
+    return (
+      <main className={`${PAGE_FRAME} pt-12 pb-24 sm:pt-20`}>
+        <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16">
+          {/* `contents` below `lg`: the heading and the card become items of the
+              column, so `order` can put the card after the content. */}
+          <div className="contents lg:sticky lg:top-10 lg:block">
+            <div className="order-1">{head}</div>
+            <div className="order-3 lg:mt-10">{side}</div>
+          </div>
+          <div className="order-2">{children}</div>
+        </div>
+      </main>
+    )
+  }
+  const text = (
+    <div className={wide ? undefined : 'max-w-3xl'}>
+      {head}
       {empty ? <p className="mt-10 text-muted">{t.pages.empty}</p> : children}
     </div>
   )

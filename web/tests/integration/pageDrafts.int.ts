@@ -20,7 +20,7 @@ import { cleanup, http, makeAdmin, payload, tag, test } from './harness'
 const SLUG = 'about-page'
 const BYPASS = '__prerender_bypass'
 /** Every field of the page a visitor sees — restored, and checked, after the test. */
-const RESTORED = ['heading', 'intro', 'photo', 'secondPhoto', 'content', 'metaDescription'] as const
+const RESTORED = ['heading', 'intro', 'people', 'metaDescription'] as const
 
 async function withPublishedHeading(heading: string) {
   const started = new Date().toISOString()

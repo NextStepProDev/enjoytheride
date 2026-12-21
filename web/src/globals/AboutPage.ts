@@ -4,8 +4,13 @@ import { draftablePage } from './draftablePage'
 import { introField, metaDescriptionField, pageHeadingField } from './pageFields'
 
 /**
- * Copy for "O nas" — Agata's bio and photos: one photo shows whole; with a
- * second one both stand beside the text, slightly turned and overlapping
+ * "O nas" — the page's heading and intro, then the PEOPLE (21.12.2026; Agata
+ * first, more can join): each a band of its own, light blue and white in
+ * turn, like the reasons on "Dlaczego z nami?". Rows are shared by both
+ * languages, texts per language — and a person with no English text shows
+ * in Polish on the English page (decided 21.12.2026, Mateusz: a person must
+ * never vanish for want of a translation). One photo stands beside the text,
+ * cropped to a portrait; with a second both stand turned and overlapping
  * (`components/TiltedPhotos.tsx`, 18.12.2026).
  */
 export const AboutPage: GlobalConfig = draftablePage('about-page', {
@@ -18,26 +23,59 @@ export const AboutPage: GlobalConfig = draftablePage('about-page', {
     pageHeadingField,
     introField,
     {
-      name: 'photo',
-      type: 'upload',
-      relationTo: 'media',
-      label: 'Zdjęcie',
+      name: 'people',
+      type: 'array',
+      label: 'Osoby',
+      labels: { singular: 'Osoba', plural: 'Osoby' },
       admin: {
         description:
-          'Samo — pokazuje się w całości, bez przycinania. Razem z drugim zdjęciem oba stają obok tekstu, lekko obrócone, przycięte do pionu wokół punktu skupienia.',
+          'Każda osoba to osobny pas na stronie (błękitny i biały na zmianę). Kolejność tutaj = ' +
+          'kolejność na stronie (przeciągnij, żeby zmienić). Osoba bez tekstu po angielsku ' +
+          'pokazuje się na angielskiej stronie po polsku.',
       },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'name',
+              type: 'text',
+              label: 'Imię i nazwisko',
+              admin: { width: '50%' },
+            },
+            {
+              name: 'role',
+              type: 'text',
+              label: 'Rola (np. „Założycielka, przewodniczka”)',
+              localized: true,
+              admin: { width: '50%' },
+            },
+          ],
+        },
+        { name: 'bio', type: 'richText', label: 'Opis', localized: true },
+        {
+          name: 'photo',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Zdjęcie',
+          admin: {
+            description:
+              'Stoi obok tekstu, przycięte do pionu wokół punktu skupienia. Razem z drugim ' +
+              'zdjęciem oba stają lekko obrócone.',
+          },
+        },
+        {
+          name: 'secondPhoto',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Drugie zdjęcie',
+          admin: {
+            description:
+              'Opcjonalne. Leży na pierwszym, z przodu i niżej — np. osoba na rowerze, a pierwsze to krajobraz.',
+          },
+        },
+      ],
     },
-    {
-      name: 'secondPhoto',
-      type: 'upload',
-      relationTo: 'media',
-      label: 'Drugie zdjęcie',
-      admin: {
-        description:
-          'Opcjonalne. Leży na pierwszym, z przodu i niżej — np. Agata na rowerze, a pierwsze to krajobraz.',
-      },
-    },
-    { name: 'content', type: 'richText', label: 'Treść', localized: true },
     metaDescriptionField,
   ],
 })

@@ -54,7 +54,7 @@ export function BookingForm({
   tooManyAttempts: string
   action: Action
   consentText: string
-  /** The words of the clause that link to the privacy policy (`PRIVACY_LINK_TEXT`). */
+  /** The words of the clause that link to the privacy policy (`BOOKING_PRIVACY_LINK_TEXT`). */
   privacyLink: { words: string; href: string }
   /** The terms of participation, when published — otherwise no box. */
   termsHref: string | null

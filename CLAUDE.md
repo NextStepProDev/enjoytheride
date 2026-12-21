@@ -855,7 +855,8 @@ the header's logo); a card whose link is its stretched title gets
 
 **FAQ as cards** (20.12.2026, `components/pages/FaqPage.tsx`, `.faq-card` in
 `globals.css`): a native `<details>` per question (answers in the HTML, no
-script — rule 8), numbered, the first one open, a "+" that turns into "×";
+script — rule 8), numbered, every card closed at the start (the first one
+open was dropped, 21.12.2026), a "+" that turns into "×";
 beside the heading a navy card leads to the contact form. `ContentPage` got an
 optional `side` for it: two columns on a wide screen (the heading, intro and
 card stay in view on the left), heading → list → card on a phone. The heading
@@ -873,9 +874,17 @@ so a reason without one never breaks the zigzag. Each row is a band across the
 whole screen, light blue (`surface`) and white in turn (`.band` in
 `globals.css`: a box-shadow paints it to the edges, `clip-path` cuts it to the
 row — `100vw` would add the scrollbar's width and scroll the page sideways).
-The photo is cropped to 4:3 around its focal point, no frame or shadow (a sky
-block behind it was tried and dropped, 20.12.2026); the first one loads with
-`priority`. The title as `<h2>` (a large outlined number over it was tried
+The photo is cropped to 4:3 around its focal point and SEATED on its band
+(`.photo-lift`, 21.12.2026): a soft, wide shadow tinted with the logo's navy,
+a hairline edge, 14 px corners — bare, it looked dropped onto the band. Tried
+and dropped: a sky block behind it and an earlier shadow (20.12.2026), feathered
+edges fading into the band (read as a blurred crop), photos alternating
+landscape/portrait, a short navy line over each title, and bands meeting
+on a gentle slant instead of straight (21.12.2026). The first one loads
+with `priority`. The rows are compact (a taller version, 21.12.2026, left
+empty fields around short texts), the text centred in its column, and the
+intro's first paragraph is a larger lead line (`lead` on `ContentPage`).
+The title as `<h2>` (a large outlined number over it was tried
 and dropped, 20.12.2026), the description plain text:
 a blank line = a paragraph, a line starting with "- " = a point with a sky dot
 (`textBlocks`, `lib/pageContent.ts`) — no new field, no migration. The page

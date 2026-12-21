@@ -4,7 +4,7 @@ import { dropVersionsSince, http, makeAdmin, payload, tag, test } from './harnes
 
 /**
  * The FAQ page (20.12.2026): a card per question over `<details>` — answers in
- * the HTML closed or not (rule 8), the first card open, numbered — and a card
+ * the HTML closed or not (rule 8), every card closed at the start, numbered — and a card
  * beside the heading that leads to the contact form. The page is ISR, so the
  * HTML is read through the panel's preview, which skips every cache; a draft
  * save writes only a version, so the published FAQ is never touched.
@@ -62,7 +62,7 @@ async function previewOf(heading: string, rows: { question: string; answer: stri
   ).text()
 }
 
-test('faq: numbered cards, the first open, every answer in the HTML, a way to the contact form', async () => {
+test('faq: numbered cards, all closed, every answer in the HTML, a way to the contact form', async () => {
   const html = await previewOf(`Pytania ${tag}`, [
     { question: `Pierwsze ${tag}?`, answer: `Odpowiedź pierwsza ${tag}` },
     { question: `Drugie ${tag}?`, answer: `Odpowiedź druga ${tag}` },
@@ -73,12 +73,8 @@ test('faq: numbered cards, the first open, every answer in the HTML, a way to th
     3,
     'a card per question',
   )
-  assert.equal((html.match(/<details[^>]*\sopen=""/g) ?? []).length, 1, 'only the first is open')
-  assert.match(
-    html,
-    /<details[^>]*class="faq-card"[^>]*open=""[\s\S]*?Pierwsze/,
-    'the first is open',
-  )
+  // Every card starts closed, on a visit and after a reload (21.12.2026).
+  assert.equal((html.match(/<details[^>]*\sopen=""/g) ?? []).length, 0, 'a card starts open')
   for (const number of ['01', '02', '03']) {
     assert.ok(html.includes(`>${number}</span>`), `card ${number} is not numbered`)
   }

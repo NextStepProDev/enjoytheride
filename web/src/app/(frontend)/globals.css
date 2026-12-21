@@ -316,6 +316,23 @@
   --band: #fff;
 }
 
+/* A photo seated on a band ("Dlaczego z nami?", 21.12.2026): lifted by a soft,
+   wide shadow tinted with the logo's navy, so it belongs to the sky bands, a
+   hairline edge and a larger radius. Without it the photo looked
+   dropped onto the band; feathered edges fading into it were tried and read
+   as a blurred crop. */
+.photo-lift {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--color-placeholder);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    0 24px 48px -24px color-mix(in srgb, var(--color-accent) 35%, transparent),
+    0 48px 96px -48px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--color-ink) 6%, transparent);
+  outline-offset: -1px;
+}
+
 /* A photo behind white text (the "Ruszamy?" card): the photo keeps its own
    colours at the edges and is darkened with ink only where the text stands,
    plus a soft shadow under the letters. A flat 80% navy over it hid the photo

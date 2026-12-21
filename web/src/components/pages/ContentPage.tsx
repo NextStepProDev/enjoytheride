@@ -34,6 +34,7 @@ export function ContentPage({
   wide = false,
   toc,
   side,
+  lead = false,
 }: {
   lang: Locale
   heading: string
@@ -45,6 +46,8 @@ export function ContentPage({
   toc?: TocEntry[]
   /** A call to action under the heading — see above. Not shown while the page is empty. */
   side?: ReactNode
+  /** The intro's first paragraph as a larger lead line, in the text's colour (why us). */
+  lead?: boolean
 }) {
   const t = getDictionary(lang)
   const showToc = !empty && (toc?.length ?? 0) >= MIN_TOC
@@ -58,7 +61,11 @@ export function ContentPage({
         intro.split(/\n\s*\n/).map((paragraph, index) => (
           <p
             key={index}
-            className="mt-5 max-w-2xl text-[19px] leading-relaxed whitespace-pre-line text-muted"
+            className={
+              lead && index === 0
+                ? 'mt-6 max-w-3xl text-[21px] leading-snug whitespace-pre-line text-ink sm:text-[25px]'
+                : 'mt-5 max-w-2xl text-[19px] leading-relaxed whitespace-pre-line text-muted'
+            }
           >
             {paragraph.trim()}
           </p>

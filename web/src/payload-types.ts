@@ -188,10 +188,29 @@ export interface Booking {
   email?: string | null;
   phone?: string | null;
   birthDate?: string | null;
+  /**
+   * Zapis sprzed rozdzielenia pól ma tu ulicę wraz z numerem.
+   */
   street?: string | null;
+  houseNumber?: string | null;
+  apartmentNumber?: string | null;
   postalCode?: string | null;
   city?: string | null;
   country?: string | null;
+  emergencyName?: string | null;
+  emergencyPhone?: string | null;
+  invoiceName?: string | null;
+  invoiceStreet?: string | null;
+  invoicePostalCode?: string | null;
+  invoiceCity?: string | null;
+  /**
+   * Same cyfry; formularz sprawdza cyfrę kontrolną.
+   */
+  invoiceNip?: string | null;
+  /**
+   * Wpisany przez uczestnika. Na razie tylko zapisany — cenę z rabatem ustawiasz ręcznie w polu „Cena” obok.
+   */
+  discountCode?: string | null;
   /**
    * Wpisane przez uczestnika — np. do przydziału pokoi.
    */
@@ -231,6 +250,15 @@ export interface Booking {
    */
   consentText?: string | null;
   consentDate?: string | null;
+  /**
+   * Pusta = uczestnik nie wyraził zgody. Dokładnie ta treść, którą zaznaczył.
+   */
+  imageConsentText?: string | null;
+  imageConsentDate?: string | null;
+  /**
+   * Wpisz dzień, gdy uczestnik wycofał zgodę (mailem do Ciebie). Od tego dnia nie używaj jego wizerunku w nowych materiałach.
+   */
+  imageConsentWithdrawnAt?: string | null;
   /**
    * Wersja z zakładki „Wersje” dokumentu, obowiązująca w chwili zapisu.
    */
@@ -763,9 +791,19 @@ export interface BookingsSelect<T extends boolean = true> {
   phone?: T;
   birthDate?: T;
   street?: T;
+  houseNumber?: T;
+  apartmentNumber?: T;
   postalCode?: T;
   city?: T;
   country?: T;
+  emergencyName?: T;
+  emergencyPhone?: T;
+  invoiceName?: T;
+  invoiceStreet?: T;
+  invoicePostalCode?: T;
+  invoiceCity?: T;
+  invoiceNip?: T;
+  discountCode?: T;
   companion?: T;
   source?: T;
   message?: T;
@@ -778,6 +816,9 @@ export interface BookingsSelect<T extends boolean = true> {
   deposit?: T;
   consentText?: T;
   consentDate?: T;
+  imageConsentText?: T;
+  imageConsentDate?: T;
+  imageConsentWithdrawnAt?: T;
   termsVersion?: T;
   sfiVersion?: T;
   anonymizedAt?: T;

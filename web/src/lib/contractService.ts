@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { localePath } from '@/i18n/config'
+import { streetLine } from '@/lib/bookingAddress'
 import type { ContractData } from '@/lib/contract'
 import { contractPdf } from '@/lib/contractPdf'
 import { publicUrl } from '@/lib/email/links'
@@ -94,7 +95,7 @@ export async function bookingContract(payload: Payload, id: number): Promise<Con
       firstName: booking.firstName,
       lastName: booking.lastName,
       birthDate: booking.birthDate ?? '',
-      street: booking.street ?? '',
+      street: streetLine(booking),
       postalCode: booking.postalCode ?? '',
       city: booking.city ?? '',
       country: booking.country ?? '',

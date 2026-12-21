@@ -1,6 +1,7 @@
 import type { PayloadRequest } from 'payload'
 
 import { isAdmin } from '@/lib/access'
+import { streetLine } from '@/lib/bookingAddress'
 import { BOOKING_STATUS_OPTIONS, bookingSourceLabel, type BookingStatus } from '@/lib/bookings'
 import { csvCell, csvPhone, toCsv } from '@/lib/csv'
 import type { Booking } from '@/payload-types'
@@ -62,7 +63,24 @@ const HEADER = [
   'Notatki',
   'Język',
   'Data zapisu',
+  // Added with the form's second version (21.12.2026) — at the END, so a
+  // sheet Agata already built on the old columns keeps its place.
+  'Kontakt alarmowy',
+  'Telefon alarmowy',
+  'Faktura: nazwa',
+  'Faktura: adres',
+  'Faktura: NIP',
+  'Kod rabatowy',
+  'Zgoda na wizerunek',
 ]
+
+/** "tak", "wycofana d.MM.yyyy" or empty — what the sheet says about the image consent. */
+function imageConsentLabel(b: Booking): string {
+  if (!b.imageConsentText) return ''
+  return b.imageConsentWithdrawnAt
+    ? `wycofana ${day.format(new Date(b.imageConsentWithdrawnAt))}`
+    : 'tak'
+}
 
 export function bookingRows(bookings: Booking[]): string[][] {
   const ordered = [...bookings].sort(
@@ -77,7 +95,7 @@ export function bookingRows(bookings: Booking[]): string[][] {
     csvCell(b.birthDate ? day.format(new Date(b.birthDate)) : ''),
     csvPhone(b.phone),
     csvCell(b.email),
-    csvCell(b.street),
+    csvCell(streetLine(b)),
     csvCell(b.postalCode),
     csvCell(b.city),
     csvCell(b.country),
@@ -90,6 +108,17 @@ export function bookingRows(bookings: Booking[]): string[][] {
     csvCell(b.notes),
     csvCell(b.locale === 'en' ? 'angielski' : 'polski'),
     csvCell(dayTime.format(new Date(b.createdAt))),
+    csvCell(b.emergencyName),
+    csvPhone(b.emergencyPhone),
+    csvCell(b.invoiceName),
+    csvCell(
+      [b.invoiceStreet, [b.invoicePostalCode, b.invoiceCity].filter(Boolean).join(' ')]
+        .filter(Boolean)
+        .join(', '),
+    ),
+    csvCell(b.invoiceNip),
+    csvCell(b.discountCode),
+    csvCell(imageConsentLabel(b)),
   ])
 }
 

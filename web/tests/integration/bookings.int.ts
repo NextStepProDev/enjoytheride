@@ -3,7 +3,11 @@ import assert from 'node:assert/strict'
 import { sendBookingEmails } from '@/lib/bookingEmails'
 import type { BookingValues } from '@/lib/bookingForm'
 import { createBooking } from '@/lib/bookingService'
-import { BOOKING_CONSENT_VERSION } from '@/lib/consent'
+import {
+  BOOKING_CONSENT_VERSION,
+  IMAGE_CONSENT_VERSION,
+  NEWSLETTER_CONSENT_VERSION,
+} from '@/lib/consent'
 import { MIN_FILL_MS } from '@/lib/formGuard'
 import type { Booking } from '@/payload-types'
 
@@ -26,17 +30,55 @@ function values(changes: Partial<BookingValues> = {}): BookingValues {
     firstName: 'Anna',
     lastName: `Testowa ${tag}`,
     email: email(`booking-${person}`),
-    phone: '+48 600 100 200',
+    phonePrefix: '+48',
+    phone: '600 100 200',
     birthDate: '1990-03-01',
-    street: 'ul. Długa 5',
+    birthDay: '',
+    birthMonth: '',
+    birthYear: '',
+    street: 'Długa',
+    houseNumber: '5',
+    apartmentNumber: '2',
     postalCode: '00-001',
     city: 'Warszawa',
     country: 'Polska',
+    emergencyName: 'Jan Bliski',
+    emergencyPhone: '+48 600 200 300',
+    invoiceName: '',
+    invoiceStreet: '',
+    invoicePostalCode: '',
+    invoiceCity: '',
+    invoiceNip: '',
+    discountCode: '',
     companion: '',
     message: '',
     source: '',
+    image: false,
+    marketing: false,
     ...changes,
   }
+}
+
+/** The values as a browser posts them: a ticked box is "on", an empty one absent. */
+function asForm(input: BookingValues): Record<string, string> & { email: string } {
+  const fields = {} as Record<string, string> & { email: string }
+  for (const [name, value] of Object.entries(input)) {
+    if (value === false) continue
+    // The page has three number fields, not a date: post what a browser posts
+    // (unpadded, to cover the padding too).
+    if (name === 'birthDate') {
+      const [year, month, day] = String(value).split('-')
+      Object.assign(fields, {
+        birthDay: String(Number(day)),
+        birthMonth: String(Number(month)),
+        birthYear: year,
+      })
+      continue
+    }
+    if (name === 'birthDay' || name === 'birthMonth' || name === 'birthYear') continue
+    fields[name] = value === true ? 'on' : String(value)
+  }
+  return fields
 }
 
 /** Every booking of a trip, deleted before the trip (cleanups run newest first). */
@@ -58,6 +100,7 @@ async function book(tripId: number, changes: Partial<BookingValues> = {}, locale
     consentText: `[test] zgoda ${tag}`,
     termsVersion: null,
     sfiVersion: null,
+    imageConsentText: changes.image ? `[test] wizerunek ${tag}` : null,
   })
 }
 
@@ -186,7 +229,20 @@ test('bookings: emails — the participant in their language, Agata with the det
     data: { title: `Test trip ${tag}` },
     overrideAccess: true,
   })
-  const result = await book(trip.id, { source: 'friend' }, 'en' as 'pl')
+  const result = await book(
+    trip.id,
+    {
+      source: 'friend',
+      discountCode: 'LATO',
+      image: true,
+      invoiceName: 'Firma Testowa',
+      invoiceStreet: 'Biznesowa 1',
+      invoicePostalCode: '00-002',
+      invoiceCity: 'Kraków',
+      invoiceNip: '1234563218',
+    },
+    'en' as 'pl',
+  )
   assert.equal(result.kind, 'created')
   if (result.kind !== 'created') return
 
@@ -210,7 +266,15 @@ test('bookings: emails — the participant in their language, Agata with the det
   assert.match(notice.subject, /^Nowy zapis: Anna Testowa/)
   assert.equal(notice.replyTo, result.booking.email)
   assert.match(notice.text, /01\.03\.1990/)
-  assert.match(notice.text, /ul\. Długa 5, 00-001 Warszawa, Polska/)
+  assert.match(notice.text, /Długa 5\/2, 00-001 Warszawa, Polska/)
+  assert.match(notice.text, /Kontakt alarmowy: Jan Bliski, \+48 600 200 300/)
+  assert.match(
+    notice.text,
+    /Dane do faktury: Firma Testowa, Biznesowa 1, 00-002 Kraków, NIP 1234563218/,
+  )
+  assert.match(notice.text, /Kod rabatowy: LATO/)
+  assert.match(notice.text, /Zgoda na wizerunek: tak/)
+  assert.equal(result.booking.phone, '+48 600 100 200', 'the prefix and the number: one string')
   assert.match(notice.text, /Skąd o nas wie: polecenie znajomych/)
   assert.match(notice.text, new RegExp(`/admin/collections/bookings/${result.booking.id}`))
 })
@@ -250,7 +314,7 @@ test('bookings: the form page in both languages; closed once the trip has starte
   assert.equal(plHtml.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1')
   assert.match(plHtml, /<meta name="robots" content="noindex, follow"/)
   assert.ok(plHtml.includes('Przyjmuję do wiadomości, że moje dane'))
-  assert.ok(plHtml.includes('name="birthDate"'))
+  assert.ok(plHtml.includes('name="birthYear"'))
 
   const en = await http(`/en/trips/${trip.slug}/book`)
   assert.equal(en.status, 200)
@@ -266,7 +330,7 @@ test('bookings: the form page in both languages; closed once the trip has starte
   })
   const closed = await (await http(`/wyjazdy/${started.slug}/zapis`)).text()
   assert.ok(closed.includes('Zapisy na ten wyjazd są zamknięte.'))
-  assert.ok(!closed.includes('name="birthDate"'), 'a form on a started trip')
+  assert.ok(!closed.includes('name="birthYear"'), 'a form on a started trip')
 })
 
 /**
@@ -308,10 +372,7 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
   // The dictionary travels to the form as a prop, so EVERY message is in the
   // page's data whatever happened — assert the rendered elements instead.
   // A minor and no consent: nothing saved, the errors shown.
-  const wrong = { ...values({ birthDate: '2015-01-01', source: 'facebook' }) } as Record<
-    string,
-    string
-  >
+  const wrong = asForm(values({ birthDate: '2015-01-01', source: 'facebook' }))
   // `fixOrphans` binds one-letter words with a no-break space ("W\u00A0dniu").
   const refused = (await (await send(wrong)).text()).replaceAll('\u00A0', ' ')
   assert.match(
@@ -323,18 +384,23 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
   assert.ok(summary.includes('tabindex="-1"'), `the summary cannot take focus: ${summary}`)
   assert.match(
     refused,
-    /<input[^>]*id="birthDate"[^>]*aria-invalid="true"|<input[^>]*aria-invalid="true"[^>]*id="birthDate"/,
+    /<input[^>]*id="birthDay"[^>]*aria-invalid="true"|<input[^>]*aria-invalid="true"[^>]*id="birthDay"/,
   )
   assert.match(
     refused,
     /<p id="consent-error"[^>]*>Bez tego potwierdzenia nie możemy przyjąć zapisu\./,
   )
-  assert.match(refused, /value="2015-01-01"/, 'the form forgot what was typed')
+  assert.match(
+    refused,
+    /id="birthYear"[^>]*value="2015"|value="2015"[^>]*id="birthYear"/,
+    'the form forgot what was typed',
+  )
+  assert.ok(!page.includes('type="date"'), 'the browser date picker is back')
   assert.match(refused, /<option value="facebook" selected=""/, 'the form forgot the answer')
   assert.ok(!refused.includes('role="status"'), 'a thank-you for a refused booking')
   assert.equal((await bookingsOf(trip.id)).length, 0)
 
-  const good = { ...values(), ...CONFIRMED, source: 'instagram' } as Record<string, string>
+  const good = { ...asForm(values()), ...CONFIRMED, source: 'instagram' }
   const answer = (await (await send(good)).text()).replaceAll('<!-- -->', '')
   assert.match(answer, /<div role="status"[^>]*><h2[^>]*>Dziękujemy — zapis przyjęty!<\/h2>/)
   assert.ok(!answer.includes('id="firstName"'), 'the form is still there')
@@ -364,7 +430,7 @@ async function postForm(slug: string, fields: Record<string, string>, waitMs: nu
 test('bookings: a bot gets the thank-you and nothing is saved or sent', async () => {
   const trip = await makeTrip()
   dropBookingsOf(trip.id)
-  const good = { ...values(), ...CONFIRMED } as Record<string, string>
+  const good = { ...asForm(values()), ...CONFIRMED }
 
   // The honeypot filled, after a human-like wait.
   const trapped = await postForm(
@@ -375,17 +441,14 @@ test('bookings: a bot gets the thank-you and nothing is saved or sent', async ()
   assert.match(trapped, /<div role="status"/, 'a bot must see the same thank-you')
   // Sent at once: maybe a bot, maybe a person with autofill — asked to
   // check and send again, with what was typed kept; nothing saved yet.
-  const quick = { ...values(), ...CONFIRMED } as Record<string, string>
+  const quick = { ...asForm(values()), ...CONFIRMED }
   const fast = (await postForm(trip.slug, quick, 0)).replaceAll('\u00A0', ' ')
   assert.match(fast, /<p role="alert"[^>]*>Sprawdź jeszcze raz swoje dane/)
   assert.ok(fast.includes(`value="${quick.email}"`), 'the typed values were lost')
   // A forged stamp.
   const forged = await postForm(
     trip.slug,
-    { ...values(), ...CONFIRMED, formStamp: `${Date.now() - 60_000}.forged` } as Record<
-      string,
-      string
-    >,
+    { ...asForm(values()), ...CONFIRMED, formStamp: `${Date.now() - 60_000}.forged` },
     0,
   )
   assert.match(forged, /<div role="status"/)
@@ -465,7 +528,7 @@ test('bookings: an email that did not go out is noted, counted, and sent again f
 test('bookings: a person asked to send again (too fast) is booked on the second click', async () => {
   const trip = await makeTrip()
   dropBookingsOf(trip.id)
-  const person = { ...values(), ...CONFIRMED } as Record<string, string>
+  const person = { ...asForm(values()), ...CONFIRMED }
   const first = await postForm(trip.slug, person, 0)
   assert.match(first.replaceAll('\u00A0', ' '), /<p role="alert"[^>]*>Sprawdź jeszcze raz/)
   // The second click sends the form the answer rendered, a moment later.
@@ -525,6 +588,19 @@ test('bookings: the trip list for Excel — panel only, places first, nothing ru
     source: 'returning',
   })
   assert.equal(first.kind, 'created')
+  // An image consent given and then withdrawn: the sheet says so, with the day.
+  if (first.kind === 'created') {
+    await payload.update({
+      collection: 'bookings',
+      id: first.booking.id,
+      data: {
+        imageConsentText: '[test] wizerunek',
+        imageConsentDate: new Date().toISOString(),
+        imageConsentWithdrawnAt: new Date().toISOString(),
+      },
+      overrideAccess: true,
+    })
+  }
   // Booked BEFORE the waiting list, then cancelled: listed last all the same.
   const gone = await book(trip.id, { firstName: 'Zrezygnowała' })
   assert.equal(gone.kind, 'created')
@@ -557,6 +633,13 @@ test('bookings: the trip list for Excel — panel only, places first, nothing ru
   assert.match(lines[1]!, /^1;Żaneta;"'=HYPERLINK\(""x""\)";01\.03\.1990;="/)
   assert.match(lines[1]!, /;zgłoszony;/)
   assert.match(lines[0]!, /;Z kim jedzie;Skąd o nas wie;Status;/)
+  // The second version's columns are appended, so an old sheet keeps its place.
+  assert.match(
+    lines[0]!,
+    /;Data zapisu;Kontakt alarmowy;Telefon alarmowy;Faktura: nazwa;Faktura: adres;Faktura: NIP;Kod rabatowy;Zgoda na wizerunek$/,
+  )
+  assert.match(lines[1]!, /;Długa 5\/2;00-001;/, 'the street line: street, house, flat')
+  assert.match(lines[1]!, /;Jan Bliski;="\+48 600 200 300";;;;;wycofana \d{2}\.\d{2}\.\d{4}$/)
   assert.match(lines[1]!, /;już z nami jechał\(a\);zgłoszony;/)
   assert.match(lines[2]!, /^2;Rezerwowa;.*;lista rezerwowa;/)
   assert.match(lines[3]!, /^3;Zrezygnowała;.*;rezygnacja;/)
@@ -594,7 +677,7 @@ test('bookings: once the Standard Information Form is published, a booking must 
     depth: 0,
   })
   // Every box but the one under test — this test is about the Standard Information Form's.
-  const good = { ...values(), consent: 'on', terms: 'on' } as Record<string, string>
+  const good = { ...asForm(values()), consent: 'on', terms: 'on' }
   try {
     // Not published in Polish — whatever was there before — so no box.
     await payload.updateGlobal({
@@ -661,4 +744,105 @@ test('bookings: once the Standard Information Form is published, a booking must 
       overrideAccess: true,
     })
   }
+})
+
+test('bookings: the second form — new fields saved, the voluntary boxes, the newsletter sign-up', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const page = (await http(`/wyjazdy/${trip.slug}/zapis`).then((r) => r.text())).replaceAll(
+    '\u00A0',
+    ' ',
+  )
+  // The new inputs are there; the two voluntary boxes are not required.
+  for (const name of [
+    'phonePrefix',
+    'houseNumber',
+    'emergencyName',
+    'emergencyPhone',
+    'invoiceName',
+    'discountCode',
+  ]) {
+    assert.ok(page.includes(`name="${name}"`), `no input ${name}`)
+  }
+  assert.match(page, /<input[^>]*type="checkbox"[^>]*name="image"(?![^>]*required)[^>]*>/)
+  assert.match(page, /<input[^>]*type="checkbox"[^>]*name="marketing"(?![^>]*required)[^>]*>/)
+  assert.match(page, /<h2[^>]*id="summary-title"[^>]*>Podsumowanie/)
+  assert.ok(page.includes('<details'), 'the invoice block is not in the HTML')
+
+  // A started invoice without its address: refused, the block named.
+  const half = asForm(values({ invoiceName: 'Firma bez adresu' }))
+  const refused = await postForm(trip.slug, { ...half, ...CONFIRMED }, MIN_FILL_MS + 200)
+  assert.match(refused, /<p id="invoiceStreet-error"/)
+  assert.equal((await bookingsOf(trip.id)).length, 0)
+
+  // Everything given, both boxes ticked.
+  const marketing = email('newsletter-from-booking')
+  cleanup(() =>
+    payload.delete({
+      collection: 'newsletter',
+      where: { email: { equals: marketing } },
+      overrideAccess: true,
+    }),
+  )
+  const full = asForm(
+    values({
+      email: marketing,
+      phonePrefix: '+49',
+      phone: '30 1234567',
+      discountCode: 'lato25',
+      invoiceName: 'Firma Testowa',
+      invoiceStreet: 'Biznesowa 1',
+      invoicePostalCode: '00-002',
+      invoiceCity: 'Kraków',
+      invoiceNip: '123-456-32-18',
+      image: true,
+      marketing: true,
+    }),
+  )
+  const answer = await postForm(trip.slug, { ...full, ...CONFIRMED }, MIN_FILL_MS + 200)
+  assert.match(answer, /<div role="status"/)
+  const [saved] = await bookingsOf(trip.id)
+  assert.ok(saved, 'nothing saved')
+  assert.equal(saved.phone, '+49 30 1234567')
+  assert.equal(saved.houseNumber, '5')
+  assert.equal(saved.apartmentNumber, '2')
+  assert.equal(saved.emergencyName, 'Jan Bliski')
+  assert.equal(saved.emergencyPhone, '+48 600 200 300')
+  assert.equal(saved.invoiceNip, '1234563218')
+  assert.equal(saved.discountCode, 'LATO25')
+  assert.equal(saved.price, trip.price, "a code only SAVES — the price stays the trip's")
+  assert.ok(
+    (saved.imageConsentText ?? '').startsWith(`[${IMAGE_CONSENT_VERSION} pl] Wyrażam zgodę`),
+    saved.imageConsentText ?? '',
+  )
+  assert.ok(saved.imageConsentDate, 'no date of the image consent')
+
+  // The marketing box = a newsletter sign-up, double opt-in: pending, with the
+  // newsletter's own consent text, NOT subscribed until the button is clicked.
+  const signups = await payload.find({
+    collection: 'newsletter',
+    where: { email: { equals: marketing } },
+    limit: 2,
+    overrideAccess: true,
+  })
+  assert.equal(signups.docs.length, 1, 'the box did not sign anybody up')
+  assert.equal(signups.docs[0]!.status, 'pending')
+  assert.ok(
+    (signups.docs[0]!.consentText ?? '').startsWith(`[${NEWSLETTER_CONSENT_VERSION} pl]`),
+    signups.docs[0]!.consentText ?? '',
+  )
+
+  // Nothing ticked: no image consent saved, nobody signed up.
+  const plain = asForm(values({ email: email('plain-booking') }))
+  await postForm(trip.slug, { ...plain, ...CONFIRMED }, MIN_FILL_MS + 200)
+  const other = (await bookingsOf(trip.id)).find((b) => b.email === plain.email)
+  assert.ok(other, 'the plain booking was not saved')
+  assert.equal(other.imageConsentText ?? null, null)
+  assert.equal(other.imageConsentDate ?? null, null)
+  const none = await payload.count({
+    collection: 'newsletter',
+    where: { email: { equals: plain.email } },
+    overrideAccess: true,
+  })
+  assert.equal(none.totalDocs, 0, 'a booking signed somebody up without the box')
 })

@@ -1,3 +1,4 @@
+import { isValidNip } from '@/lib/companyFields'
 import { normalizeEmail, parseBookingSource, type BookingSource } from '@/lib/bookings'
 
 /**
@@ -16,43 +17,152 @@ export const TEXT_FIELDS = [
   'firstName',
   'lastName',
   'email',
+  'phonePrefix',
   'phone',
   'birthDate',
+  'birthDay',
+  'birthMonth',
+  'birthYear',
   'street',
+  'houseNumber',
+  'apartmentNumber',
   'postalCode',
   'city',
   'country',
+  'emergencyName',
+  'emergencyPhone',
+  'invoiceName',
+  'invoiceStreet',
+  'invoicePostalCode',
+  'invoiceCity',
+  'invoiceNip',
+  'discountCode',
   'companion',
   'message',
 ] as const
 
 export type TextField = (typeof TEXT_FIELDS)[number]
 
-const OPTIONAL: readonly TextField[] = ['companion', 'message']
+/**
+ * Fields a person may leave empty. The invoice block is optional AS A WHOLE:
+ * once any of it is filled, `checkBooking` asks for the rest (not the NIP —
+ * a private person may want an invoice too). The prefix is a list with a
+ * default; an answer off it counts as no prefix.
+ */
+const OPTIONAL: readonly TextField[] = [
+  'phonePrefix',
+  'birthDay',
+  'birthMonth',
+  'birthYear',
+  'apartmentNumber',
+  'invoiceName',
+  'invoiceStreet',
+  'invoicePostalCode',
+  'invoiceCity',
+  'invoiceNip',
+  'discountCode',
+  'companion',
+  'message',
+]
+
+/** The invoice block: filled in part → the name and the address are needed. */
+const INVOICE_REQUIRED = [
+  'invoiceName',
+  'invoiceStreet',
+  'invoicePostalCode',
+  'invoiceCity',
+] as const
+
+/**
+ * Country calling codes the phone's list offers — the countries Agata's
+ * trips and guests come from, plus the usual neighbours. A number typed with
+ * its own "+" ignores the list, so a country missing here is never a
+ * dead end.
+ */
+export const PHONE_PREFIXES = [
+  { code: 'PL', dial: '+48' },
+  { code: 'DE', dial: '+49' },
+  { code: 'CZ', dial: '+420' },
+  { code: 'SK', dial: '+421' },
+  { code: 'AT', dial: '+43' },
+  { code: 'CH', dial: '+41' },
+  { code: 'GB', dial: '+44' },
+  { code: 'IE', dial: '+353' },
+  { code: 'FR', dial: '+33' },
+  { code: 'IT', dial: '+39' },
+  { code: 'ES', dial: '+34' },
+  { code: 'PT', dial: '+351' },
+  { code: 'NL', dial: '+31' },
+  { code: 'BE', dial: '+32' },
+  { code: 'DK', dial: '+45' },
+  { code: 'SE', dial: '+46' },
+  { code: 'NO', dial: '+47' },
+  { code: 'FI', dial: '+358' },
+  { code: 'LT', dial: '+370' },
+  { code: 'LV', dial: '+371' },
+  { code: 'EE', dial: '+372' },
+  { code: 'HU', dial: '+36' },
+  { code: 'RO', dial: '+40' },
+  { code: 'HR', dial: '+385' },
+  { code: 'SI', dial: '+386' },
+  { code: 'GR', dial: '+30' },
+  { code: 'UA', dial: '+380' },
+  { code: 'US', dial: '+1' },
+] as const
+
+export const DEFAULT_PHONE_PREFIX = '+48'
 
 /** Longest accepted value; the panel's fields carry the same limits. */
 export const MAX_LENGTH: Record<TextField, number> = {
   firstName: 60,
   lastName: 80,
   email: 254,
+  phonePrefix: 5,
   phone: 30,
   birthDate: 10,
+  birthDay: 2,
+  birthMonth: 2,
+  birthYear: 4,
   street: 120,
+  houseNumber: 15,
+  apartmentNumber: 15,
   postalCode: 12,
   city: 80,
   country: 60,
+  emergencyName: 120,
+  emergencyPhone: 30,
+  invoiceName: 160,
+  invoiceStreet: 160,
+  invoicePostalCode: 12,
+  invoiceCity: 80,
+  invoiceNip: 20,
+  discountCode: 40,
   companion: 200,
   message: 1000,
 }
 
 export type FieldError =
-  'required' | 'tooLong' | 'email' | 'phone' | 'birthDate' | 'adult' | 'consent' | 'terms' | 'sfi'
+  | 'required'
+  | 'tooLong'
+  | 'email'
+  | 'phone'
+  | 'birthDate'
+  | 'adult'
+  | 'nip'
+  | 'consent'
+  | 'terms'
+  | 'sfi'
 
 /**
  * `source` — "Skąd o nas wiesz?", a list, not a text: an answer off the list
  * (a tampered form) counts as no answer and never stops a booking.
  */
-export type BookingValues = Record<TextField, string> & { source: BookingSource | '' }
+export type BookingValues = Record<TextField, string> & {
+  source: BookingSource | ''
+  /** Voluntary consents — kept so a refused form shows the boxes as they were. */
+  image: boolean
+  marketing: boolean
+}
 
 export interface BookingCheck {
   values: BookingValues
@@ -75,6 +185,34 @@ const PHONE = /^\+?[\d\s()./-]+$/
 export function looksLikePhone(value: string): boolean {
   const digits = value.replace(/\D/g, '').length
   return PHONE.test(value) && digits >= 7 && digits <= 15
+}
+
+/**
+ * What the phone field is stored as: the prefix and the number in one string,
+ * as the panel, the contract and the export show it. A number typed with its
+ * own "+" stands alone (the list is then ignored).
+ */
+export function combinePhone(prefix: string, number: string): string {
+  const typed = number.trim()
+  if (!typed || typed.startsWith('+')) return typed
+  return prefix ? `${prefix} ${typed}` : typed
+}
+
+/** A NIP as people type it — "123-456-32-18", "PL 1234563218" — to its ten digits. */
+export function nipDigits(value: string): string {
+  return value.replace(/^\s*PL/i, '').replace(/[\s-]/g, '')
+}
+
+/**
+ * The date of birth as three plain number fields (day, month, year) — the
+ * browser's own date picker made people click through months to reach a
+ * birth year. Digits only; the parts are put together as `YYYY-MM-DD`, and
+ * a part that is not a number leaves the text as it is, so `parseDay` refuses it.
+ */
+export function composeBirthDate(day: string, month: string, year: string): string {
+  const digits = (value: string) => /^\d{1,4}$/.test(value)
+  if (![day, month, year].every(digits) || year.length !== 4) return [year, month, day].join('-')
+  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
 }
 
 /** `YYYY-MM-DD` of a real calendar day, or null. */
@@ -121,9 +259,18 @@ export function checkBooking(
       const raw = read(name)
       return [name, typeof raw === 'string' ? raw.trim() : '']
     }),
-  ) as BookingValues
+  ) as unknown as BookingValues
+  // The three fields of the page; a plain `birthDate` (an older form, a
+  // test) is used when none of them came.
+  if (values.birthDay || values.birthMonth || values.birthYear) {
+    values.birthDate = composeBirthDate(values.birthDay, values.birthMonth, values.birthYear)
+  }
   values.email = normalizeEmail(values.email)
   values.source = parseBookingSource(read('source'))
+  values.image = read('image') === 'on'
+  values.marketing = read('marketing') === 'on'
+  if (!PHONE_PREFIXES.some((p) => p.dial === values.phonePrefix)) values.phonePrefix = ''
+  values.discountCode = values.discountCode.toUpperCase()
 
   const errors: BookingCheck['errors'] = {}
   for (const name of TEXT_FIELDS) {
@@ -136,7 +283,31 @@ export function checkBooking(
   }
 
   if (!errors.email && !EMAIL.test(values.email)) errors.email = 'email'
-  if (!errors.phone && !looksLikePhone(values.phone)) errors.phone = 'phone'
+  // The number alone is judged too: with the prefix added, a stub like
+  // "600 100" would pass the digit count.
+  if (
+    !errors.phone &&
+    !(
+      looksLikePhone(values.phone) && looksLikePhone(combinePhone(values.phonePrefix, values.phone))
+    )
+  ) {
+    errors.phone = 'phone'
+  }
+  if (!errors.emergencyPhone && !looksLikePhone(values.emergencyPhone)) {
+    errors.emergencyPhone = 'phone'
+  }
+
+  // The invoice block: optional, but whole once started (a NIP is checked
+  // when given, not demanded).
+  const invoiceStarted = [...INVOICE_REQUIRED, 'invoiceNip' as const].some((name) => values[name])
+  if (invoiceStarted) {
+    for (const name of INVOICE_REQUIRED) if (!values[name]) errors[name] = 'required'
+  }
+  if (values.invoiceNip && !errors.invoiceNip) {
+    const nip = nipDigits(values.invoiceNip)
+    if (!isValidNip(nip)) errors.invoiceNip = 'nip'
+    else values.invoiceNip = nip
+  }
   if (!errors.birthDate) {
     const age = ageOn(values.birthDate, tripStartDay)
     // Over 110 is a typo in the year, not a participant.

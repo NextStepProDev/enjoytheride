@@ -190,6 +190,13 @@ export interface BookingNoticeData extends BookingEmailData {
   phone: string
   birthDate: string
   address: string
+  /** "Name, phone" of the emergency contact. */
+  emergency?: string
+  /** One line of invoice details, or empty when none were given. */
+  invoice?: string
+  discountCode?: string | null
+  /** The voluntary image consent was ticked. */
+  imageConsent?: boolean
   companion?: string | null
   /** "Skąd o nas wiesz?" in the panel's words (`bookingSourceLabel`), or empty. */
   source?: string | null
@@ -211,6 +218,12 @@ export function bookingNoticeEmail(data: BookingNoticeData): Email {
     ['Data urodzenia', data.birthDate],
     ['Adres', data.address],
   ]
+  if (data.emergency) details.push(['Kontakt alarmowy', data.emergency])
+  if (data.invoice) details.push(['Dane do faktury', data.invoice])
+  if (data.discountCode) {
+    details.push(['Kod rabatowy', `${data.discountCode} — cenę z rabatem ustaw ręcznie w panelu`])
+  }
+  details.push(['Zgoda na wizerunek', data.imageConsent ? 'tak' : 'nie'])
   if (data.companion) details.push(['Z kim jedzie', data.companion])
   if (data.source) details.push(['Skąd o nas wie', data.source])
   if (data.message) details.push(['Uwagi', data.message])

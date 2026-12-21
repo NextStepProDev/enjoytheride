@@ -91,7 +91,7 @@ API (`/api`) are the same Next server.
 | `Trips` | `trips` | published | the offer (price, deposit, places, booking status, kind, what is / is not included, programme with per-day numbers, route and its map, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
 | `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off; a photo opens enlarged on the page (rule 43) |
-| `Bookings` | `bookings` | **no** (create too — only the form's action) | one person = one booking: the person, birth date, home address, the trip, price and deposit of the day, consent and terms version, `locale` — what the contract (stage 3) is built from; rule 39 |
+| `Bookings` | `bookings` | **no** (create too — only the form's action) | one person = one booking: the person, birth date, home address, the trip, price and deposit of the day, consent and terms version, emergency contact, optional invoice details, discount code (stored only), the image consent, `locale` — what the contract (stage 3) is built from; rule 39 |
 | `Broadcasts` | `broadcasts` | **no** | "Wysyłki" — messages to the participants of a trip or of all upcoming trips (rule 40) |
 | `BroadcastDeliveries` | `broadcast-deliveries` | **no** | one row per address of a sent broadcast — the fixed list and the queue; hidden from the menu |
 | `Messages` | `messages` | **no** (create closed to everyone, the panel too — only the contact form's action) | messages from `/kontakt`: name, email, optional phone, topic and trip, the text, status (nowa → w toku → załatwiona), the clause TEXT + version, a failed-email note; deleted after 12 months; rule 44 |
@@ -322,6 +322,12 @@ once.
   tell Agata before the deploy** (Mateusz writes to her; she updates the
   policy). Tests cannot see a mismatch. Mateusz also promised to report such
   changes (`pytania.md`).
+  **Not yet told (form v2, 21.12.2026 — Mateusz hands it over when the
+  application is done):** emergency contact (a third person's name and
+  phone), invoice details (name, address, NIP), the discount code, the
+  image consent (withdrawable), the marketing box that signs up to the
+  newsletter, phone with a country prefix, house/flat number split. The
+  booking clause's list of data (`lib/consent.ts`) is hers to widen.
 - **The booking clause is an ACKNOWLEDGEMENT, not a consent** (since
   18.12.2026, version `2026-12-18b`): the booking is a contract. Its words
   `PRIVACY_LINK_TEXT` become the policy's link on the form; the stored text
@@ -578,8 +584,38 @@ Carried over from `abcwspinania` (its rule number in brackets):
       the dictionaries' `booking.sources`). An answer off the list is no
       answer, never an error. It survives anonymisation (the policy says so):
       alone it names nobody, and it is what the statistics are for.
-    - Not yet: retention (stage 4); extra fields — diet, T-shirt, bike
-      (waiting for Agata).
+    - **The form's second version** (21.12.2026, `feat/booking-form-v2`; Agata's
+      19.12 list, the final fields are still open — every field is ONE entry
+      in `TEXT_FIELDS` / `MAX_LENGTH` (`lib/bookingForm.ts`) plus its column,
+      label and the places below, so a change is cheap): street + house
+      number + optional flat (`streetLine`, `lib/bookingAddress.ts` — the
+      contract, Agata's email and the export read it; an old booking holds the
+      number inside `street`); the phone is a prefix list (`PHONE_PREFIXES`) +
+      the number, STORED as one string in `phone` (a number typed with "+"
+      ignores the list, a prefix off the list counts as none); a required
+      emergency contact (name + phone — a THIRD person's data, the policy must
+      say so); an optional invoice block (name, address, NIP with its
+      checksum, `lib/companyFields`) — whole once started, the NIP only
+      checked when given; a discount code, kept in capitals.
+      ⚠️ **The code is only STORED** (`discountCode`): no price changes, Agata
+      sets the booking's `price` by hand and her email says so. Questions for
+      her (kind, limits, validity, the contract's price) wait in `pytania.md`.
+    - **Two voluntary boxes** (never required, never an error):
+      the **image consent** is stored ONLY when ticked — TEXT + version
+      (`IMAGE_CONSENT_VERSION`), date, and `imageConsentWithdrawnAt` that
+      Agata fills when someone withdraws; ⚠️ its wording is a DRAFT of mine —
+      Agata's own words from 19.12 are not in the repository. The
+      **marketing box IS a newsletter sign-up** (decided 21.12.2026): after the
+      commit the action calls `subscribe()` — a pending row, the newsletter's
+      own clause and the confirmation email with a button, nothing goes to the
+      list until it is clicked (rule 42); a repeated booking signs nobody up,
+      a failure never undoes the booking. The page shows the price and
+      deposit before the send (no payment online — the contract and the
+      transfer details come by email).
+    - The anonymisation clears the new personal fields; the discount code
+      stays, like the source (it names nobody). The CSV got the new columns
+      at the END.
+    - Not yet: extra fields — diet, T-shirt, bike (waiting for Agata).
 
 40. **Broadcasts — "Wysyłki"** (stage 6, 18.12.2026; from abcwspinania, its
     reasons in `.claude/rules/broadcasts-and-emails.md` there):
@@ -639,7 +675,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
     the language switch would drop the token).
     - **A consent, not the booking's acknowledgement**: its own clause and
       version (`NEWSLETTER_CONSENT_VERSION`, `lib/consent.ts`), stored as
-      TEXT + version + language; a booking never subscribes anybody.
+      TEXT + version + language. A booking subscribes somebody ONLY through
+      its own voluntary "newsletter" box (21.12.2026, rule 39) — never by
+      booking alone, and still through the double opt-in below.
     - **Double opt-in with a BUTTON**: the form saves `pending` and emails a
       link; the page behind it has a button — a mail scanner opens links and
       would confirm in someone's name. Only `subscribed` gets a broadcast.

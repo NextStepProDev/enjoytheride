@@ -5,7 +5,7 @@ import { useActionState, type ReactNode } from 'react'
 import type { Dictionary } from '@/i18n/dictionaries/pl'
 import type { BookingState } from '@/lib/bookingAction'
 import { BOOKING_SOURCES } from '@/lib/bookings'
-import { MAX_LENGTH, type TextField } from '@/lib/bookingForm'
+import { DEFAULT_PHONE_PREFIX, MAX_LENGTH, PHONE_PREFIXES, type TextField } from '@/lib/bookingForm'
 import { HONEYPOT_FIELD, STAMP_FIELD } from '@/lib/formGuard'
 
 import { useRevealOnError } from './useRevealOnError'
@@ -14,20 +14,47 @@ import { withPolicyLink } from './withPolicyLink'
 type Texts = Dictionary['booking']
 type Action = (state: BookingState, form: FormData) => Promise<BookingState>
 
+/** The invoice block: it opens again when any of it was filled or refused. */
+const INVOICE_FIELDS = [
+  'invoiceName',
+  'invoiceStreet',
+  'invoicePostalCode',
+  'invoiceCity',
+  'invoiceNip',
+] as const
+
 const INPUT =
   'w-full rounded-field border border-line bg-white px-4 py-3 text-[17px] aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
-/** What the browser may fill in for each field. */
+/**
+ * What the browser may fill in for each field. The birth date is left alone
+ * on purpose: its three number fields drew "contact info" suggestions that
+ * had nothing to do with a birthday (21.12.2026).
+ */
 const AUTOCOMPLETE: Record<TextField, string> = {
   firstName: 'given-name',
   lastName: 'family-name',
   email: 'email',
-  phone: 'tel',
-  birthDate: 'bday',
-  street: 'street-address',
+  phonePrefix: 'tel-country-code',
+  phone: 'tel-national',
+  birthDate: 'off',
+  birthDay: 'off',
+  birthMonth: 'off',
+  birthYear: 'off',
+  street: 'address-line1',
+  houseNumber: 'off',
+  apartmentNumber: 'off',
   postalCode: 'postal-code',
   city: 'address-level2',
   country: 'country-name',
+  emergencyName: 'off',
+  emergencyPhone: 'off',
+  invoiceName: 'organization',
+  invoiceStreet: 'off',
+  invoicePostalCode: 'off',
+  invoiceCity: 'off',
+  invoiceNip: 'off',
+  discountCode: 'off',
   companion: 'off',
   message: 'off',
 }
@@ -45,21 +72,31 @@ export function BookingForm({
   tooManyAttempts,
   action,
   consentText,
+  imageConsentText,
+  marketingConsentText,
   privacyLink,
   termsHref,
   sfiHref,
+  price,
+  deposit,
   stamp,
 }: {
   t: Texts
   tooManyAttempts: string
   action: Action
   consentText: string
+  /** The voluntary consents (`imageConsentText`, `newsletterConsentText`) — never required. */
+  imageConsentText: string
+  marketingConsentText: string
   /** The words of the clause that link to the privacy policy (`PRIVACY_LINK_TEXT`). */
   privacyLink: { words: string; href: string }
   /** The terms of participation, when published — otherwise no box. */
   termsHref: string | null
   /** The Standard Information Form, when published — otherwise no box. */
   sfiHref: string | null
+  /** The trip's price and deposit as the page formats them; no deposit = null. */
+  price: string
+  deposit: string | null
   /** When the page was rendered, signed (`lib/formGuard.ts`). */
   stamp: string
 }) {
@@ -80,7 +117,11 @@ export function BookingForm({
   const problem = state.status === 'error' ? state.problem : null
   const hasFieldErrors = Object.keys(errors).length > 0
 
-  const field = (name: TextField, type = 'text', optional = false) => {
+  const field = (
+    name: Exclude<TextField, 'phonePrefix' | 'birthDate' | 'birthDay' | 'birthMonth' | 'birthYear'>,
+    type = 'text',
+    optional = false,
+  ) => {
     const error = errors[name]
     const hint = name in t.hints ? t.hints[name as keyof Texts['hints']] : null
     const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ')
@@ -119,6 +160,18 @@ export function BookingForm({
       </div>
     )
   }
+
+  const optionalBox = (name: 'image' | 'marketing', label: ReactNode) => (
+    <label className="flex items-start gap-3">
+      <input
+        type="checkbox"
+        name={name}
+        defaultChecked={values[name] === true}
+        className="mt-1 size-5 shrink-0 accent-accent"
+      />
+      <span className="text-[15px] leading-relaxed">{label}</span>
+    </label>
+  )
 
   const box = (name: 'consent' | 'terms' | 'sfi', label: ReactNode) => (
     <div className="flex flex-col gap-1.5">
@@ -182,15 +235,100 @@ export function BookingForm({
           {field('firstName')}
           {field('lastName')}
           {field('email', 'email')}
-          {field('phone', 'tel')}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="phone" className="font-medium">
+              {t.fields.phone}
+            </label>
+            <div className="flex gap-2">
+              <select
+                name="phonePrefix"
+                aria-label={t.phonePrefix}
+                defaultValue={values.phonePrefix || DEFAULT_PHONE_PREFIX}
+                autoComplete={AUTOCOMPLETE.phonePrefix}
+                className={`${INPUT.replace('w-full ', '')} shrink-0 px-3`}
+              >
+                {PHONE_PREFIXES.map((prefix) => (
+                  <option key={prefix.code} value={prefix.dial}>
+                    {prefix.code} {prefix.dial}
+                  </option>
+                ))}
+              </select>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                required
+                defaultValue={values.phone ?? ''}
+                maxLength={MAX_LENGTH.phone}
+                autoComplete={AUTOCOMPLETE.phone}
+                aria-invalid={errors.phone ? true : undefined}
+                aria-describedby={errors.phone ? 'phone-error' : undefined}
+                className={`${INPUT} min-w-0 flex-1`}
+              />
+            </div>
+            {errors.phone && (
+              <p id="phone-error" className="text-[15px] font-medium text-danger">
+                {t.errors.phone}
+              </p>
+            )}
+          </div>
         </div>
-        <div className="sm:max-w-xs">{field('birthDate', 'date')}</div>
+        {/* Three plain number fields instead of the browser's date picker, which
+            made people click through months to reach a birth year. */}
+        <div role="group" aria-labelledby="birthDate-label" className="flex flex-col gap-1.5">
+          <span id="birthDate-label" className="font-medium">
+            {t.fields.birthDate}
+          </span>
+          <p id="birthDate-hint" className="text-[15px] text-muted">
+            {t.hints.birthDate}
+          </p>
+          <div className="flex gap-3">
+            {(
+              [
+                ['birthDay', t.fields.birthDay, 'w-20'],
+                ['birthMonth', t.fields.birthMonth, 'w-20'],
+                ['birthYear', t.fields.birthYear, 'w-28'],
+              ] as const
+            ).map(([name, label, width]) => (
+              <div key={name} className="flex flex-col gap-1.5">
+                <label htmlFor={name} className="text-[15px] text-muted">
+                  {label}
+                </label>
+                <input
+                  id={name}
+                  name={name}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  required
+                  maxLength={MAX_LENGTH[name]}
+                  defaultValue={values[name] ?? ''}
+                  autoComplete={AUTOCOMPLETE[name]}
+                  aria-invalid={errors.birthDate ? true : undefined}
+                  aria-describedby={
+                    errors.birthDate ? 'birthDate-hint birthDate-error' : 'birthDate-hint'
+                  }
+                  className={`${INPUT.replace('w-full ', '')} ${width}`}
+                />
+              </div>
+            ))}
+          </div>
+          {errors.birthDate && (
+            <p id="birthDate-error" className="text-[15px] font-medium text-danger">
+              {t.errors[errors.birthDate]}
+            </p>
+          )}
+        </div>
       </fieldset>
 
       <fieldset className="flex flex-col gap-5">
         <legend className="mb-1 font-display text-[22px] font-bold">{t.address}</legend>
         <p className="mb-2 text-[15px] text-muted">{t.addressHint}</p>
-        {field('street')}
+        <div className="grid items-end gap-5 sm:grid-cols-[3fr_1fr_1fr]">
+          {field('street')}
+          {field('houseNumber')}
+          {field('apartmentNumber', 'text', true)}
+        </div>
         <div className="grid gap-5 sm:grid-cols-[1fr_2fr_2fr]">
           {field('postalCode')}
           {field('city')}
@@ -199,7 +337,39 @@ export function BookingForm({
       </fieldset>
 
       <fieldset className="flex flex-col gap-5">
+        <legend className="mb-1 font-display text-[22px] font-bold">{t.emergency}</legend>
+        <p className="mb-2 text-[15px] text-muted">{t.emergencyHint}</p>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {field('emergencyName')}
+          {field('emergencyPhone', 'tel')}
+        </div>
+      </fieldset>
+
+      {/* Invoice details: a native <details> — in the HTML whatever its state
+          (rule 8), open again when a refused send had something in it. */}
+      <fieldset className="flex flex-col gap-5">
+        <legend className="mb-1 font-display text-[22px] font-bold">{t.invoice}</legend>
+        <details
+          className="rounded-card border border-line p-5"
+          open={INVOICE_FIELDS.some((name) => Boolean(values[name]) || errors[name])}
+        >
+          <summary className="cursor-pointer font-medium">{t.invoiceOpen}</summary>
+          <div className="mt-5 flex flex-col gap-5">
+            <p className="text-[15px] text-muted">{t.invoiceLead}</p>
+            {field('invoiceName', 'text', true)}
+            {field('invoiceStreet', 'text', true)}
+            <div className="grid gap-5 sm:grid-cols-[1fr_2fr_2fr]">
+              {field('invoicePostalCode', 'text', true)}
+              {field('invoiceCity', 'text', true)}
+              {field('invoiceNip', 'text', true)}
+            </div>
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-5">
         <legend className="mb-5 font-display text-[22px] font-bold">{t.more}</legend>
+        <div className="sm:max-w-sm">{field('discountCode', 'text', true)}</div>
         {field('companion', 'text', true)}
         <div className="flex flex-col gap-1.5 sm:max-w-sm">
           <label htmlFor="source" className="font-medium">
@@ -250,6 +420,30 @@ export function BookingForm({
             </>,
           )}
       </div>
+
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-1 font-display text-[22px] font-bold">{t.consents}</legend>
+        <p className="text-[15px] text-muted">{t.consentsLead}</p>
+        {optionalBox('image', imageConsentText)}
+        {optionalBox('marketing', withPolicyLink(marketingConsentText, privacyLink))}
+      </fieldset>
+
+      <section aria-labelledby="summary-title" className="rounded-card bg-surface p-6">
+        <h2 id="summary-title" className="font-display text-[22px] font-bold">
+          {t.summary}
+        </h2>
+        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-lg">
+          <dt className="text-muted">{t.summaryPrice}</dt>
+          <dd className="font-medium">{price}</dd>
+          {deposit && (
+            <>
+              <dt className="text-muted">{t.summaryDeposit}</dt>
+              <dd className="font-medium">{deposit}</dd>
+            </>
+          )}
+        </dl>
+        <p className="mt-4 text-[15px] text-muted">{t.summaryNote}</p>
+      </section>
 
       <div>
         <button type="submit" disabled={pending} className="btn">

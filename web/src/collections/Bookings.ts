@@ -214,7 +214,8 @@ export const Bookings: CollectionConfig = {
           name: 'phone',
           type: 'text',
           label: 'Telefon',
-          maxLength: MAX_LENGTH.phone,
+          // The form stores the country prefix and the number as one string.
+          maxLength: MAX_LENGTH.phone + MAX_LENGTH.phonePrefix + 1,
           admin: { width: '50%' },
         },
       ],
@@ -229,7 +230,35 @@ export const Bookings: CollectionConfig = {
       type: 'collapsible',
       label: 'Adres zamieszkania (do umowy)',
       fields: [
-        { name: 'street', type: 'text', label: 'Ulica i numer', maxLength: MAX_LENGTH.street },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'street',
+              type: 'text',
+              label: 'Ulica',
+              maxLength: MAX_LENGTH.street,
+              admin: {
+                width: '50%',
+                description: 'Zapis sprzed rozdzielenia pól ma tu ulicę wraz z numerem.',
+              },
+            },
+            {
+              name: 'houseNumber',
+              type: 'text',
+              label: 'Numer domu',
+              maxLength: MAX_LENGTH.houseNumber,
+              admin: { width: '25%' },
+            },
+            {
+              name: 'apartmentNumber',
+              type: 'text',
+              label: 'Numer mieszkania',
+              maxLength: MAX_LENGTH.apartmentNumber,
+              admin: { width: '25%' },
+            },
+          ],
+        },
         {
           type: 'row',
           fields: [
@@ -257,6 +286,89 @@ export const Bookings: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      type: 'collapsible',
+      label: 'Kontakt alarmowy',
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'emergencyName',
+              type: 'text',
+              label: 'Imię i nazwisko osoby do kontaktu',
+              maxLength: MAX_LENGTH.emergencyName,
+              admin: { width: '50%' },
+            },
+            {
+              name: 'emergencyPhone',
+              type: 'text',
+              label: 'Telefon',
+              maxLength: MAX_LENGTH.emergencyPhone,
+              admin: { width: '50%' },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: 'Dane do faktury (jeśli uczestnik chce fakturę)',
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'invoiceName',
+          type: 'text',
+          label: 'Nazwa (firma lub imię i nazwisko)',
+          maxLength: MAX_LENGTH.invoiceName,
+        },
+        {
+          name: 'invoiceStreet',
+          type: 'text',
+          label: 'Ulica i numer',
+          maxLength: MAX_LENGTH.invoiceStreet,
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'invoicePostalCode',
+              type: 'text',
+              label: 'Kod pocztowy',
+              maxLength: MAX_LENGTH.invoicePostalCode,
+              admin: { width: '30%' },
+            },
+            {
+              name: 'invoiceCity',
+              type: 'text',
+              label: 'Miejscowość',
+              maxLength: MAX_LENGTH.invoiceCity,
+              admin: { width: '40%' },
+            },
+            {
+              name: 'invoiceNip',
+              type: 'text',
+              label: 'NIP',
+              maxLength: MAX_LENGTH.invoiceNip,
+              admin: {
+                width: '30%',
+                description: 'Same cyfry; formularz sprawdza cyfrę kontrolną.',
+              },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'discountCode',
+      type: 'text',
+      label: 'Kod rabatowy',
+      maxLength: MAX_LENGTH.discountCode,
+      admin: {
+        description:
+          'Wpisany przez uczestnika. Na razie tylko zapisany — cenę z rabatem ustawiasz ręcznie w polu „Cena” obok.',
+      },
     },
     {
       name: 'companion',
@@ -387,6 +499,38 @@ export const Bookings: CollectionConfig = {
         position: 'sidebar',
         readOnly: true,
         date: { pickerAppearance: 'dayAndTime', displayFormat: 'd.MM.yyyy HH:mm' },
+      },
+    },
+    {
+      name: 'imageConsentText',
+      type: 'textarea',
+      label: 'Zgoda na wizerunek (treść i wersja)',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Pusta = uczestnik nie wyraził zgody. Dokładnie ta treść, którą zaznaczył.',
+      },
+    },
+    {
+      name: 'imageConsentDate',
+      type: 'date',
+      label: 'Data zgody na wizerunek',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'd.MM.yyyy HH:mm' },
+      },
+    },
+    {
+      name: 'imageConsentWithdrawnAt',
+      type: 'date',
+      label: 'Zgoda na wizerunek wycofana',
+      admin: {
+        position: 'sidebar',
+        description:
+          'Wpisz dzień, gdy uczestnik wycofał zgodę (mailem do Ciebie). Od tego dnia nie używaj jego wizerunku w nowych materiałach.',
+        date: { pickerAppearance: 'dayOnly', displayFormat: 'd.MM.yyyy' },
+        condition: (data) => Boolean(data?.imageConsentText),
       },
     },
     {

@@ -258,7 +258,7 @@ const pl = {
       phone: 'Wpisz numer telefonu, np. +48 600 100 200.',
       birthDate: 'Wpisz prawdziwą datę urodzenia.',
       adult: 'W dniu wyjazdu trzeba mieć ukończone 18 lat.',
-      consent: 'Bez tej zgody nie możemy przyjąć zapisu.',
+      consent: 'Bez tego potwierdzenia nie możemy przyjąć zapisu.',
       terms: 'Zapis wymaga akceptacji warunków uczestnictwa.',
       sfi: 'Zapis wymaga potwierdzenia, że znasz Standardowy Formularz Informacyjny.',
     },

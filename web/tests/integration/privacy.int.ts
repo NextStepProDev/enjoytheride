@@ -129,8 +129,8 @@ test('privacy: the booking clause and the footer link to the policy', async () =
     overrideAccess: true,
   })
   for (const [path, policy, words] of [
-    [`/wyjazdy/${trip.slug}/zapis`, '/polityka-prywatnosci', 'Polityką prywatności'],
-    [`/en/trips/${trip.slug}/book`, '/en/privacy-policy', 'Privacy Policy'],
+    [`/wyjazdy/${trip.slug}/zapis`, '/polityka-prywatnosci', 'polityką prywatności'],
+    [`/en/trips/${trip.slug}/book`, '/en/privacy-policy', 'privacy policy'],
   ] as const) {
     const html = await text(path)
     // The checkbox sits inside its <label>: from the box to the label's end.
@@ -139,6 +139,7 @@ test('privacy: the booking clause and the footer link to the policy', async () =
       new RegExp(`<a [^>]*href="${policy}"[^>]*>${words}</a>`).test(label),
       `${path}: the clause has no link to the policy`,
     )
+    assert.ok(label.includes(`Firma ${tag}`), `${path}: the clause names the controller`)
     assert.ok(html.includes(`href="${policy}"`), `${path}: footer link`)
   }
 })

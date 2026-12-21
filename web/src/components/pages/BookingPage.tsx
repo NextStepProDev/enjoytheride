@@ -7,9 +7,14 @@ import { BookingForm } from '@/components/BookingForm'
 import { hasLocale, localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { bookTrip } from '@/lib/bookingAction'
-import { BOOKING_PRIVACY_LINK_TEXT, bookingConsentText } from '@/lib/consent'
+import { bookingConsentText, PRIVACY_LINK_TEXT } from '@/lib/consent'
 import { issueFormStamp } from '@/lib/formGuard'
-import { getStandardInformationFormInForce, getTermsInForce, getTripBySlug } from '@/lib/content'
+import {
+  getSiteConfig,
+  getStandardInformationFormInForce,
+  getTermsInForce,
+  getTripBySlug,
+} from '@/lib/content'
 import { hasText } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
 import {
@@ -58,7 +63,8 @@ export function bookingRoute(only: Locale) {
       if (!trip) notFound()
       const t = getDictionary(lang)
       const started = new Date(trip.startDate) < startOfPolishDay(new Date())
-      const [terms, sfi] = await Promise.all([
+      const [siteConfig, terms, sfi] = await Promise.all([
+        getSiteConfig(lang),
         getTermsInForce(lang),
         getStandardInformationFormInForce(lang),
       ])
@@ -94,9 +100,9 @@ export function bookingRoute(only: Locale) {
                     t={t.booking}
                     tooManyAttempts={t.forms.tooManyAttempts}
                     action={bookTrip.bind(null, lang, trip.slug)}
-                    consentText={bookingConsentText(lang)}
+                    consentText={bookingConsentText(lang, siteConfig.company)}
                     privacyLink={{
-                      words: BOOKING_PRIVACY_LINK_TEXT[lang],
+                      words: PRIVACY_LINK_TEXT[lang],
                       href: localePath(lang, PRIVACY_POLICY[lang]),
                     }}
                     termsHref={terms ? localePath(lang, TERMS_OF_PARTICIPATION[lang]) : null}

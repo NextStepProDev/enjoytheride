@@ -213,7 +213,7 @@ const en: Dictionary = {
       phone: 'Enter a phone number, e.g. +44 7700 900123.',
       birthDate: 'Enter a real date of birth.',
       adult: 'You must be 18 or over on the first day of the trip.',
-      consent: 'We cannot take the booking without this consent.',
+      consent: 'We cannot take the booking without this confirmation.',
       terms: 'Booking requires accepting the terms of participation.',
       sfi: 'Booking requires confirming that you have read the Standard Information Form.',
     },

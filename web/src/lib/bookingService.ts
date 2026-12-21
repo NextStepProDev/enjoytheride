@@ -9,7 +9,7 @@ import {
 import { sql } from '@payloadcms/db-postgres'
 
 import type { Locale } from '@/i18n/config'
-import { birthDateForStorage, type BookingValues } from '@/lib/bookingForm'
+import { birthDateForStorage, combinePhone, type BookingValues } from '@/lib/bookingForm'
 import {
   ACTIVE_STATUSES,
   newBookingStatus,
@@ -63,6 +63,8 @@ export interface BookingInput {
   termsVersion: string | null
   /** The Standard Information Form confirmed, written the same way; null when none is published. */
   sfiVersion: string | null
+  /** `imageConsentForStorage` when the voluntary box was ticked, else null. */
+  imageConsentText: string | null
 }
 
 export type BookingResult =
@@ -160,12 +162,22 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
         firstName: values.firstName,
         lastName: values.lastName,
         email,
-        phone: values.phone,
+        phone: combinePhone(values.phonePrefix, values.phone),
         birthDate: birthDateForStorage(values.birthDate),
         street: values.street,
+        houseNumber: values.houseNumber,
+        apartmentNumber: values.apartmentNumber || null,
         postalCode: values.postalCode,
         city: values.city,
         country: values.country,
+        emergencyName: values.emergencyName,
+        emergencyPhone: values.emergencyPhone,
+        invoiceName: values.invoiceName || null,
+        invoiceStreet: values.invoiceStreet || null,
+        invoicePostalCode: values.invoicePostalCode || null,
+        invoiceCity: values.invoiceCity || null,
+        invoiceNip: values.invoiceNip || null,
+        discountCode: values.discountCode || null,
         companion: values.companion || null,
         source: values.source || null,
         message: values.message || null,
@@ -176,6 +188,8 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
         consentDate: new Date().toISOString(),
         termsVersion: input.termsVersion,
         sfiVersion: input.sfiVersion,
+        imageConsentText: input.imageConsentText,
+        imageConsentDate: input.imageConsentText ? new Date().toISOString() : null,
       },
       req,
       overrideAccess: true,

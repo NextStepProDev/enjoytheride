@@ -1,7 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { ageOn, checkBooking, birthDateForStorage, parseDay } from '@/lib/bookingForm'
+import { streetLine } from '@/lib/bookingAddress'
+import {
+  ageOn,
+  checkBooking,
+  birthDateForStorage,
+  combinePhone,
+  composeBirthDate,
+  parseDay,
+} from '@/lib/bookingForm'
 import en from '@/i18n/dictionaries/en'
 import pl from '@/i18n/dictionaries/pl'
 import {
@@ -17,6 +25,9 @@ import {
   BOOKING_CONSENT_VERSION,
   bookingConsentForStorage,
   bookingConsentText,
+  IMAGE_CONSENT_VERSION,
+  imageConsentForStorage,
+  imageConsentText,
   NEWSLETTER_CONSENT_VERSION,
   newsletterConsentForStorage,
   newsletterConsentText,
@@ -58,12 +69,17 @@ const GOOD: Record<string, string> = {
   firstName: ' Anna ',
   lastName: 'Kowalska',
   email: 'Anna@Example.pl',
-  phone: '+48 600 100 200',
+  phonePrefix: '+48',
+  phone: '600 100 200',
   birthDate: '1990-03-01',
-  street: 'ul. Długa 5/2',
+  street: 'Długa',
+  houseNumber: '5',
+  apartmentNumber: '2',
   postalCode: '00-001',
   city: 'Warszawa',
   country: 'Polska',
+  emergencyName: 'Jan Bliski',
+  emergencyPhone: '+48 600 200 300',
   companion: '',
   message: '',
   consent: 'on',
@@ -83,7 +99,17 @@ test('a complete form passes, trimmed, the email in lower case', () => {
 })
 
 test('each required field, the format checks and the two boxes', () => {
-  for (const name of ['firstName', 'lastName', 'street', 'postalCode', 'city', 'country']) {
+  for (const name of [
+    'firstName',
+    'lastName',
+    'street',
+    'houseNumber',
+    'postalCode',
+    'city',
+    'country',
+    'emergencyName',
+    'emergencyPhone',
+  ]) {
     assert.equal(check({ [name]: '  ' }).errors[name as 'city'], 'required', name)
   }
   assert.equal(check({ companion: '', message: '' }).errors.companion, undefined, 'optional')
@@ -99,6 +125,108 @@ test('each required field, the format checks and the two boxes', () => {
   assert.equal(check({ sfi: 'on' }, true, true).errors.sfi, undefined)
   assert.equal(check({ sfi: 'yes' }, true, true).errors.sfi, 'sfi')
   assert.equal(check({}, true, false).errors.sfi, undefined, 'no form published')
+})
+
+test('the phone is the list\'s prefix and the number — one string, a typed "+" wins', () => {
+  assert.equal(combinePhone('+48', '600 100 200'), '+48 600 100 200')
+  assert.equal(combinePhone('+48', '+44 7700 900123'), '+44 7700 900123', 'its own prefix')
+  assert.equal(combinePhone('', '600100200'), '600100200', 'no prefix chosen')
+  // A prefix off the list (a tampered form) counts as none — the number is judged alone.
+  const off = check({ phonePrefix: '+999', phone: '600 100 200' })
+  assert.equal(off.values.phonePrefix, '')
+  assert.equal(check({ phonePrefix: '+49', phone: '30 1234567' }).errors.phone, undefined)
+  assert.equal(check({ phone: '12' }).errors.phone, 'phone')
+  assert.equal(check({ emergencyPhone: 'brak' }).errors.emergencyPhone, 'phone')
+})
+
+test('the street line puts the house and the flat after the street', () => {
+  assert.equal(streetLine({ street: 'Długa', houseNumber: '5', apartmentNumber: '2' }), 'Długa 5/2')
+  assert.equal(streetLine({ street: 'Długa', houseNumber: '5' }), 'Długa 5')
+  // A booking from before the split keeps its number inside the street.
+  assert.equal(streetLine({ street: 'ul. Długa 5/2' }), 'ul. Długa 5/2')
+  assert.equal(streetLine({}), '')
+})
+
+test('the invoice block is optional as a whole, the NIP checked when given', () => {
+  assert.deepEqual(check({}).errors, {}, 'no invoice asked')
+  // Started — the name and the address are needed, the NIP is not.
+  const half = check({ invoiceName: 'Firma' }).errors
+  assert.equal(half.invoiceStreet, 'required')
+  assert.equal(half.invoicePostalCode, 'required')
+  assert.equal(half.invoiceCity, 'required')
+  assert.equal(half.invoiceNip, undefined)
+  const whole = {
+    invoiceName: 'Firma',
+    invoiceStreet: 'Biznesowa 1',
+    invoicePostalCode: '00-002',
+    invoiceCity: 'Warszawa',
+  }
+  assert.deepEqual(check(whole).errors, {}, 'a private person: no NIP')
+  assert.equal(check({ ...whole, invoiceNip: '123-456-32-19' }).errors.invoiceNip, 'nip')
+  const ok = check({ ...whole, invoiceNip: 'PL 123-456-32-18' })
+  assert.equal(ok.errors.invoiceNip, undefined)
+  assert.equal(ok.values.invoiceNip, '1234563218', 'stored as digits')
+  // Just a NIP is a start too.
+  assert.equal(check({ invoiceNip: '1234563218' }).errors.invoiceName, 'required')
+})
+
+test('the discount code is kept in capitals; the voluntary boxes need nothing', () => {
+  assert.equal(check({ discountCode: ' lato25 ' }).values.discountCode, 'LATO25')
+  assert.equal(check({ discountCode: 'x'.repeat(41) }).errors.discountCode, 'tooLong')
+  const none = check({})
+  assert.equal(none.values.image, false)
+  assert.equal(none.values.marketing, false)
+  assert.deepEqual(none.errors, {}, 'a voluntary box left empty is no error')
+  const ticked = check({ image: 'on', marketing: 'on' })
+  assert.equal(ticked.values.image, true)
+  assert.equal(ticked.values.marketing, true)
+  assert.equal(check({ image: 'yes' }).values.image, false, 'only a ticked box counts')
+})
+
+test('the image consent is a consent with a version, and can be withdrawn', () => {
+  const company = { name: 'Firma Agaty' }
+  for (const lang of ['pl', 'en'] as const) {
+    const text = imageConsentText(lang, company)
+    assert.ok(text.includes('Firma Agaty'), lang)
+    assert.equal(
+      imageConsentForStorage(lang, company),
+      `[${IMAGE_CONSENT_VERSION} ${lang}] ${text}`,
+    )
+    // Voluntary and withdrawable: the words say both.
+    assert.match(text, /dobrowoln|voluntary/i, lang)
+    assert.match(text, /wycof|withdraw/i, lang)
+  }
+})
+
+test('the birth date is three number fields put together; the plain date still works', () => {
+  assert.equal(composeBirthDate('14', '3', '1990'), '1990-03-14')
+  assert.equal(composeBirthDate('1', '12', '2001'), '2001-12-01')
+  const fromParts = check({
+    birthDate: undefined,
+    birthDay: '1',
+    birthMonth: '3',
+    birthYear: '1990',
+  })
+  assert.equal(fromParts.values.birthDate, '1990-03-01')
+  assert.equal(fromParts.errors.birthDate, undefined)
+  // Not a real day, a two-digit year, letters, a missing part: refused as a birth date.
+  for (const [d, m, y] of [
+    ['31', '2', '1990'],
+    ['1', '3', '90'],
+    ['a', '3', '1990'],
+    ['', '3', '1990'],
+    ['1', '3', ''],
+  ]) {
+    const bad = check({ birthDate: undefined, birthDay: d, birthMonth: m, birthYear: y })
+    assert.equal(bad.errors.birthDate, 'birthDate', `${d}/${m}/${y}`)
+  }
+  assert.equal(
+    check({ birthDate: undefined, birthDay: '1', birthMonth: '3', birthYear: '2015' }).errors
+      .birthDate,
+    'adult',
+  )
+  // Nothing typed at all: required.
+  assert.equal(check({ birthDate: undefined }).errors.birthDate, 'required')
 })
 
 test('adults only: 18 on the first day of the trip', () => {

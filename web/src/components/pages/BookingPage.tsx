@@ -7,7 +7,12 @@ import { BookingForm } from '@/components/BookingForm'
 import { hasLocale, localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { bookTrip } from '@/lib/bookingAction'
-import { bookingConsentText, PRIVACY_LINK_TEXT } from '@/lib/consent'
+import {
+  bookingConsentText,
+  imageConsentText,
+  newsletterConsentText,
+  PRIVACY_LINK_TEXT,
+} from '@/lib/consent'
 import { issueFormStamp } from '@/lib/formGuard'
 import {
   getSiteConfig,
@@ -101,6 +106,10 @@ export function bookingRoute(only: Locale) {
                     tooManyAttempts={t.forms.tooManyAttempts}
                     action={bookTrip.bind(null, lang, trip.slug)}
                     consentText={bookingConsentText(lang, siteConfig.company)}
+                    imageConsentText={imageConsentText(lang, siteConfig.company)}
+                    marketingConsentText={newsletterConsentText(lang, siteConfig.company)}
+                    price={formatPrice(lang, trip.price)}
+                    deposit={trip.deposit ? formatPrice(lang, trip.deposit) : null}
                     privacyLink={{
                       words: PRIVACY_LINK_TEXT[lang],
                       href: localePath(lang, PRIVACY_POLICY[lang]),

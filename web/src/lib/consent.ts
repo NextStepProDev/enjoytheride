@@ -147,3 +147,43 @@ export function contactConsentForStorage(
 ): string {
   return `[${CONTACT_CONSENT_VERSION} ${lang}] ${contactConsentText(lang, company)}`
 }
+
+/**
+ * The booking form's voluntary consent to the use of the participant's image
+ * (photos and recordings from the trip) — a REAL consent (art. 6(1)(a) GDPR),
+ * apart from the booking's acknowledgement: nobody is refused a place for
+ * leaving it empty, and it can be withdrawn. Stored only when ticked, TEXT +
+ * version (rule 16). ⚠️ A DRAFT of the wording (21.12.2026): Agata's own
+ * words, from her 19.12 list, are not in the repository — she confirms or
+ * replaces them, and a change of words is a new version.
+ */
+export const IMAGE_CONSENT_VERSION = '2026-12-21'
+
+const IMAGE_TEXT: Record<Locale, (controller: string) => string> = {
+  pl: (controller) =>
+    'Wyrażam zgodę na nieodpłatne wykorzystanie mojego wizerunku na zdjęciach i ' +
+    'nagraniach z wyjazdu do promocji wyjazdów na stronie internetowej i w mediach ' +
+    'społecznościowych. Zgoda jest dobrowolna — jej brak nie wpływa na zapis. ' +
+    'Mogę ją wycofać w każdej chwili, pisząc do administratora; wycofanie nie ' +
+    'wpływa na zgodność z prawem wcześniejszego wykorzystania. ' +
+    `Administratorem danych jest ${controller}.`,
+  en: (controller) =>
+    'I consent to the free use of my image in photos and recordings from the trip ' +
+    'to promote trips on the website and on social media. The consent is voluntary — ' +
+    'leaving it out does not affect my booking. I can withdraw it at any time by ' +
+    'writing to the controller; withdrawing does not affect the lawfulness of earlier ' +
+    `use. The data controller is ${controller}.`,
+}
+
+/** The clause as the participant reads it under the form. */
+export function imageConsentText(lang: Locale, company: Controller | null | undefined): string {
+  return IMAGE_TEXT[lang](controllerLine(company))
+}
+
+/** What goes into the database: version, language, text — the row stands alone. */
+export function imageConsentForStorage(
+  lang: Locale,
+  company: Controller | null | undefined,
+): string {
+  return `[${IMAGE_CONSENT_VERSION} ${lang}] ${imageConsentText(lang, company)}`
+}

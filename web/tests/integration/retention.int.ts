@@ -37,9 +37,22 @@ async function booked(tripId: number, status: Booking['status'], name: string) {
       phone: '+48 600 100 200',
       birthDate: '1990-03-01T12:00:00.000Z',
       street: 'ul. Długa 5',
+      houseNumber: '5',
+      apartmentNumber: '2',
       postalCode: '00-001',
       city: 'Warszawa',
       country: 'Polska',
+      emergencyName: 'Ktoś Bliski',
+      emergencyPhone: '+48 600 200 300',
+      invoiceName: 'Firma Testowa',
+      invoiceStreet: 'ul. Biznesowa 1',
+      invoicePostalCode: '00-002',
+      invoiceCity: 'Warszawa',
+      invoiceNip: '1234563218',
+      discountCode: 'LATO',
+      imageConsentText: '[test] wizerunek',
+      imageConsentDate: new Date().toISOString(),
+      imageConsentWithdrawnAt: new Date().toISOString(),
       companion: 'Ktoś',
       source: 'instagram',
       message: 'Wiadomość',
@@ -90,9 +103,21 @@ test('retention: past bookings are anonymised on time, by status, and only once'
       'phone',
       'birthDate',
       'street',
+      'houseNumber',
+      'apartmentNumber',
       'postalCode',
       'city',
       'country',
+      'emergencyName',
+      'emergencyPhone',
+      'invoiceName',
+      'invoiceStreet',
+      'invoicePostalCode',
+      'invoiceCity',
+      'invoiceNip',
+      'imageConsentText',
+      'imageConsentDate',
+      'imageConsentWithdrawnAt',
       'companion',
       'message',
       'notes',
@@ -107,6 +132,8 @@ test('retention: past bookings are anonymised on time, by status, and only once'
     assert.equal(after.locale, 'pl')
     // The policy promises it: the answer stays, for the statistics.
     assert.equal(after.source, 'instagram', `${before.firstName}: "Skąd o nas wiesz?" lost`)
+    // A code names nobody, like the answer: it stays for the statistics.
+    assert.equal(after.discountCode, 'LATO', `${before.firstName}: discount code lost`)
     assert.equal(tripId(after.trip), tripId(before.trip))
   }
   for (const before of kept) {

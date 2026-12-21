@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { localePath } from '@/i18n/config'
+import { streetLine } from '@/lib/bookingAddress'
 import { bookingSourceLabel } from '@/lib/bookings'
 import { emailFailureReason } from '@/lib/email/failure'
 import { bookingNoticeEmail, bookingReceivedEmail } from '@/lib/email/templates'
@@ -139,12 +140,25 @@ export async function sendBookingEmails(
         }).format(new Date(booking.birthDate))
       : '',
     address: [
-      booking.street,
+      streetLine(booking),
       [booking.postalCode, booking.city].filter(Boolean).join(' '),
       booking.country,
     ]
       .filter(Boolean)
       .join(', '),
+    emergency: [booking.emergencyName, booking.emergencyPhone].filter(Boolean).join(', '),
+    invoice: booking.invoiceName
+      ? [
+          booking.invoiceName,
+          booking.invoiceStreet,
+          [booking.invoicePostalCode, booking.invoiceCity].filter(Boolean).join(' '),
+          booking.invoiceNip && `NIP ${booking.invoiceNip}`,
+        ]
+          .filter(Boolean)
+          .join(', ')
+      : '',
+    discountCode: booking.discountCode,
+    imageConsent: Boolean(booking.imageConsentText),
     companion: booking.companion,
     source: bookingSourceLabel(booking.source),
     message: booking.message,

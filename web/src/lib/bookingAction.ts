@@ -9,7 +9,8 @@ import { sendBookingEmails } from '@/lib/bookingEmails'
 import { checkBooking, type BookingCheck, type BookingValues } from '@/lib/bookingForm'
 import { normalizeEmail } from '@/lib/bookings'
 import { createBooking } from '@/lib/bookingService'
-import { bookingConsentForStorage } from '@/lib/consent'
+import { bookingConsentForStorage, imageConsentForStorage } from '@/lib/consent'
+import { subscribe } from '@/lib/newsletter'
 import {
   getSiteConfig,
   getStandardInformationFormInForce,
@@ -98,9 +99,26 @@ export async function bookTrip(
       consentText: bookingConsentForStorage(lang, siteConfig.company),
       termsVersion: terms?.label ?? null,
       sfiVersion: sfi?.label ?? null,
+      imageConsentText: check.values.image
+        ? imageConsentForStorage(lang, siteConfig.company)
+        : null,
     })
     if (result.kind === 'unavailable') return fail('closed', check.values)
-    if (result.kind === 'created') await sendBookingEmails(payload, result.booking, result.trip)
+    if (result.kind === 'created') {
+      await sendBookingEmails(payload, result.booking, result.trip)
+      // The voluntary marketing box = a newsletter sign-up (decided 21.12.2026):
+      // the same double opt-in as the footer's form — a pending row and an
+      // email with a button, nothing sent to the list until it is clicked. A
+      // repeated booking (`duplicate`) sends nothing, as for the booking itself.
+      // After the commit, on its own: a failure never undoes a booking.
+      if (check.values.marketing) {
+        try {
+          await subscribe(payload, check.values.email, lang, siteConfig.company)
+        } catch (error) {
+          console.error('newsletter sign-up from the booking form failed', error)
+        }
+      }
+    }
     return { status: 'done', email: check.values.email }
   } catch (error) {
     console.error('booking failed', error)

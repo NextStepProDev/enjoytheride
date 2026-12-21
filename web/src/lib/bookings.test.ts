@@ -17,6 +17,7 @@ import {
   BOOKING_CONSENT_VERSION,
   bookingConsentForStorage,
   bookingConsentText,
+  BOOKING_PRIVACY_LINK_TEXT,
   NEWSLETTER_CONSENT_VERSION,
   newsletterConsentForStorage,
   newsletterConsentText,
@@ -109,30 +110,24 @@ test('adults only: 18 on the first day of the trip', () => {
   assert.equal(check({ birthDate: '14.06.1990' }).errors.birthDate, 'birthDate')
 })
 
-test('the consent names the organiser and is stored with its version and language', () => {
-  const company = {
-    name: 'Firma Agaty',
-    street: 'ul. Polna 1',
-    postalCode: '30-001',
-    city: 'Kraków',
-  }
-  const pl = bookingConsentText('pl', company)
-  assert.ok(pl.includes('Administratorem danych jest Firma Agaty, ul. Polna 1, 30-001 Kraków.'))
-  assert.ok(bookingConsentText('en', company).includes('controller is Firma Agaty'))
-  assert.equal(bookingConsentForStorage('pl', company), `[${BOOKING_CONSENT_VERSION} pl] ${pl}`)
-  assert.ok(bookingConsentText('pl', null).includes('Administratorem danych jest Enjoy the Ride.'))
-})
-
-test('the clause points at the privacy policy and does not rest the booking on consent', () => {
+test("the booking consent is Agata's wording, stored with its version and language", () => {
+  // Decided by Agata, the controller, 21.12.2026: sending the form does not
+  // conclude the contract (that happens with the payment), so the data she
+  // processes from the form on rests on this consent.
+  assert.equal(
+    bookingConsentText('pl'),
+    'Wyrażam zgodę na przetwarzanie moich danych osobowych w celu realizacji zamówienia, ' +
+      'zgodnie z Polityką prywatności.',
+  )
+  assert.match(bookingConsentText('en'), /^I consent to the processing of my personal data/)
   for (const lang of ['pl', 'en'] as const) {
-    const text = bookingConsentText(lang, { name: 'Firma Agaty' })
+    const text = bookingConsentText(lang)
+    assert.equal(bookingConsentForStorage(lang), `[${BOOKING_CONSENT_VERSION} ${lang}] ${text}`)
     // The phrase the form turns into a link — exactly once, or the link breaks.
-    assert.equal(text.split(PRIVACY_LINK_TEXT[lang]).length, 2, lang)
-    // The booking is a CONTRACT (art. 6(1)(b) GDPR): a "consent" one could
-    // withdraw would pretend the trip depends on it.
-    assert.doesNotMatch(text, /wyrażam zgodę|I agree to the processing|withdraw/i, lang)
+    assert.equal(text.split(BOOKING_PRIVACY_LINK_TEXT[lang]).length, 2, lang)
   }
-  assert.notEqual(BOOKING_CONSENT_VERSION, '2026-12-18', 'the wording changed: a new version')
+  // A new wording is a new version: the stored rows must tell them apart.
+  assert.ok(!['2026-12-18', '2026-12-18b'].includes(BOOKING_CONSENT_VERSION))
 })
 
 test('a place comes back when a booking stops holding it on its trip — and only then', () => {
@@ -185,7 +180,7 @@ test('newsletter consent: its own clause and version, the policy link words in b
       newsletterConsentForStorage(lang, company),
       `[${NEWSLETTER_CONSENT_VERSION} ${lang}] ${text}`,
     )
-    // Not the booking's acknowledgement: a separate, marketing consent.
-    assert.notEqual(text, bookingConsentText(lang, company))
+    // Not the booking's consent: a separate, marketing one.
+    assert.notEqual(text, bookingConsentText(lang))
   }
 })

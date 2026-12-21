@@ -249,12 +249,12 @@ test('bookings: the form page in both languages; closed once the trip has starte
   const plHtml = (await pl.text()).replaceAll('<!-- -->', '')
   assert.equal(plHtml.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1')
   assert.match(plHtml, /<meta name="robots" content="noindex, follow"/)
-  assert.ok(plHtml.includes('Przyjmuję do wiadomości, że moje dane'))
+  assert.ok(plHtml.includes('Wyrażam zgodę na przetwarzanie moich danych osobowych'))
   assert.ok(plHtml.includes('name="birthDate"'))
 
   const en = await http(`/en/trips/${trip.slug}/book`)
   assert.equal(en.status, 200)
-  assert.ok((await en.text()).includes('I understand that my data'))
+  assert.ok((await en.text()).includes('I consent to the processing of my personal data'))
   assert.equal((await http(`/en/trips/${trip.slug}/zapis`)).status, 404)
 
   const draft = await makeTrip(false)
@@ -325,10 +325,7 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
     refused,
     /<input[^>]*id="birthDate"[^>]*aria-invalid="true"|<input[^>]*aria-invalid="true"[^>]*id="birthDate"/,
   )
-  assert.match(
-    refused,
-    /<p id="consent-error"[^>]*>Bez tego potwierdzenia nie możemy przyjąć zapisu\./,
-  )
+  assert.match(refused, /<p id="consent-error"[^>]*>Bez tej zgody nie możemy przyjąć zapisu\./)
   assert.match(refused, /value="2015-01-01"/, 'the form forgot what was typed')
   assert.match(refused, /<option value="facebook" selected=""/, 'the form forgot the answer')
   assert.ok(!refused.includes('role="status"'), 'a thank-you for a refused booking')
@@ -344,7 +341,7 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
   assert.equal(saved.source, 'instagram', '"Skąd o nas wiesz?" not saved')
   assert.ok(
     (saved.consentText ?? '').startsWith(
-      `[${BOOKING_CONSENT_VERSION} pl] Zapoznałem(-am) się z polityką prywatności.`,
+      `[${BOOKING_CONSENT_VERSION} pl] Wyrażam zgodę na przetwarzanie moich danych osobowych`,
     ),
     saved.consentText ?? '',
   )

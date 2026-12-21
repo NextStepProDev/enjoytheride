@@ -322,12 +322,18 @@ once.
   tell Agata before the deploy** (Mateusz writes to her; she updates the
   policy). Tests cannot see a mismatch. Mateusz also promised to report such
   changes (`pytania.md`).
-- **The booking clause is an ACKNOWLEDGEMENT, not a consent** (since
-  18.12.2026, version `2026-12-18b`): the booking is a contract. Its words
-  `PRIVACY_LINK_TEXT` become the policy's link on the form; the stored text
-  stays plain (rule 16). The field is still named `consent`. The clauses
-  (booking, contact, newsletter) are Agata's to review; a change of wording is
-  a new version.
+- **The booking clause is a CONSENT, in Agata's own words** (since
+  21.12.2026, version `2026-12-21`): „Wyrażam zgodę na przetwarzanie moich
+  danych osobowych w celu realizacji zamówienia, zgodnie z Polityką
+  prywatności.” Her reason, as the controller: sending the form does not
+  conclude the contract (that happens with the payment), and she processes the
+  data from the moment the form arrives. It replaced an acknowledgement of the
+  policy (18–21.12.2026, `2026-12-18b`; rows saved then keep that text — do
+  not rewrite them). Its words `BOOKING_PRIVACY_LINK_TEXT` („Polityką
+  prywatności”) become the policy's link on the form; the stored text stays
+  plain (rule 16). The English text is our translation, hers to confirm. The
+  clauses (booking, contact, newsletter) are Agata's; a change of wording is a
+  new version.
 - **Health data**: the form does not ask; the "Uwagi" hint says not to write
   it there. Collecting diet/allergies properly needs a separate explicit
   consent — part of the extra fields in `pytania.md`.
@@ -381,7 +387,7 @@ Carried over from `abcwspinania` (its rule number in brackets):
 15. **Server actions call Payload with `overrideAccess: false`**. (17)
 16. **GDPR consent saved as TEXT + version**, the same string under the
     checkbox and in the database — in both languages. (18) The booking's is
-    an acknowledgement of the privacy policy — see "Privacy policy".
+    Agata's consent wording — see "Privacy policy".
 17. **CSP set by the application (`next.config.ts`), never nginx**. (19)
 18. **`alt` optional; every image renders `alt={media.alt ?? ''}`**. (20)
 19. **A collection with uploads needs TWO more entries**: `images.localPatterns`
@@ -516,8 +522,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
       the hook for one added in the panel): the contract shows what this
       person agreed to, not today's price.
     - **Consent** (`lib/consent.ts`): one function builds the clause for the
-      page and the action, with the organiser from `site-config`; stored as
-      `[version lang] text`. The **terms of participation** are asked for only
+      page and the action (Agata's fixed wording, no company details in it);
+      stored as `[version lang] text`. The **terms of participation** are asked for only
       once published in that language; the booking keeps which version
       (`getTermsInForce`).
     - **The Standard Information Form** (19.12.2026, Agata's request): a
@@ -633,7 +639,7 @@ Carried over from `abcwspinania` (its rule number in brackets):
     `/newsletter/wypisz` ↔ `/en/newsletter/unsubscribe`
     (`components/NewsletterPages.tsx`, noindex, not in `TRANSLATED_PAGES` —
     the language switch would drop the token).
-    - **A consent, not the booking's acknowledgement**: its own clause and
+    - **Its own consent, apart from the booking's**: its own clause and
       version (`NEWSLETTER_CONSENT_VERSION`, `lib/consent.ts`), stored as
       TEXT + version + language; a booking never subscribes anybody.
     - **Double opt-in with a BUTTON**: the form saves `pending` and emails a
@@ -718,7 +724,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
       min), then saves with `overrideAccess`.
     - **The clause is an acknowledgement** of the privacy policy (art.
       6(1)(b)/(f)), TEXT + version (`CONTACT_CONSENT_VERSION`) + language,
-      like a booking's.
+      as the booking's was until 21.12.2026 (the booking's is now Agata's
+      consent wording; the contact clause was left as it is).
     - **No email to the sender** — a form that mails any address it is
       given is a spam relay. Agata gets the whole message with `replyTo` =
       the sender, so "Odpowiedz" answers the person; a failed email is

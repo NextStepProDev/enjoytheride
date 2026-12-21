@@ -17,6 +17,7 @@ import * as migration_20261219_183756_standard_information_form from './20261219
 import * as migration_20261220_002556_privacy_policy from './20261220_002556_privacy_policy';
 import * as migration_20261220_133854_why_us_cta_photo from './20261220_133854_why_us_cta_photo';
 import * as migration_20261221_173439_booking_form_v2 from './20261221_173439_booking_form_v2';
+import * as migration_20261221_184259_about_people from './20261221_184259_about_people';
 
 export const migrations = [
   {
@@ -112,6 +113,11 @@ export const migrations = [
   {
     up: migration_20261221_173439_booking_form_v2.up,
     down: migration_20261221_173439_booking_form_v2.down,
-    name: '20261221_173439_booking_form_v2'
+    name: '20261221_173439_booking_form_v2',
+  },
+  {
+    up: migration_20261221_184259_about_people.up,
+    down: migration_20261221_184259_about_people.down,
+    name: '20261221_184259_about_people'
   },
 ];

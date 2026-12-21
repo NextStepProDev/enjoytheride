@@ -104,7 +104,7 @@ API (`/api`) are the same Next server.
 | `HomePage` | `home-page` | the home page's first screen — heading, its ending in the accent colour, a line, the background photo (the drone video later); the next trips come by themselves; drafts (rule 38) |
 | `WhyUsPage` | `why-us-page` | "Dlaczego z nami?" — intro + reasons; drafts (rule 38) |
 | `FaqPage` | `faq-page` | FAQ — questions as an array (order by dragging); drafts |
-| `AboutPage` | `about-page` | "O nas" — Agata's bio and up to two photos: one shows whole, two stand beside the text, slightly turned and overlapping (`components/TiltedPhotos.tsx`); drafts |
+| `AboutPage` | `about-page` | "O nas" — heading, intro, then PEOPLE (21.12.2026; Agata first): each a band, light blue and white in turn, with a role, a bio and one photo (cropped to a portrait, `.photo-lift`) or two (turned and overlapping, `components/TiltedPhotos.tsx`); an untranslated person shows in Polish on the English page (`lib/aboutPeople.ts`); drafts |
 | `ContactPage` | `contact-page` | "Kontakt" text above the contact form (rule 44); the details beside it come from `site-config`; drafts |
 | `TermsOfParticipation`, `FinancialGuarantee`, `StandardInformationForm`, `PrivacyPolicy`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `standard-information-form`, `privacy-policy`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking points at the text in force (terms and the Standard Information Form, rule 39) |
 | `ContractConfig` | `contract-config` | "Umowy" — the stamp with signature put into every contract; read by the panel only (`site-config` is public) |
@@ -131,6 +131,11 @@ visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
   **`fallback: false`** — deliberately: with a fallback a missing English text
   silently shows the Polish one and nobody notices it was never translated.
   Every query in `lib/content.ts` passes `locale` and `fallbackLocale: false`.
+  ⚠️ **The one exception — the people on "O nas"** (decided 21.12.2026,
+  Mateusz: a person must never vanish for want of a translation): on the
+  English page a person's untranslated role or bio is the POLISH one, field
+  by field, marked `lang="pl"` (`peopleOf`, `lib/aboutPeople.ts`). Nowhere
+  else.
 - **Slugs are NOT localised** (one segment for both languages). **Route
   names are** (`/wyjazdy` ↔ `/en/trips`): each page declares its
   `LocalizedPaths` (`lib/seo.ts`), from which come `canonical`, the

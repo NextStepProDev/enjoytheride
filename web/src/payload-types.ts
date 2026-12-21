@@ -1229,28 +1229,38 @@ export interface AboutPage {
    */
   intro?: string | null;
   /**
-   * Samo — pokazuje się w całości, bez przycinania. Razem z drugim zdjęciem oba stają obok tekstu, lekko obrócone, przycięte do pionu wokół punktu skupienia.
+   * Każda osoba to osobny pas na stronie (błękitny i biały na zmianę). Kolejność tutaj = kolejność na stronie (przeciągnij, żeby zmienić). Osoba bez tekstu po angielsku pokazuje się na angielskiej stronie po polsku.
    */
-  photo?: (number | null) | Media;
-  /**
-   * Opcjonalne. Leży na pierwszym, z przodu i niżej — np. Agata na rowerze, a pierwsze to krajobraz.
-   */
-  secondPhoto?: (number | null) | Media;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  people?:
+    | {
+        name?: string | null;
+        role?: string | null;
+        bio?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        /**
+         * Stoi obok tekstu, przycięte do pionu wokół punktu skupienia. Razem z drugim zdjęciem oba stają lekko obrócone.
+         */
+        photo?: (number | null) | Media;
+        /**
+         * Opcjonalne. Leży na pierwszym, z przodu i niżej — np. osoba na rowerze, a pierwsze to krajobraz.
+         */
+        secondPhoto?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Jedno, dwa zdania pod tytułem strony w wynikach wyszukiwania. Puste = ogólny opis serwisu.
    */
@@ -1574,9 +1584,16 @@ export interface FaqPageSelect<T extends boolean = true> {
 export interface AboutPageSelect<T extends boolean = true> {
   heading?: T;
   intro?: T;
-  photo?: T;
-  secondPhoto?: T;
-  content?: T;
+  people?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        bio?: T;
+        photo?: T;
+        secondPhoto?: T;
+        id?: T;
+      };
   metaDescription?: T;
   _status?: T;
   updatedAt?: T;

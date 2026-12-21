@@ -12,7 +12,7 @@ import type { AboutPage, SiteConfig, WhyUsPage } from '@/payload-types'
 import { MediaImage } from '../MediaImage'
 import { PAGE_FRAME } from '../pageFrame'
 import { TiltedPhotos } from '../TiltedPhotos'
-import { asMedia } from './AboutPage'
+import { asMedia } from '@/lib/aboutPeople'
 import type { getTiles } from './GalleryPage'
 
 /**
@@ -27,12 +27,13 @@ function firstParagraph(value: string): string {
   return value.split(/\n\s*\n/)[0]!.trim()
 }
 
-/** "O nas": her photos beside the opening of her bio. */
+/** "O nas": the photos of the first person who has one, beside the page's intro. */
 export function AboutTeaser({ lang, page }: { lang: Locale; page: AboutPage | null }) {
   if (!page || !hasText(page.intro)) return null
   const t = getDictionary(lang)
-  const back = asMedia(page.photo)
-  const front = asMedia(page.secondPhoto)
+  const person = page.people?.find((row) => asMedia(row.photo) || asMedia(row.secondPhoto))
+  const back = asMedia(person?.photo) ?? asMedia(person?.secondPhoto)
+  const front = asMedia(person?.photo) ? asMedia(person?.secondPhoto) : null
   return (
     <section
       aria-labelledby="home-about"

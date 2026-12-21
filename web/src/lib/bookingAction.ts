@@ -10,7 +10,12 @@ import { checkBooking, type BookingCheck, type BookingValues } from '@/lib/booki
 import { normalizeEmail } from '@/lib/bookings'
 import { createBooking } from '@/lib/bookingService'
 import { bookingConsentForStorage } from '@/lib/consent'
-import { getStandardInformationFormInForce, getTermsInForce, getTripBySlug } from '@/lib/content'
+import {
+  getSiteConfig,
+  getStandardInformationFormInForce,
+  getTermsInForce,
+  getTripBySlug,
+} from '@/lib/content'
 import { judgeForm } from '@/lib/formGuard'
 import { polishDate } from '@/lib/polishDay'
 
@@ -67,7 +72,8 @@ export async function bookTrip(
   const trip = await getTripBySlug(lang, slug)
   if (!trip || !trip.title?.trim()) return fail('closed')
 
-  const [terms, sfi] = await Promise.all([
+  const [siteConfig, terms, sfi] = await Promise.all([
+    getSiteConfig(lang),
     getTermsInForce(lang),
     getStandardInformationFormInForce(lang),
   ])
@@ -89,7 +95,7 @@ export async function bookTrip(
       tripId: trip.id,
       values: check.values,
       locale: lang,
-      consentText: bookingConsentForStorage(lang),
+      consentText: bookingConsentForStorage(lang, siteConfig.company),
       termsVersion: terms?.label ?? null,
       sfiVersion: sfi?.label ?? null,
     })

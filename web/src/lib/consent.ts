@@ -3,30 +3,32 @@ import { BRAND } from '@/lib/site'
 
 /**
  * The consent under the booking form — rule 16: saved as TEXT + version, the
- * SAME string under the checkbox and in the database, in both languages, so
- * what a given person agreed to can always be shown. Built by one function
- * for the page and for the server action, which builds it again at the
- * moment of saving, never takes it from the request.
+ * SAME string under the checkbox and in the database, in both languages.
+ * If the clause lived separately in the view and in the write path, a change
+ * of wording would leave no way to show what a given person agreed to.
  *
- * Change the wording — change `BOOKING_CONSENT_VERSION`.
+ * Built from one function for the page and for the server action, with the
+ * organiser's details from the panel (`site-config` → company): the action
+ * builds it again at the moment of saving, never takes it from the request.
  *
- * The wording is Agata's (21.12.2026), the controller and a lawyer: sending
- * the form does not conclude the contract — that happens with the payment —
- * and she processes the data from the moment the form arrives, so it rests
- * on this consent. (18.12–21.12.2026 it was an acknowledgement of the
- * privacy policy, version `2026-12-18b`; rows saved then keep that text.)
- * The words `BOOKING_PRIVACY_LINK_TEXT` become the policy's link on the
- * form, while the stored text stays plain.
+ * Change the wording — change `BOOKING_CONSENT_VERSION`, so the clauses can
+ * be told apart in the database.
+ *
+ * Since 18.12.2026 (stage 4) it is an ACKNOWLEDGEMENT, not a consent: the
+ * booking is a contract, so its legal basis is art. 6(1)(b) GDPR. A consent
+ * one "can withdraw at any time" pretended the trip depended on it — and a
+ * withdrawal would have left no basis for data the contract and the tax
+ * law still need. The privacy policy (Agata's, in the panel) says
+ * the rest; the words `PRIVACY_LINK_TEXT` become its link on the form,
+ * while the stored text stays plain.
+ *
+ * On 21.12.2026 Agata briefly switched this to a consent wording (version
+ * `2026-12-21`, live in 0.28.1, no booking saved under it) and returned to
+ * this acknowledgement herself the same day.
  */
-export const BOOKING_CONSENT_VERSION = '2026-12-21'
+export const BOOKING_CONSENT_VERSION = '2026-12-18b'
 
-/** The words of the booking clause the form turns into a link to the privacy policy. */
-export const BOOKING_PRIVACY_LINK_TEXT: Record<Locale, string> = {
-  pl: 'Polityką prywatności',
-  en: 'Privacy Policy',
-}
-
-/** The same in the contact and newsletter clauses, which keep their own wording. */
+/** The words of the clause the form turns into a link to the privacy policy. */
 export const PRIVACY_LINK_TEXT: Record<Locale, string> = {
   pl: 'polityką prywatności',
   en: 'privacy policy',
@@ -48,29 +50,37 @@ export function controllerLine(company: Controller | null | undefined): string {
   return [company?.name?.trim() || BRAND, company?.street?.trim(), town].filter(Boolean).join(', ')
 }
 
-const BOOKING_TEXT: Record<Locale, string> = {
-  pl:
-    'Wyrażam zgodę na przetwarzanie moich danych osobowych w celu realizacji zamówienia, ' +
-    `zgodnie z ${BOOKING_PRIVACY_LINK_TEXT.pl}.`,
-  en:
-    'I consent to the processing of my personal data for the purpose of carrying out my ' +
-    `booking, in accordance with the ${BOOKING_PRIVACY_LINK_TEXT.en}.`,
+const TEXT: Record<Locale, (controller: string) => string> = {
+  pl: (controller) =>
+    `Zapoznałem(-am) się z ${PRIVACY_LINK_TEXT.pl}. Przyjmuję do wiadomości, że ` +
+    'moje dane (imię, nazwisko, data urodzenia, adres, e-mail, telefon) są ' +
+    'przetwarzane w celu przyjęcia zapisu na wybrany wyjazd, kontaktu w jego ' +
+    'sprawie oraz zawarcia i wykonania umowy o udział w imprezie turystycznej. ' +
+    `Administratorem danych jest ${controller}.`,
+  en: (controller) =>
+    `I have read the ${PRIVACY_LINK_TEXT.en}. I understand that my data (first ` +
+    'and last name, date of birth, address, email, phone) is processed to take ' +
+    'my booking for the chosen trip, to contact me about it, and to conclude and ' +
+    `perform the package travel contract. The data controller is ${controller}.`,
 }
 
 /** The clause as the participant reads it under the form. */
-export function bookingConsentText(lang: Locale): string {
-  return BOOKING_TEXT[lang]
+export function bookingConsentText(lang: Locale, company: Controller | null | undefined): string {
+  return TEXT[lang](controllerLine(company))
 }
 
 /** What goes into the database: the version, the language and the text, so the row stands alone. */
-export function bookingConsentForStorage(lang: Locale): string {
-  return `[${BOOKING_CONSENT_VERSION} ${lang}] ${bookingConsentText(lang)}`
+export function bookingConsentForStorage(
+  lang: Locale,
+  company: Controller | null | undefined,
+): string {
+  return `[${BOOKING_CONSENT_VERSION} ${lang}] ${bookingConsentText(lang, company)}`
 }
 
 /**
  * The newsletter's own consent (stage 6, 18.12.2026) — marketing, so a real
  * consent (art. 6(1)(a) GDPR and the Polish electronic communications act),
- * apart from the booking's consent: someone who booked a trip has
+ * apart from the booking's acknowledgement: someone who booked a trip has
  * not agreed to promotions. Same rule 16: TEXT + version, one string under
  * the checkbox and in the database. Change the words — change the version.
  */
@@ -104,7 +114,7 @@ export function newsletterConsentForStorage(
 }
 
 /**
- * The contact form's clause (19.12.2026) — unlike the booking's, an
+ * The contact form's clause (19.12.2026) — like the booking's, an
  * ACKNOWLEDGEMENT, not a consent: answering a message someone sent us is our
  * legitimate interest, or a step before a contract they asked about (art.
  * 6(1)(f) and (b) GDPR), so nothing here pretends it could be withdrawn.

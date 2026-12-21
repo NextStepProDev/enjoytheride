@@ -80,6 +80,10 @@ test('why us: bands in turn, photos take turns among the rows that have one, "- 
     rows.map((row) => /^[^"]*\bband-(surface|white)\b/.exec(row)?.[1]),
     ['surface', 'white', 'surface', 'white'],
   )
+  // Every photo seated the same way (`.photo-lift`, 21.12.2026), 4:3 in every row.
+  for (const row of rows.filter((r) => r.includes('<img'))) {
+    assert.match(row, /class="photo-lift relative aspect-\[4\/3\]"/, 'a photo not seated')
+  }
   // No numbers over the reasons (dropped 20.12.2026), and the "- " lines are
   // points of a list.
   assert.ok(!main.includes('why-number'), 'the reasons are numbered')

@@ -42,8 +42,8 @@ export const faqPage: PageDefinition = {
         <ul className="flex flex-col gap-3">
           {questions.map((item, index) => (
             <li key={item.id}>
-              {/* The first one is open: it shows what a card does. */}
-              <details className="faq-card" open={index === 0}>
+              {/* Every card starts closed (21.12.2026): the "+" shows what a card does. */}
+              <details className="faq-card">
                 <summary className="flex min-h-14 cursor-pointer items-center gap-4 px-5 py-4 sm:gap-5 sm:py-5">
                   <span className="eyebrow w-6 flex-none text-accent">
                     {String(index + 1).padStart(2, '0')}

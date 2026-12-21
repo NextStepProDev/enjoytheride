@@ -62,6 +62,7 @@ export const whyUsPage: PageDefinition = {
         intro={page?.intro}
         empty={reasons.length === 0 && !hasText(page?.intro)}
         wide
+        lead
       >
         <ul className="mt-14 sm:mt-20">
           {reasons.map((reason, index) => {
@@ -70,16 +71,14 @@ export const whyUsPage: PageDefinition = {
             return (
               <li
                 key={reason.id}
-                className={`band py-16 sm:py-20 lg:py-24 ${index % 2 === 0 ? 'band-surface' : 'band-white'}`}
+                className={`band py-12 sm:py-16 lg:py-20 ${index % 2 === 0 ? 'band-surface' : 'band-white'}`}
               >
                 <div
-                  className={
-                    photo ? 'grid items-center gap-10 lg:grid-cols-2 lg:gap-20' : undefined
-                  }
+                  className={photo ? 'grid items-center gap-8 lg:grid-cols-2 lg:gap-16' : undefined}
                 >
                   {photo && (
                     <div className={right ? 'lg:order-2' : undefined}>
-                      <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-placeholder">
+                      <div className="photo-lift relative aspect-[4/3]">
                         <CoverImage
                           media={photo}
                           size="original"
@@ -89,13 +88,13 @@ export const whyUsPage: PageDefinition = {
                       </div>
                     </div>
                   )}
-                  <div className={photo ? 'max-w-xl' : 'max-w-2xl'}>
-                    <h2 className="text-[28px] leading-[1.1] sm:text-[36px]">{reason.title}</h2>
+                  <div className={photo ? 'max-w-lg lg:justify-self-center' : 'max-w-2xl'}>
+                    <h2 className="text-[30px] leading-[1.05] sm:text-[42px]">{reason.title}</h2>
                     {textBlocks(reason.description).map((block, at) =>
                       block.kind === 'paragraph' ? (
                         <p
                           key={at}
-                          className="mt-4 text-[17px] leading-relaxed whitespace-pre-line text-muted"
+                          className="mt-5 text-[18px] leading-[1.75] whitespace-pre-line text-muted"
                         >
                           {block.text}
                         </p>

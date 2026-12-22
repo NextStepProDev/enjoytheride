@@ -197,6 +197,15 @@ export const NO_LINK_FIELDS = [
 const LINK =
   /:\/\/|www\.|@|\b[a-z0-9-]+\.(?:com|pl|eu|net|org|info|xyz|ru|io|top|site|click|online|shop|de|cz|sk|biz|co)\b/i
 
+/**
+ * The two names the confirmation e-mail greets with: there ANY "dot, then two
+ * letters" is refused, so no list of domain endings has to be complete
+ * ("bank.fr" passed one). "J.R." and "St. John" stay names. Not for the
+ * address fields — "ul.Długa" is a street.
+ */
+const GREETED = ['firstName', 'lastName']
+const DOMAIN_LIKE = /\.\p{L}{2}/u
+
 /** True for a web address or an e-mail address typed into a name or an address. */
 export function looksLikeLink(value: string): boolean {
   return LINK.test(value)
@@ -307,7 +316,10 @@ export function checkBooking(
       if (!OPTIONAL.includes(name)) errors[name] = 'required'
     } else if (value.length > MAX_LENGTH[name]) {
       errors[name] = 'tooLong'
-    } else if ((NO_LINK_FIELDS as readonly string[]).includes(name) && looksLikeLink(value)) {
+    } else if (
+      ((NO_LINK_FIELDS as readonly string[]).includes(name) && looksLikeLink(value)) ||
+      (GREETED.includes(name) && DOMAIN_LIKE.test(value))
+    ) {
       errors[name] = 'link'
     }
   }

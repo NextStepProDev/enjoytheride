@@ -50,6 +50,11 @@ export const GalleryPhotos: CollectionConfig = {
     ),
     // One variant, as in Media — this is the collection that gets fifty files at once.
     imageSizes: [{ name: 'medium', width: 750, position: 'centre' }],
+    // The original is re-saved on upload: sharp drops the metadata (GPS of the
+    // phone, the camera's serial) that Payload would otherwise keep and serve
+    // publicly under /api/…/file/ (audit, 22.12.2026). `withoutEnlargement`:
+    // a small photo is not stretched. No `quality` here (rule 20).
+    resizeOptions: { width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true },
     mimeTypes: WEB_IMAGE_TYPES,
     focalPoint: false,
   },

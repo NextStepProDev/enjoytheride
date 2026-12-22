@@ -1,6 +1,8 @@
 import { getPayload, type Payload } from 'payload'
 import config from '@payload-config'
 
+import { SITE_URL } from '@/lib/site'
+
 /**
  * The integration tests' own small runner (`npm run test:integration`),
  * carried over from abcwspinania.
@@ -95,6 +97,11 @@ export async function http(path: string, init: RequestInit & { token?: string } 
   const { token, ...rest } = init
   const headers = new Headers(rest.headers)
   if (token) headers.set('Authorization', `JWT ${token}`)
+  // A browser sends its own origin with a request that carries the panel's
+  // cookie; the panel refuses such a cookie from any other origin (csrf in
+  // payload.config.ts). The harness does the same, or its cookie requests
+  // would be refused as cross-site.
+  if (headers.has('cookie') && !headers.has('origin')) headers.set('origin', SITE_URL)
   // A FormData body sets its own multipart type (with the boundary).
   if (rest.body && !(rest.body instanceof FormData) && !headers.has('content-type')) {
     headers.set('content-type', 'application/json')

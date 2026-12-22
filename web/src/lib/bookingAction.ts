@@ -4,7 +4,12 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { hasLocale } from '@/i18n/config'
-import { actionAllowed, bookingAllowed } from '@/lib/actionLimit'
+import {
+  actionAllowed,
+  bookingAllowed,
+  subscribeAllowed,
+  visitorMailAllowed,
+} from '@/lib/actionLimit'
 import { sendBookingEmails } from '@/lib/bookingEmails'
 import { checkBooking, type BookingCheck, type BookingValues } from '@/lib/bookingForm'
 import { normalizeEmail } from '@/lib/bookings'
@@ -112,10 +117,17 @@ export async function bookTrip(
       // repeated booking (`duplicate`) sends nothing, as for the booking itself.
       // After the commit, on its own: a failure never undoes a booking.
       if (check.values.marketing) {
-        try {
-          await subscribe(payload, check.values.email, lang, siteConfig.company)
-        } catch (error) {
-          console.error('newsletter sign-up from the booking form failed', error)
+        // The same budgets as the footer's form: this sign-up sends a
+        // confirmation email too (audit, 22.12.2026). Over budget the booking
+        // stands and only the sign-up is left out — a warning in the log.
+        if ((await subscribeAllowed()) && visitorMailAllowed()) {
+          try {
+            await subscribe(payload, check.values.email, lang, siteConfig.company)
+          } catch (error) {
+            console.error('newsletter sign-up from the booking form failed', error)
+          }
+        } else {
+          console.warn('booking form: newsletter sign-up over its budget, booking kept')
         }
       }
     }

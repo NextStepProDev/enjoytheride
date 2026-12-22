@@ -81,3 +81,17 @@ test('panel: the menu leads back to the dashboard ("Pulpit")', async () => {
   assert.match(html, /id="nav-dashboard"/)
   assert.match(html, />Pulpit</)
 })
+
+test('panel: a password shorter than 12 characters is refused', async () => {
+  const owner = await makeAdmin()
+  await assert.rejects(
+    payload.update({
+      collection: 'users',
+      id: owner.id,
+      data: { password: 'short-pass' },
+      overrideAccess: true,
+    }),
+    (error: Error & { data?: { errors?: { message: string }[] } }) =>
+      error.data?.errors?.[0]?.message.includes('co najmniej 12') === true,
+  )
+})

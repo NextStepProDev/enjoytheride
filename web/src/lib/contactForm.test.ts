@@ -59,3 +59,13 @@ test('contact: the trip counts only with the topic "trip", and only as a real id
   assert.equal(parseTopic('promo'), '')
   assert.deepEqual(checkContact(read({ ...good, topic: 'promo' })).errors, {})
 })
+
+test('a contact message whose name is a web address is refused on the name', () => {
+  const values: Record<string, string> = {
+    name: 'www.bank.example',
+    email: 'anna@example.com',
+    message: 'Czy jest jeszcze miejsce na wyjazd w czerwcu?',
+    consent: 'on',
+  }
+  assert.equal(checkContact((name) => values[name]).errors.name, 'link')
+})

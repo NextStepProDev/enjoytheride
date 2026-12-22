@@ -4,11 +4,13 @@ import { test } from 'node:test'
 import {
   CONTACT_MESSAGE_MONTHS,
   CONTRACT_RETENTION_YEARS,
+  DELIVERY_RECORD_MONTHS,
   UNREALISED_BOOKING_MONTHS,
 } from '@/lib/privacy'
 import {
   bookingRetentionCutoffs,
   expiredBookingsWhere,
+  expiredDeliveriesWhere,
   expiredMessagesWhere,
   expiredNewsletterProofWhere,
   msUntilDailySweep,
@@ -84,4 +86,19 @@ test('retention: a contact message is deleted 12 months after it was sent', () =
   assert.deepEqual(expiredMessagesWhere(NOW), {
     createdAt: { less_than: '2026-06-15T10:00:00.000Z' },
   })
+})
+
+test('retention: a broadcast delivery row (an address) is deleted 12 months after it was made', () => {
+  assert.equal(DELIVERY_RECORD_MONTHS, 12, 'the technical note for Agata must say so too')
+  assert.deepEqual(expiredDeliveriesWhere(NOW), {
+    and: [
+      { createdAt: { less_than: '2026-06-15T10:00:00.000Z' } },
+      { status: { not_equals: 'pending' } },
+    ],
+  })
+})
+
+test('retention: a delivery still pending (a broadcast in progress) is never deleted, however old', () => {
+  const where = JSON.stringify(expiredDeliveriesWhere(NOW))
+  assert.match(where, /"status":\{"not_equals":"pending"\}/)
 })

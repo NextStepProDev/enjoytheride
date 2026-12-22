@@ -5,6 +5,7 @@ import { polishDate, startOfPolishDay } from '@/lib/polishDay'
 import {
   CONTACT_MESSAGE_MONTHS,
   CONTRACT_RETENTION_YEARS,
+  DELIVERY_RECORD_MONTHS,
   NEWSLETTER_PROOF_YEARS,
   PENDING_NEWSLETTER_DAYS,
   UNREALISED_BOOKING_MONTHS,
@@ -153,4 +154,17 @@ export function expiredMessagesWhere(now: Date): Where {
   const cutoff = new Date(now)
   cutoff.setUTCMonth(cutoff.getUTCMonth() - CONTACT_MESSAGE_MONTHS)
   return { createdAt: { less_than: cutoff.toISOString() } }
+}
+
+/** Broadcast delivery rows (one address each) older than `DELIVERY_RECORD_MONTHS` and no longer pending — deleted by the sweep. */
+export function expiredDeliveriesWhere(now: Date): Where {
+  const cutoff = new Date(now)
+  cutoff.setUTCMonth(cutoff.getUTCMonth() - DELIVERY_RECORD_MONTHS)
+  // A row still `pending` is a broadcast in progress: its queue stays, however old.
+  return {
+    and: [
+      { createdAt: { less_than: cutoff.toISOString() } },
+      { status: { not_equals: 'pending' } },
+    ],
+  }
 }

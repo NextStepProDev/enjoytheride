@@ -58,3 +58,31 @@ function prune(buckets: Map<string, Bucket>, limit: BucketLimit, now: number) {
     }
   }
 }
+
+/**
+ * The key a budget counts by, for a visitor's address. An IPv6 visitor
+ * usually owns a whole /64 — one home or one phone can hand out endlessly
+ * many addresses inside it — so the first four groups of an IPv6 address
+ * stand for all of it (audit, 22.12.2026). An IPv4 address is its own key.
+ */
+export function limitKey(ip: string): string {
+  if (!ip.includes(':')) return ip
+  // An IPv4-mapped address (::ffff:1.2.3.4) is still one IPv4 visitor.
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)
+  if (mapped) return mapped[1]
+  const groups = expandIPv6(ip)
+  return groups ? `${groups.slice(0, 4).join(':')}::/64` : ip
+}
+
+/** The eight 16-bit groups of an IPv6 address, or null when it does not parse. */
+function expandIPv6(ip: string): string[] | null {
+  const [head, tail, ...rest] = ip.split('::')
+  if (rest.length > 0) return null
+  const left = head ? head.split(':') : []
+  const right = tail ? tail.split(':') : []
+  const missing = 8 - left.length - right.length
+  if (tail === undefined ? left.length !== 8 : missing < 1) return null
+  const groups = [...left, ...Array(tail === undefined ? 0 : missing).fill('0'), ...right]
+  if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/i.test(g))) return null
+  return groups.map((g) => g.toLowerCase().padStart(4, '0'))
+}

@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { hasLocale } from '@/i18n/config'
-import { actionAllowed, contactAllowed } from '@/lib/actionLimit'
+import { actionAllowed, contactAllowed, visitorMailAllowed } from '@/lib/actionLimit'
 import { contactConsentForStorage } from '@/lib/consent'
 import { checkContact, type ContactCheck, type ContactValues } from '@/lib/contactForm'
 import { notifyOwnerOfMessage, saveContactMessage } from '@/lib/contactService'
@@ -67,6 +67,8 @@ export async function sendContactMessage(
     return { status: 'error', problem: null, errors: check.errors, values: kept() }
   }
   if (!(await contactAllowed())) return fail('tooManyAttempts')
+  // The message emails Agata, and the same site-wide daily cap covers it.
+  if (!visitorMailAllowed()) return fail('tooManyAttempts')
 
   try {
     const payload = await getPayload({ config })

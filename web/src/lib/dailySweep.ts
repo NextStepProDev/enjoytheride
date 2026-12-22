@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 
 import {
   expiredBookingsWhere,
+  expiredDeliveriesWhere,
   expiredMessagesWhere,
   expiredNewsletterProofWhere,
   msUntilDailySweep,
@@ -117,6 +118,18 @@ export async function sweepOldMessages(payload: Payload, now = new Date()): Prom
   return docs.length
 }
 
+/** Broadcast delivery rows past `DELIVERY_RECORD_MONTHS`, deleted. Returns how many. */
+export async function sweepOldDeliveries(payload: Payload, now = new Date()): Promise<number> {
+  const { docs } = await payload.delete({
+    collection: 'broadcast-deliveries',
+    where: expiredDeliveriesWhere(now),
+    overrideAccess: true,
+  })
+  if (docs.length)
+    payload.logger.info(`Deleted ${docs.length} broadcast delivery row(s) past retention`)
+  return docs.length
+}
+
 /** Every step of the sweep, each failing on its own. Resolves when all are done. */
 export async function runDailySweep(payload: Payload): Promise<void> {
   await anonymizeExpiredBookings(payload).catch((error: unknown) => {
@@ -127,6 +140,9 @@ export async function runDailySweep(payload: Payload): Promise<void> {
   })
   await sweepOldMessages(payload).catch((error: unknown) => {
     console.warn('Contact message sweep failed, will retry tomorrow:', error)
+  })
+  await sweepOldDeliveries(payload).catch((error: unknown) => {
+    console.warn('Broadcast delivery sweep failed, will retry tomorrow:', error)
   })
 }
 

@@ -303,9 +303,19 @@ const en: Dictionary = {
     exit: 'End preview',
   },
   notFound: {
-    heading: 'Page not found',
-    lead: 'The address may have changed or contain a typo.',
-    back: 'Back to the home page',
+    eyebrow: '404 · Page not found',
+    heading: 'This road',
+    headingAccent: 'is not on our map',
+    lead: 'The address may have changed, or a typo crept into the link. Turn back\u00A0— this way:',
+    home: 'Home page',
+    trips: 'See the trips',
+    popular: 'Most looked for',
+    shortcuts: {
+      trips: 'Upcoming dates, routes and free places.',
+      whyUs: 'What you get when you ride with us.',
+      faq: 'Answers to the usual questions before a trip.',
+      contact: 'Ask about a trip or a date.',
+    },
   },
 }
 

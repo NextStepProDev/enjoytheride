@@ -53,7 +53,26 @@ test('an unknown address answers 404 in its own language', async () => {
   assert.match(await pl.text(), /Nie ma takiej strony/)
   const en = await http('/en/no-such-page')
   assert.equal(en.status, 404)
-  assert.match(await en.text(), /Page not found/)
+  const enHtml = (await en.text()).replaceAll('\u00A0', ' ')
+  assert.match(enHtml, /Page not found/)
+  // `fixOrphans` binds one-letter words with a no-break space ("i\u00A0wolne",
+  // "a\u00A0date") — both pages are read with it turned back into a space.
+  // The ways back (22.12.2026): the most looked-for pages as cards, each
+  // with its line — text only the 404 renders (the menu has the same links).
+  // Read from the page's data: Next sends a 404's HTML body empty (CLAUDE.md,
+  // "Every 404").
+  const plHtml = (await (await http('/nie-ma-takiej-strony')).text()).replaceAll('\u00A0', ' ')
+  for (const line of [
+    'Tej trasy nie ma',
+    'Najczęściej szukane',
+    'Najbliższe terminy, trasy i wolne miejsca.',
+    'Zapytaj o wyjazd albo termin.',
+  ]) {
+    assert.ok(plHtml.includes(line), `the Polish 404 lacks "${line}"`)
+  }
+  for (const line of ['This road', 'Most looked for', 'Ask about a trip or a date.']) {
+    assert.ok(enHtml.includes(line), `the English 404 lacks "${line}"`)
+  }
 })
 
 test('only the home page declares the home page as canonical', async () => {

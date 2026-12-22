@@ -182,6 +182,13 @@ visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
   segment's not-found: with the trip page ISR every unknown trip was a **500**
   "Page changed from static to dynamic at runtime" — standalone only, `next
   dev` hid it (17.12.2026). Hence the trip page is `force-dynamic`.
+- **The 404 page** (22.12.2026, after abcwspinania's "Tej drogi nie ma w
+  przewodniku", for cycling): `components/NotFoundContent.tsx`, used by every
+  `not-found.tsx` — a navy band like the home page's first screen with a
+  hand-drawn route breaking off behind the text, "Tej trasy nie ma *na
+  mapie*" (the ending in sky), home and the trips, then "Najczęściej
+  szukane": cards to the trips, why us, FAQ and contact, the labels from
+  the menu's dictionary keys. Texts in `notFound` in the dictionaries.
 - **Every 404 comes as Next's `__next_error__` shell**: the server HTML has no
   body, the content is in the RSC data and the browser draws it (seen
   17.12.2026 in dev and standalone, on `main` too; status 404 is right).
@@ -192,10 +199,19 @@ visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
   CSR-bailout marker, nothing in the server log. Not what Next's docs
   describe (the not-found UI "renders in the response"). Impact is small — a
   browser with JavaScript shows the page, crawlers drop a 404 anyway; only
-  a visitor without JavaScript sees a blank page. Cause not found; next
-  things to try: a not-found that does not read `headers()`, and Next's
-  `global-not-found.js`. Tests check the text in the response, not a
-  rendered `<h1>`.
+  a visitor without JavaScript sees a blank page. **Cause: Next itself**
+  (22.12.2026, Next 16.5.3): a minimal app with nothing of ours — a root
+  layout, a page calling `notFound()`, a `not-found.tsx` beside it or above
+  it — gives the same `__next_error__` shell; only a URL no route matches
+  renders its 404 in the HTML. Ruled out here one by one: `headers()` in the
+  not-found, `revalidate`, header/footer, `generateStaticParams`,
+  `generateMetadata`, `viewport`, the proxy, the `@/jsx` runtime, the
+  `[lang]` segment. Not worked around on purpose: `global-not-found.js`
+  (experimental, bypasses the layout) would cover only unmatched URLs — it
+  means dropping `[...rest]` — and a missing trip would stay blank. **After
+  every Next bump** check `curl -s localhost:3000/nie-ma-takiej | grep -o
+  '<html[^>]*>'`: `id="__next_error__"` = still broken. Tests check the text
+  in the response, not a rendered `<h1>`.
 - **A trip exists in a language once it has a title there** — otherwise 404,
   off the list, out of the sitemap, and no `hreflang` pair to it
   (`alternates(…, available)`).

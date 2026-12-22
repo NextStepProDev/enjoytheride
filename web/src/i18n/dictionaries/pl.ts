@@ -308,9 +308,20 @@ const pl = {
     exit: 'Zakończ podgląd',
   },
   notFound: {
-    heading: 'Nie ma takiej strony',
-    lead: 'Adres mógł się zmienić albo zawiera literówkę.',
-    back: 'Wróć na stronę główną',
+    eyebrow: '404 · Nie ma takiej strony',
+    heading: 'Tej trasy nie ma',
+    headingAccent: 'na mapie',
+    // A no-break space before the dash: in Polish a dash never starts a line.
+    lead: 'Adres mógł się zmienić albo w linku wkradła się literówka. Zawróć\u00A0— tędy:',
+    home: 'Strona główna',
+    trips: 'Zobacz wyjazdy',
+    popular: 'Najczęściej szukane',
+    shortcuts: {
+      trips: 'Najbliższe terminy, trasy i wolne miejsca.',
+      whyUs: 'Co dostajesz, jadąc z nami.',
+      faq: 'Odpowiedzi na pytania przed wyjazdem.',
+      contact: 'Zapytaj o wyjazd albo termin.',
+    },
   },
 }
 

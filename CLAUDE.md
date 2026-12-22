@@ -56,7 +56,7 @@ Each stage is its own branch and PR, with a `VERSION` bump.
 
 | Stage | What | Notes |
 |---|---|---|
-| **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | 12.12.2026; no server yet — First-run checklist below |
+| **0 — infrastructure** ✅ | Next + Payload, two languages, CI (lint, format, types, tests, build, audit, integration on Postgres), arm64 image, Deploy with migrations, Dependabot, backups, Cloudflare-only firewall | 12.12.2026; live since 19.12.2026 — enjoy-the-ride.eu on Oracle Ampere A1 (Frankfurt), behind Cloudflare; how it was set up: "Production setup" below |
 | **1 — offer** | `Trips` complete (price, deposit, places, route, photos, programme), trip pages in both languages, home page, contact | data model and queries done (15.12.2026, #9); content pages editable in the panel — why us, FAQ, about, gallery, contact, three documents (17.12.2026); trip list and trip pages (17.12.2026), in the design's look (17.12.2026); home page (18.12.2026) — the photo until the drone video in January |
 | **2 — bookings** | public form → `Bookings` (consent saved as TEXT + version), two emails, rate limit, statuses and "deposit received" in the panel, CSV export (the unsubscribe page and the action limit are in place — see "Emails") | form, collection, counted places, emails, bot traps, failed-email note (18.12.2026, #25); the trip's "Zapisy" tab and the CSV export (18.12.2026) — rule 39. Extra fields (diet, T-shirt, bike) wait for Agata (`pytania.md`) |
 | **3 — contracts** | PDF from a template (`pdf-lib` + `@pdf-lib/fontkit`, a font with Polish glyphs), signature in a private collection, sent as an attachment, re-sent from the panel | skeleton done (18.12.2026, rule 41): the PDF from the booking, opened in the panel, marked "WZÓR ROBOCZY"; waits for Agata's template — then the text, the English copy, sending as an attachment |
@@ -1047,7 +1047,27 @@ docker run --rm -v "$PWD/..:/repo" -w /repo rhysd/actionlint:latest -color
 
 ---
 
-## First-run checklist (First-run)
+## Production setup (done 17–19.12.2026)
+
+Live since 19.12.2026. What was done — and the steps below, for a rebuild
+from scratch:
+
+- GitHub: every secret below set; the variable `SITE_URL` only — no
+  `SMOKE_URL` (the site went live on its own domain). GHCR package public
+  (anonymous pull checked 17.12.2026). Squash merge on, merge commits off
+  (rebase merge is still allowed — checked 22.12.2026); branches deleted
+  after merge; Dependabot alerts and security updates on.
+- Server: Oracle Ampere A1, Frankfurt; SSH alias `enjoytheride`.
+- Cloudflare: zone active, SSL Full (strict), Bot Fight Mode on
+  (19.12.2026 — hence the smoke test on the server); Email Routing
+  `kontakt@` → the owner's mailbox (19.12.2026, checked 20.12.2026).
+- Brevo: domain authenticated, sender `rezerwacje@`, anonymous tracking on,
+  a Restricted API key (transactional email only) — 18.12.2026.
+- Backups: healthchecks.io check "enjoytheride backup"; first restore drill
+  19.12.2026 (`deploy/RESTORE.md`, section 5 table) — then once a quarter.
+- Origin: nginx closes requests for any host but ours (`default_server`
+  blocks, 444 — 22.12.2026); Cloudflare's ranges compared every Monday
+  (`.github/workflows/cloudflare-ips.yml`).
 
 **GitHub repository**
 
@@ -1055,8 +1075,8 @@ docker run --rm -v "$PWD/..:/repo" -w /repo rhysd/actionlint:latest -color
   (e.g. `/home/ubuntu/enjoytheride`), `GHCR_OWNER` (lowercase owner),
   `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `PAYLOAD_SECRET` — the
   same values as in the server's `deploy/.env`.
-- Variables: `SITE_URL` (target domain, baked into the image), optionally
-  `SMOKE_URL` (while the site runs on a temporary address).
+- Variables: `SITE_URL` (target domain, baked into the image); `SMOKE_URL`
+  only while a site runs on a temporary address (not needed here).
 - Settings → Code security: **Dependabot alerts** and **Dependabot security
   updates** ON (security patches outside the Monday schedule).
 - Squash merge only; merge commits off.

@@ -57,6 +57,10 @@ COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 
+# The server needs no package manager at run time: npm and npx leave the image
+# (audit, 22.12.2026) — less code a taken-over process could use. Node stays.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 # Both directories MUST exist in the image and belong to node. Production
 # mounts named volumes there, and Docker creates a missing mount point as ROOT —
 # then the panel cannot save a photo, and the optimiser recomputes each one on

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { takeToken, type Bucket } from '@/lib/rateLimit'
+import { limitKey, takeToken, type Bucket } from '@/lib/rateLimit'
 
 const LIMIT = { capacity: 20, perMinute: 10 }
 const T0 = Date.parse('2026-10-25T12:00:00Z')
@@ -48,4 +48,24 @@ test('a clock set back does not drain the budget', () => {
   spend(buckets, 'a', 10)
   // NTP stepping the clock back an hour must not count as "minus 600 tokens".
   assert.ok(spend(buckets, 'a', 10, T0 - 3_600_000).every(Boolean))
+})
+
+test('an IPv6 visitor counts by its /64: one home cannot pick a fresh address per request', () => {
+  assert.equal(limitKey('2a02:1234:abcd:0001:1111:2222:3333:4444'), '2a02:1234:abcd:0001::/64')
+  assert.equal(limitKey('2a02:1234:abcd:0001::9'), '2a02:1234:abcd:0001::/64')
+  assert.equal(limitKey('2a02:1234:abcd:0001:ffff::1'), '2a02:1234:abcd:0001::/64')
+  assert.equal(limitKey('2a02:1234:abcd:0002::9'), '2a02:1234:abcd:0002::/64')
+  // Zero groups folded into "::": the missing groups count as zeros, as nginx's map does.
+  assert.equal(limitKey('2a02:1234:abcd::9'), '2a02:1234:abcd:0000::/64')
+  assert.equal(limitKey('2a02:1234::9'), '2a02:1234:0000:0000::/64')
+})
+
+test('IPv4 keys stay as they are, IPv4-mapped IPv6 counts as the IPv4 address', () => {
+  assert.equal(limitKey('203.0.113.7'), '203.0.113.7')
+  assert.equal(limitKey('::ffff:203.0.113.7'), '203.0.113.7')
+})
+
+test('a malformed address is its own key, never a shared one', () => {
+  assert.equal(limitKey('not-an-ip'), 'not-an-ip')
+  assert.equal(limitKey('1:2:3'), '1:2:3')
 })

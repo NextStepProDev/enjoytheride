@@ -49,6 +49,11 @@ export const Media: CollectionConfig = {
     // photo on a small CPU and uploads timed out (anovastudio). Large photos
     // go through Next's optimiser from the original instead.
     imageSizes: [{ name: 'medium', width: 750, position: 'centre' }],
+    // The original is re-saved on upload: sharp drops the metadata (GPS of the
+    // phone, the camera's serial) that Payload would otherwise keep and serve
+    // publicly under /api/…/file/ (audit, 22.12.2026). `withoutEnlargement`:
+    // a small photo is not stretched. No `quality` here (rule 20).
+    resizeOptions: { width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true },
     mimeTypes: WEB_IMAGE_TYPES,
     // No crop: a saved crop REPLACES the file, so the cut part is gone for
     // every other place the photo has a different shape. Framing = the focal

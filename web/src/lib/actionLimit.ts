@@ -1,6 +1,6 @@
 import { headers } from 'next/headers'
 
-import { takeToken, type Bucket } from '@/lib/rateLimit'
+import { limitKey, takeToken, type Bucket } from '@/lib/rateLimit'
 
 /**
  * A limit on the site's form actions that send email (the booking form from
@@ -47,7 +47,7 @@ export async function actionAllowed(): Promise<boolean> {
   }
   if (!ip) return true
   store.__actionBuckets ??= new Map()
-  return takeToken(store.__actionBuckets, ip, LIMIT, Date.now())
+  return takeToken(store.__actionBuckets, limitKey(ip), LIMIT, Date.now())
 }
 
 /**
@@ -70,7 +70,7 @@ export async function bookingAllowed(): Promise<boolean> {
   }
   if (!ip) return true
   bookingStore.__bookingBuckets ??= new Map()
-  return takeToken(bookingStore.__bookingBuckets, ip, BOOKING_LIMIT, Date.now())
+  return takeToken(bookingStore.__bookingBuckets, limitKey(ip), BOOKING_LIMIT, Date.now())
 }
 
 /**
@@ -92,5 +92,51 @@ export async function contactAllowed(): Promise<boolean> {
   }
   if (!ip) return true
   contactStore.__contactBuckets ??= new Map()
-  return takeToken(contactStore.__contactBuckets, ip, CONTACT_LIMIT, Date.now())
+  return takeToken(contactStore.__contactBuckets, limitKey(ip), CONTACT_LIMIT, Date.now())
+}
+
+/**
+ * The newsletter's own sign-up budget: 3 per address, one back every 10
+ * minutes. Each sign-up sends an email, so the shared action budget (20 at
+ * once) is too generous for it (audit, 22.12.2026).
+ */
+const SUBSCRIBE_LIMIT = { capacity: 3, perMinute: 0.1 }
+
+const subscribeStore = globalThis as typeof globalThis & {
+  __subscribeBuckets?: Map<string, Bucket>
+}
+
+export async function subscribeAllowed(): Promise<boolean> {
+  let ip: string | undefined
+  try {
+    ip = (await headers()).get('x-real-ip')?.trim()
+  } catch {
+    return true
+  }
+  if (!ip) return true
+  subscribeStore.__subscribeBuckets ??= new Map()
+  return takeToken(subscribeStore.__subscribeBuckets, limitKey(ip), SUBSCRIBE_LIMIT, Date.now())
+}
+
+/**
+ * ONE daily budget for every email the site sends to a visitor's address
+ * — newsletter confirmations and contact messages. Brevo's free plan gives
+ * 300 a day to the whole site; without a shared cap a script rotating
+ * addresses could spend all of it, and the booking confirmations (which
+ * must go out) would wait for tomorrow. Bookings are NOT counted here: they
+ * have their own budget and must not stop for a spammer.
+ *
+ * 80 a day, refilled slowly (one token every 18 minutes): far above what
+ * real sign-ups and messages need, far below Brevo's 300. A refused form
+ * says "too many attempts" — the trade-off is that a flood can delay a real
+ * message until the budget refills, which is why the limit is per day, not
+ * per hour.
+ */
+const MAIL_LIMIT = { capacity: 80, perMinute: 80 / 1440 }
+
+const mailStore = globalThis as typeof globalThis & { __mailBuckets?: Map<string, Bucket> }
+
+export function visitorMailAllowed(): boolean {
+  mailStore.__mailBuckets ??= new Map()
+  return takeToken(mailStore.__mailBuckets, 'all', MAIL_LIMIT, Date.now())
 }

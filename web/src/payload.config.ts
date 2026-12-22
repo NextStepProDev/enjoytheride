@@ -114,6 +114,11 @@ export default buildConfig({
       HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
     ],
   }),
+  // A panel session cookie is accepted only from this site's own origin
+  // (Payload's default list is empty: any origin was accepted, and only
+  // SameSite=Lax stood between a foreign page and a logged-in panel). The
+  // panel's own requests send this origin; Bearer tokens are not affected.
+  csrf: [publicUrl()],
   email: emailAdapter(),
   secret: requireSecret(),
   typescript: {

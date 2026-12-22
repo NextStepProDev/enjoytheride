@@ -88,6 +88,11 @@ services:
     container_name: enjoytheride-app-prod
     logging: *logging
     security_opt: *security
+    # The application listens on 3000 (above 1024) as the unprivileged `node`
+    # user and needs no Linux capability at all: drop them all (audit,
+    # 22.12.2026). A process that is taken over gets nothing from the kernel.
+    cap_drop:
+      - ALL
     restart: unless-stopped
     environment:
       NODE_ENV: production

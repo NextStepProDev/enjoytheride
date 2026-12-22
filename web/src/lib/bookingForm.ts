@@ -144,6 +144,7 @@ export const MAX_LENGTH: Record<TextField, number> = {
 export type FieldError =
   | 'required'
   | 'tooLong'
+  | 'link'
   | 'email'
   | 'phone'
   | 'birthDate'
@@ -173,6 +174,33 @@ export interface BookingCheck {
 export const MIN_AGE = 18
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/**
+ * The fields a name or an address is typed into. A web address or an e-mail
+ * there is no name: it is how a message from our own domain carries a link
+ * to a fake page (audit, 22.12.2026 — the first name goes into the
+ * confirmation email, which is sent to whatever address was given).
+ */
+export const NO_LINK_FIELDS = [
+  'firstName',
+  'lastName',
+  'emergencyName',
+  'invoiceName',
+  'invoiceStreet',
+  'invoiceCity',
+  'street',
+  'city',
+  'country',
+  'companion',
+] as const satisfies readonly TextField[]
+
+const LINK =
+  /:\/\/|www\.|@|\b[a-z0-9-]+\.(?:com|pl|eu|net|org|info|xyz|ru|io|top|site|click|online|shop|de|cz|sk|biz|co)\b/i
+
+/** True for a web address or an e-mail address typed into a name or an address. */
+export function looksLikeLink(value: string): boolean {
+  return LINK.test(value)
+}
 
 /** The same check for every form that takes an address (the booking, the newsletter). */
 export function looksLikeEmail(value: string): boolean {
@@ -279,6 +307,8 @@ export function checkBooking(
       if (!OPTIONAL.includes(name)) errors[name] = 'required'
     } else if (value.length > MAX_LENGTH[name]) {
       errors[name] = 'tooLong'
+    } else if ((NO_LINK_FIELDS as readonly string[]).includes(name) && looksLikeLink(value)) {
+      errors[name] = 'link'
     }
   }
 

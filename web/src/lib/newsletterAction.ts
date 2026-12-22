@@ -5,7 +5,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { hasLocale, localePath, type Locale } from '@/i18n/config'
-import { actionAllowed } from '@/lib/actionLimit'
+import { actionAllowed, subscribeAllowed, visitorMailAllowed } from '@/lib/actionLimit'
 import { looksLikeEmail } from '@/lib/bookingForm'
 import { normalizeEmail } from '@/lib/bookings'
 import { getSiteConfig } from '@/lib/content'
@@ -50,6 +50,10 @@ export async function signUpNewsletter(
   }
   if (!looksLikeEmail(email)) return { status: 'error', problem: 'email', email }
   if (form.get('consent') !== 'on') return { status: 'error', problem: 'consent', email }
+  // Each sign-up sends an email: its own budget, and the site-wide daily cap.
+  if (!(await subscribeAllowed()) || !visitorMailAllowed()) {
+    return { status: 'error', problem: 'tooManyAttempts', email }
+  }
 
   try {
     const [payload, siteConfig] = await Promise.all([getPayload({ config }), getSiteConfig(lang)])

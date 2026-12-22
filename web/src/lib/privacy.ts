@@ -42,3 +42,12 @@ export const NEWSLETTER_PROOF_YEARS = 3
  * booking lives on in the booking, under its own period.
  */
 export const CONTACT_MESSAGE_MONTHS = 12
+
+/**
+ * One row per address a broadcast went to ("Wysyłki", `broadcast-deliveries`):
+ * the address stays this many months after the row was made, then the nightly
+ * sweep deletes it. Until now those addresses were kept without an end
+ * (audit, 22.12.2026). A row still waiting in the queue is never deleted,
+ * however old. Enforced by `lib/retention.ts`.
+ */
+export const DELIVERY_RECORD_MONTHS = 12

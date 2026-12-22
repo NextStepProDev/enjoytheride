@@ -419,8 +419,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
     in `next.config.ts` (else `next/image` throws → 500) and a `location`
     block in `deploy/nginx.conf` (cache). (23)
 20. **Large photos: the original through Next's optimiser; cards stay on
-    `medium`** (750 px). Payload stores the original's size WITHOUT EXIF
-    rotation — judge shape by `medium`. Don't pass `quality`. (24)
+    `medium`** (750 px). The original is re-saved at most 2400 px WITHOUT
+    metadata (`resizeOptions`, 22.12.2026: a phone photo's GPS must not be
+    served) — judge shape by `medium`. Don't pass `quality`. (24)
 21. **`importMap.js` is generated — not formatted**. (25)
 22. **Every cropped panel photo gets `objectPosition` from its focal point**;
     crop tool off in `Media`. (26)
@@ -980,6 +981,11 @@ Screenshots for a look: headless Chrome's window is at least 500 px wide, so
   skips nginx's zone: **every server action that sends email calls
   `actionAllowed()` (`lib/actionLimit.ts`) first** and on false answers with
   the dictionary's `forms.tooManyAttempts`.
+  Two budgets sit on top (22.12.2026, audit): the newsletter's own sign-up
+  budget (`subscribeAllowed`, 3 per address) and ONE site-wide daily cap for
+  every email to a visitor — newsletter confirmations and contact messages
+  (`visitorMailAllowed`, 80 a day). Bookings are not under the daily cap: they
+  must go out. IPv6 visitors count by their /64 (`limitKey`, nginx `$rate_key`).
 
 ---
 

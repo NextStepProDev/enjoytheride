@@ -1,5 +1,5 @@
 import { localePath, type Locale } from '@/i18n/config'
-import { looksLikeEmail, looksLikePhone } from '@/lib/bookingForm'
+import { looksLikeEmail, looksLikeLink, looksLikePhone } from '@/lib/bookingForm'
 import { normalizeEmail } from '@/lib/bookings'
 import { CONTACT } from '@/lib/seo'
 
@@ -41,7 +41,8 @@ export const CONTACT_TOPIC_OPTIONS: { label: string; value: ContactTopic }[] = [
   { label: 'Inna sprawa', value: 'other' },
 ]
 
-export type ContactFieldError = 'required' | 'tooLong' | 'tooShort' | 'email' | 'phone' | 'consent'
+export type ContactFieldError =
+  'required' | 'tooLong' | 'tooShort' | 'link' | 'email' | 'phone' | 'consent'
 
 export type ContactValues = Record<ContactTextField, string> & {
   topic: ContactTopic | ''
@@ -103,6 +104,8 @@ export function checkContact(read: (name: string) => unknown): ContactCheck {
       errors[name] = 'tooLong'
     }
   }
+  // The name goes into Agata's inbox and the subject line: no address in it.
+  if (!errors.name && looksLikeLink(values.name)) errors.name = 'link'
   if (!errors.email && !looksLikeEmail(values.email)) errors.email = 'email'
   if (!errors.phone && values.phone && !looksLikePhone(values.phone)) errors.phone = 'phone'
   if (!errors.message && values.message.length < MIN_MESSAGE_LENGTH) errors.message = 'tooShort'

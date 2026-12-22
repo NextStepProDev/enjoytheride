@@ -31,3 +31,31 @@ test('a booking with a link in the first name is refused on that field', () => {
   const { errors } = checkBooking((name) => form[name], '2027-06-01', false)
   assert.equal(errors.firstName, 'link')
 })
+
+test('a name with any domain ending is refused, not only the common ones', () => {
+  for (const firstName of ['bank.fr', 'Wejdz na zly-adres.app', 'Anna.xyzabc']) {
+    const { errors } = checkBooking(
+      (name) => (name === 'firstName' ? firstName : ''),
+      '2027-06-01',
+      false,
+    )
+    assert.equal(errors.firstName, 'link', firstName)
+  }
+  for (const firstName of ['J.R. Nowak', 'St. John', 'Anna-Maria']) {
+    const { errors } = checkBooking(
+      (name) => (name === 'firstName' ? firstName : ''),
+      '2027-06-01',
+      false,
+    )
+    assert.equal(errors.firstName, undefined, firstName)
+  }
+})
+
+test('a street written without a space after "ul." is an address, not a link', () => {
+  const { errors } = checkBooking(
+    (name) => (name === 'street' ? 'ul.Długa' : ''),
+    '2027-06-01',
+    false,
+  )
+  assert.equal(errors.street, undefined)
+})

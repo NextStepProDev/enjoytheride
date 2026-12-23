@@ -119,18 +119,14 @@ export async function subscribeAllowed(): Promise<boolean> {
 }
 
 /**
- * ONE daily budget for every email the site sends to a visitor's address
- * — newsletter confirmations and contact messages. Brevo's free plan gives
- * 300 a day to the whole site; without a shared cap a script rotating
- * addresses could spend all of it, and the booking confirmations (which
- * must go out) would wait for tomorrow. Bookings are NOT counted here: they
- * have their own budget and must not stop for a spammer.
+ * ONE daily budget for the emails a stranger can trigger without booking:
+ * newsletter confirmations and the notices about contact messages. Brevo's free
+ * plan gives 300 a day to the whole site; without a shared cap a script rotating
+ * addresses could spend all of it, and booking confirmations would wait for
+ * tomorrow. Bookings are NOT counted: they have their own budget.
  *
- * 80 a day, refilled slowly (one token every 18 minutes): far above what
- * real sign-ups and messages need, far below Brevo's 300. A refused form
- * says "too many attempts" — the trade-off is that a flood can delay a real
- * message until the budget refills, which is why the limit is per day, not
- * per hour.
+ * 80 a day, one back every 18 minutes. Over it a newsletter sign-up is refused;
+ * a contact message is saved all the same and only its email is left out.
  */
 const MAIL_LIMIT = { capacity: 80, perMinute: 80 / 1440 }
 

@@ -66,9 +66,23 @@ async function publishedTripId(payload: Payload, id: number): Promise<number | n
  * throws: the message is saved already, and the visitor's send succeeded.
  * A failure is written on the message ("Powiadomienie, które nie doszło")
  * and logged; the panel's count of new messages is how she finds it anyway.
+ * `mailAllowed` false = over the daily cap (`visitorMailAllowed`): noted, not sent.
  * Without `ADMIN_NOTIFY_EMAIL` (local, CI) nothing is sent.
  */
-export async function notifyOwnerOfMessage(payload: Payload, message: Message): Promise<void> {
+export async function notifyOwnerOfMessage(
+  payload: Payload,
+  message: Message,
+  mailAllowed = true,
+): Promise<void> {
+  if (!mailAllowed) {
+    payload.logger.warn({ message: message.id }, 'Contact message kept without an email: daily cap')
+    await noteEmailIssue(
+      payload,
+      message,
+      'Strona wykorzystała dzienny limit powiadomień (możliwy spam), więc mail nie wyszedł',
+    )
+    return
+  }
   const to = process.env.ADMIN_NOTIFY_EMAIL?.trim()
   if (!to) {
     payload.logger.warn('ADMIN_NOTIFY_EMAIL is not set — no email about a contact message')
@@ -98,17 +112,16 @@ export async function notifyOwnerOfMessage(payload: Payload, message: Message): 
     })
   } catch (error) {
     payload.logger.error({ err: error, message: message.id }, 'Contact message email failed')
-    await payload
-      .update({
-        collection: 'messages',
-        id: message.id,
-        data: { emailIssue: emailFailureReason(error) },
-        overrideAccess: true,
-      })
-      .catch((writeError: unknown) =>
-        payload.logger.error({ err: writeError }, 'Could not note a failed email on the message'),
-      )
+    await noteEmailIssue(payload, message, emailFailureReason(error))
   }
+}
+
+async function noteEmailIssue(payload: Payload, message: Message, emailIssue: string) {
+  await payload
+    .update({ collection: 'messages', id: message.id, data: { emailIssue }, overrideAccess: true })
+    .catch((error: unknown) =>
+      payload.logger.error({ err: error }, 'Could not note a failed email on the message'),
+    )
 }
 
 /** "Majorka — Serra de Tramuntana, 13–20 marca 2027", in Polish (Agata's email). */

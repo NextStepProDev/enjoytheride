@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 
+import { publicUrl } from '@/lib/email/links'
+
 import { email, http, makeAdmin, outbox, payload, test } from './harness'
 
 /**
@@ -94,4 +96,44 @@ test('panel: a password shorter than 12 characters is refused', async () => {
     (error: Error & { data?: { errors?: { message: string }[] } }) =>
       error.data?.errors?.[0]?.message.includes('co najmniej 12') === true,
   )
+})
+
+/** The emailed link is a second way to set a password, and Payload runs other hooks on it. */
+test('panel: the reset link refuses a password shorter than 12 characters too', async () => {
+  const owner = await makeAdmin()
+  const reset = async (password: string) => {
+    const token = await payload.forgotPassword({
+      collection: 'users',
+      data: { email: owner.email },
+      disableEmail: true,
+    })
+    return payload.resetPassword({
+      collection: 'users',
+      data: { token: token!, password },
+      overrideAccess: true,
+    })
+  }
+  await assert.rejects(
+    reset('elevenchars'),
+    (error: Error & { data?: { errors?: { message: string }[] } }) =>
+      error.data?.errors?.[0]?.message.includes('co najmniej 12') === true,
+  )
+  assert.ok((await reset('twelve-chars')).user, 'a long enough password was refused')
+})
+
+test('panel: the reset email links to the full address of the site', async () => {
+  const owner = await makeAdmin()
+  // Payload sends this one through the adapter itself, past the harness's outbox.
+  const adapter = payload.email.sendEmail
+  let html = ''
+  payload.email.sendEmail = async (message) => {
+    html = String(message.html ?? '')
+  }
+  try {
+    await payload.forgotPassword({ collection: 'users', data: { email: owner.email } })
+  } finally {
+    payload.email.sendEmail = adapter
+  }
+  assert.ok(html, 'no reset email')
+  assert.ok(html.includes(`href="${publicUrl()}/admin/reset/`), `no address in the link: ${html}`)
 })

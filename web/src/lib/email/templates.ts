@@ -89,6 +89,23 @@ export function panelAccountChangedEmail(data: PanelAccountChangedData): Email {
   }
 }
 
+/** "Nie pamiętasz hasła?" in the panel. The link works for an hour (Payload's default). */
+export function panelResetEmail(url: string): Email {
+  return {
+    subject: `Nowe hasło do panelu — ${BRAND}`,
+    ...renderEmail({
+      lang: 'pl',
+      heading: 'Ustaw nowe hasło',
+      paragraphs: [
+        `Ktoś (mamy nadzieję, że Ty) poprosił o nowe hasło do panelu strony ${BRAND}.`,
+        'Kliknij przycisk i wpisz nowe hasło, co najmniej 12 znaków. Link działa przez godzinę.',
+      ],
+      action: { label: 'Ustaw nowe hasło', href: url },
+      note: 'To nie Ty? Nic nie rób, hasło zostaje bez zmian.',
+    }),
+  }
+}
+
 // --- Bookings (stage 2) ----------------------------------------------------------
 
 export interface BookingEmailData {

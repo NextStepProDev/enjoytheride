@@ -4,12 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { hasLocale } from '@/i18n/config'
-import {
-  actionAllowed,
-  bookingAllowed,
-  subscribeAllowed,
-  visitorMailAllowed,
-} from '@/lib/actionLimit'
+import { actionAllowed, bookingAllowed, visitorMailAllowed } from '@/lib/actionLimit'
 import { sendBookingEmails } from '@/lib/bookingEmails'
 import { checkBooking, type BookingCheck, type BookingValues } from '@/lib/bookingForm'
 import { normalizeEmail } from '@/lib/bookings'
@@ -117,10 +112,11 @@ export async function bookTrip(
       // repeated booking (`duplicate`) sends nothing, as for the booking itself.
       // After the commit, on its own: a failure never undoes a booking.
       if (check.values.marketing) {
-        // The same budgets as the footer's form: this sign-up sends a
-        // confirmation email too (audit, 22.12.2026). Over budget the booking
-        // stands and only the sign-up is left out — a warning in the log.
-        if ((await subscribeAllowed()) && visitorMailAllowed()) {
+        // Under the site-wide daily cap, like the footer's form, but not its
+        // per-address budget: a family books from one address, and each booking
+        // has already spent one of `bookingAllowed`. Over the cap the booking
+        // stands and only the sign-up is left out, with a warning in the log.
+        if (visitorMailAllowed()) {
           try {
             await subscribe(payload, check.values.email, lang, siteConfig.company)
           } catch (error) {

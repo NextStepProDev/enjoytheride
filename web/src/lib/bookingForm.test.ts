@@ -1,16 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { checkBooking, looksLikeLink } from '@/lib/bookingForm'
-
-test('a web or e-mail address is no name: the field is refused', () => {
-  for (const value of ['https://evil.example/login', 'www.bank.pl', 'anna@mail.pl', 'Anna.click']) {
-    assert.equal(looksLikeLink(value), true, value)
-  }
-  for (const value of ['Anna-Maria', "O'Brien", 'Kraków', 'Jan Kowalski', 'St. Moritz']) {
-    assert.equal(looksLikeLink(value), false, value)
-  }
-})
+import { checkBooking } from '@/lib/bookingForm'
 
 test('a booking with a link in the first name is refused on that field', () => {
   const form: Record<string, string> = {
@@ -58,4 +49,16 @@ test('a street written without a space after "ul." is an address, not a link', (
     false,
   )
   assert.equal(errors.street, undefined)
+})
+
+test('a company named after its website can be put on the invoice; other fields take any text', () => {
+  const typed: Record<string, string> = {
+    invoiceName: 'Allegro.pl Sp. z o.o.',
+    companion: 'Ola (ola@example.com)',
+    emergencyName: 'Jan, biuro.pl',
+  }
+  const { errors } = checkBooking((name) => typed[name] ?? '', '2027-06-01', false)
+  for (const field of ['invoiceName', 'companion', 'emergencyName'] as const) {
+    assert.equal(errors[field], undefined, field)
+  }
 })

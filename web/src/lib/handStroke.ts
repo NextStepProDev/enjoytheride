@@ -23,7 +23,7 @@ export function seedOf(text: string): number {
 }
 
 /** mulberry32: a small deterministic generator, numbers in [0, 1). */
-function generator(seed: number): () => number {
+export function generator(seed: number): () => number {
   let state = seed
   return () => {
     state = (state + 0x6d2b79f5) | 0

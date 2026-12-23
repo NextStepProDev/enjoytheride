@@ -9,6 +9,7 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { CoverImage } from '@/components/CoverImage'
 import { Lightbox, type Query } from '@/components/Lightbox'
 import { PreviewBanner } from '@/components/PreviewBanner'
+import { ProgrammeRoad } from '@/components/ProgrammeRoad'
 import { tripEyebrow, TripStatus } from '@/components/TripStatus'
 import { RichText } from '@/components/RichText'
 import { bookingHref } from '@/components/pages/BookingPage'
@@ -269,39 +270,34 @@ function TripContent({ trip, lang, query }: { trip: Trip; lang: Locale; query: Q
               <h2 id="trip-programme" className={H2}>
                 {t.programme}
               </h2>
-              <div className="border-t border-line">
-                {days.map((day) => {
-                  const numbers = dayNumbers(lang, day)
-                  return (
-                    // `<details>`: the whole programme is in the HTML (rule 8).
-                    <details
-                      key={day.id ?? day.number}
-                      data-reveal=""
-                      className="group border-b border-line"
-                    >
-                      <summary className="flex min-h-[68px] cursor-pointer list-none items-center gap-4 py-2 [&::-webkit-details-marker]:hidden">
-                        <span className="eyebrow w-[72px] shrink-0 text-accent-dark">
+              {/* The free column on the left is the road's; every day stands open. */}
+              <div className="relative pl-[calc(var(--road-column)+1.25rem)] [--road-column:4.5rem] sm:pl-[calc(var(--road-column)+2.5rem)] sm:[--road-column:10rem]">
+                <ol>
+                  {days.map((day) => {
+                    const numbers = dayNumbers(lang, day)
+                    return (
+                      <li
+                        key={day.id ?? day.number}
+                        data-climb={day.elevationGainM ?? 0}
+                        // Room for its hairpins, however short the text.
+                        style={{ minHeight: 124 + Math.min(day.elevationGainM ?? 0, 3000) / 26 }}
+                        className="flex max-w-2xl flex-col gap-2 pb-10"
+                      >
+                        <p className="eyebrow text-accent-dark">
                           {t.day} {day.number}
-                        </span>
-                        <span className="flex-1 font-display text-[21px] leading-snug font-semibold">
-                          {day.title}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="flex size-11 shrink-0 items-center justify-center text-[26px] font-light transition-transform group-open:rotate-45 motion-reduce:transition-none"
-                        >
-                          +
-                        </span>
-                      </summary>
-                      <div className="flex flex-col gap-2 pb-6 sm:pl-[88px]">
+                        </p>
+                        <h3 className="text-[21px] leading-snug sm:text-[24px]">{day.title}</h3>
                         {hasText(day.description) && (
                           <p className="whitespace-pre-line">{day.description}</p>
                         )}
-                        {numbers && <p className="text-[15px] text-muted">{numbers}</p>}
-                      </div>
-                    </details>
-                  )
-                })}
+                        {numbers && (
+                          <p className="font-display text-[17px] font-semibold">{numbers}</p>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ol>
+                <ProgrammeRoad />
               </div>
             </section>
           )}

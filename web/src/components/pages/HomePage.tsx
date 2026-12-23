@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { CoverImage } from '@/components/CoverImage'
+import { HomeRoad } from '@/components/HomeRoad'
 import { TripCard } from '@/components/TripCard'
 import { localePath } from '@/i18n/config'
 import { LOGO } from '@/lib/brandAssets'
@@ -14,7 +15,7 @@ import { formatDateRangeShort } from '@/lib/tripFormat'
 import { PAGE_FRAME } from '../pageFrame'
 
 import { getTiles } from './GalleryPage'
-import { AboutTeaser, GalleryStrip, TrustStrip, WhyUsTeaser } from './HomeSections'
+import { AboutTeaser, GalleryStrip, ROAD_FIRST_GAP, TrustStrip, WhyUsTeaser } from './HomeSections'
 import type { PageDefinition } from './pageRoute'
 
 // The site's frame — the heading on the logo's line.
@@ -32,6 +33,9 @@ const NEXT = 3
  * The first screen fills the window and lies UNDER the header, whose menu
  * stands on the photo in white (23.12.2026): `data-under-header` says so, the
  * rest is in `globals.css`.
+ *
+ * Down the page runs a mountain road (`HomeRoad`, 23.12.2026), which reads
+ * from `data-road` where it starts, what it goes around and where it ends.
  *
  * Under the photo lies the brand: navy with the white logo drawn large —
  * what shows until the photo is in, and a calm frame while it loads. The
@@ -68,9 +72,10 @@ export const homePage: PageDefinition = {
     const lead = filled(page?.lead) ?? t.home.lead
 
     return (
-      <main>
+      <main className="relative">
         <section
           data-under-header=""
+          data-road="dark"
           className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-accent text-white [--focus:white]"
         >
           <div className="absolute inset-0 -z-10">
@@ -111,6 +116,7 @@ export const homePage: PageDefinition = {
               </div>
               {trips.length > 0 && (
                 <nav
+                  data-road="rule"
                   aria-label={t.home.nextDates}
                   className="on-hero mt-6 border-t border-white/30 pt-5"
                 >
@@ -136,7 +142,11 @@ export const homePage: PageDefinition = {
         </section>
 
         {trips.length > 0 && (
-          <section aria-labelledby="home-upcoming" className={`${WRAP} py-20`}>
+          <section
+            aria-labelledby="home-upcoming"
+            data-road="past"
+            className={`${WRAP} ${ROAD_FIRST_GAP} pb-20`}
+          >
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 id="home-upcoming" className="text-[34px] leading-tight sm:text-[48px]">
                 {t.home.upcoming}
@@ -159,6 +169,7 @@ export const homePage: PageDefinition = {
         <WhyUsTeaser lang={lang} page={whyUs} />
         <GalleryStrip lang={lang} tiles={tiles} />
         <TrustStrip lang={lang} config={config} guarantee={hasRichText(guarantee?.content)} />
+        <HomeRoad />
       </main>
     )
   },

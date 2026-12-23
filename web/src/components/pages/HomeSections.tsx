@@ -22,6 +22,15 @@ import type { getTiles } from './GalleryPage'
  * her. A section with nothing to show is left out, never shown empty.
  */
 
+/** The room above a section for the road's hairpins (`components/HomeRoad.tsx`). */
+const ROAD_GAP = 'pt-[140px] sm:pt-[180px]'
+/**
+ * Above the first one only where the road has no margin to run in (`LANE`,
+ * `lib/road.ts`). 85.25rem = 1364 px of window: a scrollbar, 17 px on Windows,
+ * is part of the window and not of the page. Checked by `lib/road.test.ts`.
+ */
+export const ROAD_FIRST_GAP = 'pt-[140px] min-[85.25rem]:pt-20'
+
 /** The first paragraph of a textarea's text (blank lines separate them). */
 function firstParagraph(value: string): string {
   return value.split(/\n\s*\n/)[0]!.trim()
@@ -37,7 +46,8 @@ export function AboutTeaser({ lang, page }: { lang: Locale; page: AboutPage | nu
   return (
     <section
       aria-labelledby="home-about"
-      className={`${PAGE_FRAME} grid items-center gap-12 py-20 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16`}
+      data-road="past"
+      className={`${PAGE_FRAME} ${ROAD_GAP} grid items-center gap-12 pb-20 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16`}
     >
       <div data-reveal="">
         {back && front ? (
@@ -75,8 +85,8 @@ export function WhyUsTeaser({ lang, page }: { lang: Locale; page: WhyUsPage | nu
   if (reasons.length === 0) return null
   const t = getDictionary(lang)
   return (
-    <section aria-labelledby="home-why-us" className="bg-ink text-on-ink">
-      <div className={`${PAGE_FRAME} py-20`}>
+    <section aria-labelledby="home-why-us" data-road="dark" className="bg-ink text-on-ink">
+      <div data-road="past" className={`${PAGE_FRAME} ${ROAD_GAP} pb-20`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id="home-why-us" className="text-[34px] leading-tight sm:text-[44px]">
             {hasText(page?.heading) ? page.heading.trim() : t.nav.whyUs}
@@ -128,7 +138,11 @@ export function GalleryStrip({
   const shown = tiles.slice(0, STRIP)
   const galleryPath = localePath(lang, GALLERY[lang])
   return (
-    <section aria-labelledby="home-gallery" className={`${PAGE_FRAME} py-20`}>
+    <section
+      aria-labelledby="home-gallery"
+      data-road="past"
+      className={`${PAGE_FRAME} ${ROAD_GAP} pb-20`}
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 id="home-gallery" className="text-[34px] leading-tight sm:text-[44px]">
           {t.home.gallery}
@@ -216,7 +230,7 @@ export function TrustStrip({
     },
   }
   return (
-    <section aria-label={t.label} className="border-t border-line">
+    <section aria-label={t.label} data-road="finish" className="border-t border-line">
       <ul className={`${PAGE_FRAME} grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0`}>
         {keys.map((key) => (
           <li

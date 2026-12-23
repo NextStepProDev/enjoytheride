@@ -40,9 +40,10 @@ Inter, small labels in JetBrains Mono. Done in code: tokens
 list and page, home page (18.12.2026; its photo lies under the header since
 23.12.2026, the drone video replaces it mid-January; below the trips,
 glimpses of "O nas", "Dlaczego z nami?" and the gallery, and a trust strip —
-`components/pages/HomeSections.tsx`, each left out when its page is empty;
-the strip waits for the register number or a published guarantee,
-`lib/trustStrip.ts`), the two turned photos on "O nas" (18.12.2026). Still a
+`components/pages/HomeSections.tsx`, each left out when its page is empty; a
+mountain road runs down between them, 23.12.2026; the strip waits for the
+register number or a published guarantee, `lib/trustStrip.ts`), the two
+turned photos on "O nas" (18.12.2026). Still a
 placeholder: the other content pages' own layouts. The logo (18.12.2026) is
 in the header, the dark footer, the home page's first screen, emails, the
 panel, the contract PDF, the favicons and the link preview.
@@ -901,6 +902,38 @@ measure again, on a white photo, in low and tall windows from 360 to 2560 px,
 with a one-word heading and a three-line one. The focus ring is white there
 (`--focus`).
 
+**The mountain road** (23.12.2026): a thin line, like the logo's, that draws
+itself at the pace of scrolling with a dot — the rider — at its head; the
+road ahead is barely there. On the home page it starts as the rule above the
+next dates (the rule itself hides once the road is drawn, and the road bends
+only past its end — two lines there came apart), runs beside the sections in
+the page's margin, goes over to the other side in hairpins between them and
+ends above the footer. Beside a trip's programme the days stand OPEN and each
+has as many hairpins as it climbs (one per 300 m). The geometry is pure and
+tested (`lib/road.ts`), `components/RoadLine.tsx` draws and moves it,
+`HomeRoad.tsx` and `ProgrammeRoad.tsx` measure the page.
+- **Never under a text**: at least 14 px (`CLEARANCE`) from every section's
+  frame. A section says what it is with `data-road` (`dark`, `rule`, `past`,
+  `finish`): a NEW section on the home page needs `past`, or the road runs
+  across it (`road.test.ts` is red then), and `ROAD_GAP` above it, the room
+  for the hairpins.
+- **It needs a margin of `LANE`** (80 px) beside the sections; in a narrower
+  window it leaves the screen beside a section and comes back in the gap.
+  Where the first gap grows for it is a breakpoint, 85.25rem: a media query
+  counts the scrollbar (17 px on Windows), the page does not — at 1366 px the
+  two disagreed and the hairpins were squeezed into a paper clip.
+- **Lengths beside texts in rem** (`--road-column`): with a visitor's smaller
+  font the road touched the programme's text.
+- **The scroll re-renders nothing**: it moves one dash offset and one
+  `transform`, and the loop stops when the rider has caught up. Judge it on a
+  production build with the photos already cached.
+- Decoration only: `aria-hidden`, under no pointer, drawn whole and still with
+  reduced motion, absent without JavaScript and in print. One seed (`SEED`)
+  gives the same road every time; after a change to it or to the shapes look
+  at the whole page at 390, 1366, 1440 and 1920 px.
+- Tried beside it and not taken: the trip cards as portrait photos with the
+  text on them — they stay as they were (23.12.2026).
+
 **Press feedback** (19.12.2026, from abcwspinania): every link and button
 sinks to 96% under the finger and springs back — ONE unlayered rule at the
 end of `globals.css`, never `active:scale-*` on a component. A wide row with
@@ -960,8 +993,9 @@ repeats the whole tree in the page's data).
 16 px up, once it comes on screen, ONCE; a row coming in together follows
 one another (`components/ScrollReveal.tsx`, `lib/reveal.ts`, the rule at the
 end of `globals.css`). Sparingly: the home page's sections, the trip list,
-a trip's programme and photos — never documents, forms, the FAQ or the
-first screen. Nothing is hidden by the HTML: the CSS hides only under
+a trip's photos — never its programme (the road draws itself there),
+documents, forms, the FAQ or the first screen. Nothing is hidden by the HTML:
+the CSS hides only under
 `<html class="reveal-ready">`, set by the script AFTER it has marked what
 is already on screen — so the first screen never waits for JavaScript, and
 without it everything shows (covered by `home.int.ts`). Reduced motion and

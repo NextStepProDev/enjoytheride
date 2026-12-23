@@ -152,6 +152,22 @@ test('brand: every page has the logo, the favicon and the link preview — subpa
   assert.equal((await http(manifest.icons[0].src)).status, 200)
 })
 
+test('road: the page says where it goes, the server draws nothing (works without JS)', async () => {
+  await makeTrip(true, {
+    startDate: new Date(Date.now() + 2 * DAY).toISOString(),
+    endDate: new Date(Date.now() + 9 * DAY).toISOString(),
+  })
+  const html = await previewHtml('pl')
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
+  assert.match(main, /<section[^>]*data-road="dark"/, 'the first screen')
+  assert.match(main, /<nav[^>]*data-road="rule"/, 'the rule above the dates, where it starts')
+  assert.match(main, /<section[^>]*home-upcoming[^>]*data-road="past"/, 'the trips below it')
+  assert.match(
+    main,
+    /<div aria-hidden="true" class="road"><span[^>]*hidden=""[^>]*><\/span><\/div>/,
+  )
+})
+
 test('reveal on scroll: the server HTML marks cards but hides nothing (works without JS)', async () => {
   await makeTrip(true, {
     startDate: new Date(Date.now() + 2 * DAY).toISOString(),

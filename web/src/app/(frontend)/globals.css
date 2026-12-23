@@ -257,9 +257,8 @@
    phone menu, the footer's links, the contents beside a document, the
    header's logo with its margin) would slide that text sideways instead:
    such rows carry `origin-left`, so the text shrinks in place. `summary` is
-   left out: the programme's `+` sits at the far right and would jump
-   inwards (its turn is the feedback there), and an FAQ row answers by
-   opening.
+   left out: an FAQ row answers by opening, and its `+` at the far right
+   would jump inwards (its turn is the feedback there).
 
    ⚠️ UNLAYERED, so it beats every Tailwind utility whatever the specificity —
    `transition-colors` included. Hence the property list repeats theirs: drop
@@ -384,6 +383,84 @@ body:has([data-under-header]) > [data-preview-banner] {
   text-shadow:
     0 0 34px color-mix(in srgb, var(--color-ink) 65%, transparent),
     0 0 14px color-mix(in srgb, var(--color-ink) 50%, transparent);
+}
+
+/* The mountain road down the home page and beside a trip's programme
+   (`components/RoadLine.tsx`): barely there ahead, the logo's pen line where
+   it has been ridden, a dot at its head. Navy on light, sky on dark, each
+   `<svg>` clipped at its background's edge. */
+.road {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.road svg {
+  position: absolute;
+  left: 0;
+  color: var(--color-accent);
+}
+.road svg[data-dark='true'] {
+  color: var(--color-sky);
+}
+.road path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.road .road-ahead {
+  opacity: 0.16;
+}
+.road svg[data-dark='true'] .road-ahead {
+  opacity: 0.3;
+}
+/* On the first screen the road IS the rule above the dates: once drawn, it
+   takes the rule's place. Both at once were two lines — the white one showed
+   through and ended where the road bends. Brighter here than on the dark
+   band, to divide as well as the rule did. */
+.road svg[data-dark='true']:first-child .road-ahead {
+  opacity: 0.45;
+}
+@media screen {
+  main:has(> .road path) [data-road='rule'] {
+    border-color: transparent;
+  }
+}
+.road-finish {
+  fill: var(--color-bg);
+  stroke: color-mix(in srgb, currentColor 30%, var(--color-bg));
+  stroke-width: 2.4;
+  transition: stroke 400ms ease;
+}
+.road svg[data-dark='true'] .road-finish {
+  fill: var(--color-ink);
+  stroke: color-mix(in srgb, currentColor 40%, var(--color-ink));
+}
+.road[data-done='true'] .road-finish,
+.road[data-done='true'] svg[data-dark='true'] .road-finish {
+  stroke: currentColor;
+}
+.road-rider {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-sky);
+  will-change: transform;
+  transition: border-color 200ms ease;
+}
+.road-rider[data-dark='true'] {
+  border-color: white;
+}
+@media print {
+  .road {
+    display: none;
+  }
 }
 
 /* A band of colour across the whole screen, from inside the page's frame

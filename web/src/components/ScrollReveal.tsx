@@ -23,8 +23,9 @@ import {
  * everything shows, and the first screen never waits. Reduced motion and
  * print show everything (`globals.css`).
  *
- * Used sparingly, on purpose (home, trip list, a trip's programme and
- * photos): never documents, forms, the FAQ or anything on the first screen.
+ * Used sparingly, on purpose (home, trip list, a trip's photos): never a
+ * trip's programme (the road draws itself there), documents, forms, the FAQ
+ * or anything on the first screen.
  */
 export function ScrollReveal() {
   // Every page (a client navigation) brings its own elements. There

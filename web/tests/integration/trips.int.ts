@@ -136,6 +136,8 @@ test("trips: the page shows the design's fields — status, kind, per-day number
   assert.ok(html.includes('Ostatnie miejsca'), 'booking status missing')
   assert.ok(html.includes('Gravel · Toskania'), 'kind · region missing')
   assert.match(html, /72\skm · 1\s500\sm/, "a day's numbers missing")
+  // The programme stands open beside its road, which counts the metres up.
+  assert.match(html, /<li data-climb="1500"[^>]*>.*?Pętla po Chianti<\/h3>/, 'the day is not open')
   assert.match(html, /<li[^>]*>.*?7 noclegów<\/li>/, 'included item missing')
   assert.match(html, /<li[^>]*>.*?Bus techniczny<\/li>/, 'pasted bullet not stripped')
 })

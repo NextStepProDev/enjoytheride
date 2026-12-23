@@ -19,9 +19,6 @@ import type { PageDefinition } from './pageRoute'
 
 // The site's frame — the heading on the logo's line.
 const WRAP = PAGE_FRAME
-// The first screen fills the window under the header: `SiteHeader` is h-20
-// plus its 1 px border — change one, change the other.
-const FIRST_SCREEN = 'min-h-[calc(100svh-81px)]'
 /** Trips in the first screen's strip and in the cards below it. */
 const NEXT = 3
 
@@ -31,6 +28,10 @@ const NEXT = 3
  * ending is in the accent colour, two actions, and the next dates along its
  * bottom; below it the coming trips as cards, then glimpses of "O nas",
  * "Dlaczego z nami?" and the gallery, and who organises (`HomeSections`).
+ *
+ * The first screen fills the window and lies UNDER the header, whose menu
+ * stands on the photo in white (23.12.2026): `data-under-header` says so, the
+ * rest is in `globals.css`.
  *
  * Under the photo lies the brand: navy with the white logo drawn large —
  * what shows until the photo is in, and a calm frame while it loads. The
@@ -69,7 +70,8 @@ export const homePage: PageDefinition = {
     return (
       <main>
         <section
-          className={`relative isolate flex ${FIRST_SCREEN} flex-col justify-end overflow-hidden bg-accent text-white`}
+          data-under-header=""
+          className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-accent text-white [--focus:white]"
         >
           <div className="absolute inset-0 -z-10">
             <Image
@@ -82,49 +84,54 @@ export const homePage: PageDefinition = {
               className="absolute -top-[4%] -right-[12%] h-auto w-[min(95vw,1100px)] max-w-none rotate-[-6deg] opacity-[0.13]"
             />
             <CoverImage media={page?.heroImage} size="original" sizes="100vw" priority />
-            {/* Dark at the bottom, where the text is, so it reads on any photo. */}
-            <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/50 to-ink/15" />
+            {/* Dark behind the menu; `hero-text` below brings its own. */}
+            <div className="hero-scrim absolute inset-0" />
           </div>
-          <div className={`${WRAP} flex flex-col gap-6 pt-24 pb-10 sm:pb-14`}>
-            <h1 className="max-w-4xl text-[40px] leading-[1.02] sm:text-[64px] lg:text-[80px]">
-              {heading || accent ? (
-                <>
-                  {heading}
-                  {heading && accent && ' '}
-                  {accent && <span className="text-accent-light">{accent}</span>}
-                </>
-              ) : (
-                t.home.heading
+          <div className="hero-text">
+            <div className={`${WRAP} flex flex-col gap-6 pt-32 pb-10 sm:pt-44 sm:pb-14`}>
+              <h1 className="on-hero-large max-w-4xl text-[40px] leading-[1.02] sm:text-[64px] lg:text-[80px]">
+                {heading || accent ? (
+                  <>
+                    {heading}
+                    {heading && accent && ' '}
+                    {accent && <span className="text-accent-light">{accent}</span>}
+                  </>
+                ) : (
+                  t.home.heading
+                )}
+              </h1>
+              <p className="on-hero max-w-2xl text-lg text-on-ink sm:text-xl">{lead}</p>
+              <div className="flex flex-wrap gap-3.5">
+                <Link href={localePath(lang, TRIPS[lang])} className="btn-sky">
+                  {t.home.cta} →
+                </Link>
+                <Link href={localePath(lang, WHY_US[lang])} className="btn-outline on-hero">
+                  {t.nav.whyUs}
+                </Link>
+              </div>
+              {trips.length > 0 && (
+                <nav
+                  aria-label={t.home.nextDates}
+                  className="on-hero mt-6 border-t border-white/30 pt-5"
+                >
+                  <ul className="flex flex-col gap-4 sm:flex-row sm:gap-14">
+                    {trips.map((trip) => (
+                      <li key={trip.id}>
+                        <Link
+                          href={localePath(lang, tripPaths(trip.slug)[lang])}
+                          className="group flex flex-col gap-1"
+                        >
+                          <span className="eyebrow text-on-ink-muted">{trip.title}</span>
+                          <span className="font-display text-[22px] font-bold group-hover:text-accent-light sm:text-[26px]">
+                            {formatDateRangeShort(lang, trip.startDate, trip.endDate)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
               )}
-            </h1>
-            <p className="max-w-2xl text-lg text-on-ink sm:text-xl">{lead}</p>
-            <div className="flex flex-wrap gap-3.5">
-              <Link href={localePath(lang, TRIPS[lang])} className="btn-sky">
-                {t.home.cta} →
-              </Link>
-              <Link href={localePath(lang, WHY_US[lang])} className="btn-outline">
-                {t.nav.whyUs}
-              </Link>
             </div>
-            {trips.length > 0 && (
-              <nav aria-label={t.home.nextDates} className="mt-6 border-t border-white/30 pt-5">
-                <ul className="flex flex-col gap-4 sm:flex-row sm:gap-14">
-                  {trips.map((trip) => (
-                    <li key={trip.id}>
-                      <Link
-                        href={localePath(lang, tripPaths(trip.slug)[lang])}
-                        className="group flex flex-col gap-1"
-                      >
-                        <span className="eyebrow text-on-ink-muted">{trip.title}</span>
-                        <span className="font-display text-[22px] font-bold group-hover:text-accent-light sm:text-[26px]">
-                          {formatDateRangeShort(lang, trip.startDate, trip.endDate)}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
           </div>
         </section>
 

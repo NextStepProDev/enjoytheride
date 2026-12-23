@@ -66,7 +66,7 @@ export function HeaderNav({
               <Link
                 href={link.href}
                 aria-current={link.current ? 'page' : undefined}
-                className="inline-flex min-h-11 items-center px-3 text-base font-medium whitespace-nowrap xl:px-3.5 xl:text-[17px] hover:text-accent-dark aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)]"
+                className="inline-flex min-h-11 items-center px-3 text-base font-medium whitespace-nowrap xl:px-3.5 xl:text-[17px] hover:text-accent-dark aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)] on-photo:hover:text-accent-light"
               >
                 {link.label}
               </Link>

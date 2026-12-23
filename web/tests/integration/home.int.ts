@@ -99,6 +99,18 @@ test('home: with nothing written in a language the site name stands in', async (
   assert.ok(html.includes('Cycling camps and trips across Europe.'), 'no fallback line')
 })
 
+test('home: the first screen lies under the header, every other page keeps the bar', async () => {
+  const mark = /<section[^>]*data-under-header=""/
+  const home = await previewHtml('pl')
+  assert.match(home, mark, 'the photo no longer starts at the top of the window')
+  // The preview's banner is lifted above the header by this mark (globals.css).
+  assert.match(home, /<div[^>]*data-preview-banner=""/, 'the banner would lie under the menu')
+  for (const path of ['/wyjazdy', '/en/trips', '/faq', '/kontakt']) {
+    const html = await (await http(path)).text()
+    assert.ok(!mark.test(html), `${path}: its heading would lie under the menu`)
+  }
+})
+
 test('home: the next dates list published trips only', async () => {
   const soon = await makeTrip(true, {
     startDate: new Date(Date.now() + 1 * DAY).toISOString(),

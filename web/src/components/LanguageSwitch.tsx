@@ -19,7 +19,7 @@ export function LanguageSwitch({ target, label }: { target: Locale; label: strin
       href={translatedPath(pathname, target)}
       hrefLang={target}
       lang={target}
-      className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted hover:bg-surface hover:text-ink"
+      className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted hover:bg-surface hover:text-ink on-photo:text-white on-photo:hover:bg-white/15 on-photo:hover:text-white"
     >
       {label}
     </Link>

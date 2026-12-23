@@ -1,5 +1,14 @@
 @import 'tailwindcss';
 
+/* The home page's first screen lies UNDER the header: the photo starts at the
+   window's top edge and the menu stands on it in white, with no bar of its
+   own. The screen says so itself (`data-under-header`), so no script is
+   needed and every other page keeps the light bar. `under-header` is the
+   layout, `on-photo` the colours: with the phone menu open the header is the
+   light bar again, but the page must not jump. */
+@custom-variant under-header (body:has([data-under-header]) &);
+@custom-variant on-photo (body:has([data-under-header]):not(:has(header [aria-expanded='true'])) &);
+
 /*
  * Design tokens — the colours of Agata's logo (18.12.2026): sky #0BC0F5 and
  * navy #063989 on white, replacing the design's terracotta. The logo's own
@@ -101,7 +110,7 @@
   a:focus-visible,
   button:focus-visible,
   summary:focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--focus, var(--color-accent));
     outline-offset: 3px;
   }
 }
@@ -297,6 +306,84 @@
   .press-card {
     transition-duration: 0s !important;
   }
+}
+
+/* In the panel's preview the banner stands above the header: between the two
+   it would lie under the white menu. */
+body:has([data-under-header]):has(> [data-preview-banner]) {
+  display: flex;
+  flex-direction: column;
+}
+body:has([data-under-header]) > [data-preview-banner] {
+  order: -1;
+}
+
+/* The first screen's photo is darkened with ink in two places: behind the menu
+   (`.hero-scrim`) and behind the text (`.hero-text`); in between it keeps its
+   own light. Each is measured in rem from what it stands behind, never in % of
+   the screen: the text starts halfway down a tall window and right under the
+   menu in a low one, where a scrim hung on the height left the heading on the
+   bare photo (23.12.2026). The letters add a soft shadow of their own.
+
+   Together they hold on ANY photo Agata uploads: on a plain white one the menu
+   and the small text have at least 4.5:1, the heading 3:1 (large text) —
+   measured from the pixels, the token test cannot see a photo;
+   `contrast.test.ts` guards the ink. On a phone the text covers the whole
+   photo, so there the scrim is even. */
+.hero-scrim {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-ink) 62%, transparent),
+    color-mix(in srgb, var(--color-ink) 56%, transparent) 5.25rem
+  );
+}
+.hero-text {
+  position: relative;
+}
+.hero-text::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  background: linear-gradient(
+    to bottom,
+    transparent 4.75rem,
+    color-mix(in srgb, var(--color-ink) 27%, transparent) 8rem,
+    color-mix(in srgb, var(--color-ink) 27%, transparent) calc(100% - 19.75rem),
+    color-mix(in srgb, var(--color-ink) 73%, transparent)
+  );
+}
+@media (width >= 40rem) {
+  .hero-scrim {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-ink) 60%, transparent),
+      color-mix(in srgb, var(--color-ink) 52%, transparent) 3.75rem,
+      color-mix(in srgb, var(--color-ink) 18%, transparent) 8.125rem,
+      transparent 13.125rem
+    );
+  }
+  .hero-text::before {
+    top: -13.75rem;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--color-ink) 10%, transparent) 12.375rem,
+      color-mix(in srgb, var(--color-ink) 66%, transparent) 23.625rem,
+      color-mix(in srgb, var(--color-ink) 68%, transparent) 33.75rem,
+      color-mix(in srgb, var(--color-ink) 88%, transparent)
+    );
+  }
+}
+@utility on-hero {
+  text-shadow:
+    0 0 20px color-mix(in srgb, var(--color-ink) 60%, transparent),
+    0 0 6px color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+@utility on-hero-large {
+  text-shadow:
+    0 0 34px color-mix(in srgb, var(--color-ink) 65%, transparent),
+    0 0 14px color-mix(in srgb, var(--color-ink) 50%, transparent);
 }
 
 /* A band of colour across the whole screen, from inside the page's frame

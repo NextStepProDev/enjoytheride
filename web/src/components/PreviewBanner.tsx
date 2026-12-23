@@ -12,7 +12,7 @@ import { PAGE_FRAME } from './pageFrame'
 export function PreviewBanner({ lang, path }: { lang: Locale; path: string }) {
   const t = getDictionary(lang).preview
   return (
-    <div role="status" className="bg-ink text-bg">
+    <div role="status" data-preview-banner="" className="bg-ink text-bg">
       <div
         className={`${PAGE_FRAME} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3`}
       >

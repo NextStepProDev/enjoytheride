@@ -34,7 +34,8 @@ export function SiteHeader({ lang }: { lang: Locale }) {
   ).map(([paths, label]) => ({ href: localePath(lang, paths[lang]), label }))
 
   return (
-    <header className="relative z-10 border-b border-line bg-bg">
+    // `-mb`: its own height, h-20 plus the border — change one, change the other.
+    <header className="relative z-10 border-b border-line bg-bg under-header:-mb-[calc(5rem+1px)] on-photo:border-transparent on-photo:bg-transparent on-photo:text-white on-photo:on-hero on-photo:[--focus:white]">
       <div className={`${PAGE_FRAME} flex h-20 items-center gap-4`}>
         {/* The whole height of the bar and a margin to the right is the link:
             the logo's thin letters leave much empty space, and a pointer just
@@ -52,7 +53,7 @@ export function SiteHeader({ lang }: { lang: Locale }) {
             unoptimized
             priority
             draggable={false}
-            className="h-12 w-auto sm:h-14"
+            className="h-12 w-auto sm:h-14 on-photo:brightness-0 on-photo:invert"
           />
         </Link>
         <HeaderNav

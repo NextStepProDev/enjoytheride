@@ -72,3 +72,47 @@ test('contrast: sky is never a text colour on light — the reason it is decorat
   assert.ok(contrast(WHITE, color('sky')) < 4.5)
   assert.ok(contrast(color('sky'), color('bg')) < 4.5)
 })
+
+/**
+ * The first screen's photo is Agata's, so its text must read even on a white
+ * one. The ink behind it is tied to the TEXT, in rem: hung on the window's
+ * height (until 23.12.2026) it left the heading on the bare photo in a low
+ * window. Only the ink is counted here; the sky words need the letters' shadow
+ * too, and that is measured from the pixels (`CLAUDE.md`, "Design tokens").
+ */
+test('contrast: the ink behind the first screen’s text holds on a white photo', () => {
+  const page = readFileSync(join(process.cwd(), 'src/components/pages/HomePage.tsx'), 'utf8')
+  const paddings = /"hero-text">[^`]*`[^`]*\bpt-(\d+)[^`]*\bsm:pt-(\d+)/.exec(page)
+  const scrims = [...css.matchAll(/\.hero-text::before \{([^}]*)\}/g)].map((match) => match[1]!)
+  assert.ok(
+    paddings && scrims.length === 2,
+    'the text has a scrim of its own, for a phone and wide',
+  )
+  // On a phone this one lies over the photo's even scrim.
+  const even = Number(/\.hero-scrim \{[^}]* (\d+)%, transparent\) 5\.25rem/.exec(css)?.[1]) / 100
+
+  for (const [wide, scrim] of scrims.entries()) {
+    const text = Number(/top: -([\d.]+)rem/.exec(scrim)?.[1] ?? 0) + Number(paddings[wide + 1]) / 4
+    const lines = scrim.split('\n').filter((line) => /^\s*(transparent|color-mix)/.test(line))
+    for (const height of [40, 55, 70]) {
+      const stops = lines.map((line, i) => {
+        const [, fromEnd, rem] = /(?:- ([\d.]+)rem\)|([\d.]+)rem),?$/.exec(line) ?? []
+        assert.doesNotMatch(line, /\d%,?$/, 'a stop in % follows the height, not the text')
+        return {
+          ink: Number(/(\d+)%, transparent\)/.exec(line)?.[1] ?? 0) / 100,
+          at: fromEnd ? height - Number(fromEnd) : rem ? Number(rem) : i && height,
+        }
+      })
+      const next = stops.findIndex(({ at }) => at >= text)
+      const [a, b] = [stops[next - 1]!, stops[next]!]
+      const first = a.ink + ((b.ink - a.ink) * (text - a.at)) / (b.at - a.at)
+      const least = Math.min(first, ...stops.slice(next).map(({ ink }) => ink))
+      const ink = wide ? least : 1 - (1 - even) * (1 - least)
+      const channel = (at: number) =>
+        Math.round(255 - (255 - parseInt(color('ink').slice(at, at + 2), 16)) * ink)
+      const behind = [1, 3, 5].map((at) => channel(at).toString(16).padStart(2, '0')).join('')
+      const ratio = contrast(WHITE, `#${behind}`)
+      assert.ok(ratio >= 4.5, `${wide ? 'wide' : 'phone'}: ${ratio.toFixed(2)}:1`)
+    }
+  }
+})

@@ -37,11 +37,12 @@ colours of **Agata's logo** (sky and navy — "Design tokens" below); headings i
 Grotesque on 18.12.2026, after the reference sites the owner picked), text in
 Inter, small labels in JetBrains Mono. Done in code: tokens
 (`app/(frontend)/globals.css`), header with the phone menu, footer, trip card,
-list and page, home page (18.12.2026; the drone video replaces its photo
-mid-January; below the trips, glimpses of "O nas", "Dlaczego z nami?" and the
-gallery, and a trust strip — `components/pages/HomeSections.tsx`, each left
-out when its page is empty; the strip waits for the register number or a
-published guarantee, `lib/trustStrip.ts`), the two turned photos on "O nas" (18.12.2026). Still a
+list and page, home page (18.12.2026; its photo lies under the header since
+23.12.2026, the drone video replaces it mid-January; below the trips,
+glimpses of "O nas", "Dlaczego z nami?" and the gallery, and a trust strip —
+`components/pages/HomeSections.tsx`, each left out when its page is empty;
+the strip waits for the register number or a published guarantee,
+`lib/trustStrip.ts`), the two turned photos on "O nas" (18.12.2026). Still a
 placeholder: the other content pages' own layouts. The logo (18.12.2026) is
 in the header, the dark footer, the home page's first screen, emails, the
 panel, the contract PDF, the favicons and the link preview.
@@ -877,6 +878,28 @@ of the heading's longest line, and every heading its own, from a generator
 seeded with its text (`lib/handStroke.ts`). `HandLine` draws it in the
 measured pixels after hydration, so the passes stay that close at any
 width.
+
+**The home page's first screen lies UNDER the header** (23.12.2026; every
+other page keeps the light bar): the photo starts at the window's top edge,
+the menu stands on it in white and leaves with the page — nothing sticks,
+nothing shrinks on scroll (a photo that shrank was tried and dropped). The
+screen says so itself, `data-under-header` on its section, and two variants
+in `globals.css` do the rest without a script: `under-header:` is the layout
+(the header's negative margin = its own height, in rem like the header — in
+px a visitor's larger font left a light strip above the photo), `on-photo:`
+the colours, off while the phone menu is open. In the panel's preview the
+banner moves above the header. The ink over the photo is laid in two places,
+behind the menu (`.hero-scrim`) and behind the text (`.hero-text`), each in rem
+from what it stands behind, never in % of the screen: hung on the window's
+height it left the heading on the bare photo in a low window (1366×640). With
+the letters' soft shadow (`on-hero`, `on-hero-large`) it must hold on ANY
+photo, because Agata uploads it: on a plain white one the menu and the small
+text have at least 4.5:1, the heading 3:1 (large text). `contrast.test.ts`
+guards the ink; the whole was measured from the pixels, because a test cannot
+see a photo — so after a change to the scrim, the header or the text's place
+measure again, on a white photo, in low and tall windows from 360 to 2560 px,
+with a one-word heading and a three-line one. The focus ring is white there
+(`--focus`).
 
 **Press feedback** (19.12.2026, from abcwspinania): every link and button
 sinks to 96% under the finger and springs back — ONE unlayered rule at the

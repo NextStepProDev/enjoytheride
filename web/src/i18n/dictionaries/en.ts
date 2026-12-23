@@ -102,7 +102,6 @@ const en: Dictionary = {
     errors: {
       required: 'This field is required.',
       tooLong: 'Too long.',
-      link: 'Enter just the name or place here, without web or e-mail addresses.',
       tooShort: 'Please write a little more — a sentence at least.',
       email: 'Enter an email address, e.g. name@example.com.',
       phone: 'Enter a phone number, e.g. +48 600 100 200.',
@@ -238,7 +237,7 @@ const en: Dictionary = {
     errors: {
       required: 'This field is required.',
       tooLong: 'Too long.',
-      link: 'Enter just the name or place here, without web or e-mail addresses.',
+      link: 'Enter just the name here, without web or e-mail addresses.',
       email: 'Enter an email address, e.g. name@example.com.',
       phone: 'Enter a phone number, e.g. +44 7700 900123.',
       birthDate: 'Enter a real date of birth.',

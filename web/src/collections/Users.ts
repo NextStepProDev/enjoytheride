@@ -2,13 +2,24 @@ import { ValidationError, type CollectionConfig } from 'payload'
 
 import { isAdmin } from '../lib/access'
 import { publicUrl } from '../lib/email/links'
-import { panelAccountChangedEmail } from '../lib/email/templates'
+import { panelAccountChangedEmail, panelResetEmail } from '../lib/email/templates'
 
 /**
  * The shortest panel password. Payload's own minimum is 3 characters, and one
  * account holds every participant's personal data (audit, 22.12.2026).
  */
 export const PANEL_PASSWORD_MIN = 12
+
+/** Throws for a password that is there and too short; an absent one means "no change". */
+function refuseShortPassword(password: unknown) {
+  if (typeof password !== 'string' || !password || password.length >= PANEL_PASSWORD_MIN) return
+  throw new ValidationError({
+    collection: 'users',
+    errors: [
+      { path: 'password', message: `Hasło musi mieć co najmniej ${PANEL_PASSWORD_MIN} znaków.` },
+    ],
+  })
+}
 
 /** `req.context` key: this account's password is being changed in this update. */
 const passwordChangedKey = (id: number | string) => `panelPasswordChanged:${id}`
@@ -35,6 +46,15 @@ export const Users: CollectionConfig = {
       sameSite: 'Lax',
       secure: process.env.NODE_ENV === 'production',
     },
+    // Our own email, linking from `PUBLIC_URL`: Payload's default takes the
+    // address from the request and leaves it out when it is not on the CSRF
+    // list — a bare `/admin/reset/…` no mail client can open (abcwspinania,
+    // 21.12.2026).
+    forgotPassword: {
+      generateEmailSubject: () => panelResetEmail('').subject,
+      generateEmailHTML: ({ token } = {}) =>
+        panelResetEmail(`${publicUrl()}/admin/reset/${token ?? ''}`).html,
+    },
   },
   // The very first account is created on the panel's first-user screen:
   // Payload registers it with access checks skipped.
@@ -46,27 +66,23 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
-    // Payload checks no strength of its own; the plain password is in the data
-    // only here, before it is hashed.
+    // Payload's own minimum is 3 characters. Two hooks, because there are two
+    // ways to set a password: a save in the panel (the plain password is in the
+    // data only here, before it is hashed) and the emailed reset link, whose
+    // `beforeValidate` gets the account WITHOUT the new password — the limit
+    // did not hold there until 23.12.2026.
     beforeValidate: [
       ({ data }) => {
-        const password = data?.password
-        if (
-          typeof password === 'string' &&
-          password.length > 0 &&
-          password.length < PANEL_PASSWORD_MIN
-        ) {
-          throw new ValidationError({
-            collection: 'users',
-            errors: [
-              {
-                path: 'password',
-                message: `Hasło musi mieć co najmniej ${PANEL_PASSWORD_MIN} znaków.`,
-              },
-            ],
-          })
-        }
+        refuseShortPassword(data?.password)
         return data
+      },
+    ],
+    beforeOperation: [
+      ({ args, operation }) => {
+        if (operation === 'resetPassword') {
+          refuseShortPassword((args as { data?: { password?: unknown } }).data?.password)
+        }
+        return args
       },
     ],
     // The owner is emailed after a change of password or address (from

@@ -106,7 +106,6 @@ const pl = {
     errors: {
       required: 'To pole jest wymagane.',
       tooLong: 'Za długie.',
-      link: 'Tu wpisz samo imię, nazwisko lub miejscowość — bez adresów stron i e-maili.',
       tooShort: 'Napisz trochę więcej — choć jedno zdanie.',
       email: 'Wpisz adres e-mail, np. imie@example.com.',
       phone: 'Wpisz numer telefonu, np. +48 600 100 200.',
@@ -283,7 +282,7 @@ const pl = {
     errors: {
       required: 'To pole jest wymagane.',
       tooLong: 'Za długie.',
-      link: 'Tu wpisz samo imię, nazwisko lub miejscowość — bez adresów stron i e-maili.',
+      link: 'Tu wpisz samo imię lub nazwisko — bez adresów stron i e-maili.',
       email: 'Wpisz adres e-mail, np. imie@example.com.',
       phone: 'Wpisz numer telefonu, np. +48 600 100 200.',
       birthDate: 'Wpisz prawdziwą datę urodzenia.',

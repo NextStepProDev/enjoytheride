@@ -308,3 +308,19 @@ test('contact: the nightly sweep deletes messages after 12 months, not before', 
     [fresh.id],
   )
 })
+
+test('contact: over the daily email cap the message is kept, only the email is left out', async () => {
+  const address = email('contact-over-cap')
+  const message = await saveContactMessage(payload, {
+    check: checkContact(
+      (name) =>
+        ({ name: 'Ala', email: address, message: 'Czy są jeszcze miejsca?', consent: 'on' })[name],
+    ),
+    locale: 'pl',
+    consentText: 'x',
+  })
+  const before = outbox.length
+  await notifyOwnerOfMessage(payload, message, false)
+  assert.equal(outbox.length, before, 'an email went out over the cap')
+  assert.match((await messagesFrom(address))[0]?.emailIssue ?? '', /dzienny limit/i)
+})

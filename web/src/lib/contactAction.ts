@@ -67,8 +67,6 @@ export async function sendContactMessage(
     return { status: 'error', problem: null, errors: check.errors, values: kept() }
   }
   if (!(await contactAllowed())) return fail('tooManyAttempts')
-  // The message emails Agata, and the same site-wide daily cap covers it.
-  if (!visitorMailAllowed()) return fail('tooManyAttempts')
 
   try {
     const payload = await getPayload({ config })
@@ -80,7 +78,9 @@ export async function sendContactMessage(
       locale,
       consentText: contactConsentForStorage(locale, siteConfig.company),
     })
-    await notifyOwnerOfMessage(payload, message)
+    // Over the site-wide daily cap only the EMAIL is left out: the message is
+    // in the panel, with a note. Refusing it would let a flood silence everyone.
+    await notifyOwnerOfMessage(payload, message, visitorMailAllowed())
     return { status: 'sent', email: check.values.email }
   } catch (error) {
     // Never the error's text to the visitor — it can hold a piece of a query.

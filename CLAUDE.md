@@ -463,6 +463,10 @@ Carried over from `abcwspinania` (its rule number in brackets):
     email the old and new address after a password or address change (Payload
     does not ask for the current password). Covered by
     `tests/integration/panelAccount.int.ts`.
+    Panel passwords have at least 12 characters (`PANEL_PASSWORD_MIN`), checked in
+    TWO hooks: `beforeValidate` for the panel, `beforeOperation` for the emailed
+    reset link, where Payload shows `beforeValidate` no password. The reset
+    email is ours, with the address from `PUBLIC_URL`.
 32. **Money in whole PLN** — `price` and `deposit` are integers in złoty,
     validated in `lib/tripFields.ts` (no grosze; deposit ≤ price). A Stripe
     Checkout (stage 5) multiplies by 100 itself. Prices are per person.
@@ -981,11 +985,17 @@ Screenshots for a look: headless Chrome's window is at least 500 px wide, so
   skips nginx's zone: **every server action that sends email calls
   `actionAllowed()` (`lib/actionLimit.ts`) first** and on false answers with
   the dictionary's `forms.tooManyAttempts`.
-  Two budgets sit on top (22.12.2026, audit): the newsletter's own sign-up
-  budget (`subscribeAllowed`, 3 per address) and ONE site-wide daily cap for
-  every email to a visitor — newsletter confirmations and contact messages
-  (`visitorMailAllowed`, 80 a day). Bookings are not under the daily cap: they
-  must go out. IPv6 visitors count by their /64 (`limitKey`, nginx `$rate_key`).
+  Two budgets sit on top (audit, 22.12.2026): the newsletter form's own
+  (`subscribeAllowed`, 3 per address) and ONE site-wide daily cap for mail a
+  stranger can trigger without booking (`visitorMailAllowed`, 80 a day:
+  newsletter confirmations, contact notices). Bookings are not under it. Over
+  the cap a contact message is SAVED and only its email left out, with a note on
+  the message: refusing would let a flood silence everyone. IPv6 visitors count
+  by their /64 (`limitKey`, nginx `$rate_key`).
+- **Only the participant's first and last name refuse web and e-mail addresses**
+  (`NAMES_IN_EMAIL`, `lib/bookingForm.ts`): the name goes into an email to a
+  typed address. Other fields reach Agata alone, and "Allegro.pl Sp. z o.o." is
+  a company.
 
 ---
 

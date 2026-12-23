@@ -1030,7 +1030,10 @@ Screenshots for a look: headless Chrome's window is at least 500 px wide, so
   site. It checks nginx, the certificate, the app and the database; it does not
   check the Cloudflare hop (look at the site from outside after a deploy). The
   same wall will meet Stripe's webhook (stage 5): plan for it then.
-- **`nginx.conf` is mounted** — Deploy runs `nginx -t` and `nginx -s reload`.
+- **`nginx.conf` is mounted** — Deploy runs `nginx -t` and `nginx -s reload`,
+  then looks for a new worker process. nginx refuses some changes on the fly
+  (another key of a `limit_req` zone) and keeps the old rules without a word to
+  the deploy (22.12.2026); then Deploy restarts nginx.
 - Commits and PRs in English, squash merge, a branch per change.
 
 ## Local verification

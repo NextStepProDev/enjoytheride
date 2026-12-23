@@ -168,6 +168,13 @@ visitor never sees `/pl` — `src/proxy.ts` rewrites unprefixed addresses to
   headers, marker included, and a blanket "marked, skip" gave a 404 on every
   Polish address after the newsletter's confirm and unsubscribe buttons
   (found 20.12.2026; English addresses carry a prefix and were fine).
+- **⚠️ Next must not guess a page from its address**
+  (`experimental.optimisticRouting: false` in `next.config.ts`, 23.12.2026,
+  Next 16.5.3): a Polish address has no prefix, so an English page took
+  `/wyjazdy` for `/[lang]` and requested it in an endless loop — `/en/trips`,
+  `/en/why-us`, `/en/faq` and `/en/about`, for as long as they stayed open.
+  No test sees it (the loop is in the browser): **after every Next bump** open
+  `/en/trips` with the network tab — about 50 requests, then silence.
 - **`dynamicParams = false` is NOT used on `[lang]`**: the image build strips
   pages baked without a database (rule 2 below), and with `false` Next answers
   404 for a stripped page instead of rendering it.

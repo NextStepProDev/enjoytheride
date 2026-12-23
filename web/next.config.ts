@@ -46,6 +46,14 @@ const CSP = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  // Next guesses a page's structure from its address. Polish addresses carry no
+  // language prefix, so from /en it took `/wyjazdy` for the home page of a
+  // language called "wyjazdy", got a 404 for that and asked again at once,
+  // without end: four English pages (trips, why us, FAQ, about) kept
+  // requesting their Polish pair for as long as they stayed open (found
+  // 23.12.2026, Next 16.5.3). On every Next upgrade: open /en/trips with the
+  // network tab — some 50 requests, then silence.
+  experimental: { optimisticRouting: false },
   async headers() {
     return [
       { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: STATIC_MEDIA_CACHE }] },

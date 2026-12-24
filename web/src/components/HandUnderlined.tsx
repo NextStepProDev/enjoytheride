@@ -32,7 +32,14 @@ export function HandUnderlined({ text }: { text: string }) {
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(node.parentElement ?? node)
-    return () => observer.disconnect()
+    // The heading's face can arrive after the first measure. In a heading of
+    // several lines it moves the breaks without resizing any box, so the
+    // observer stays silent and the line was too short (24.12.2026).
+    document.fonts.addEventListener('loadingdone', measure)
+    return () => {
+      observer.disconnect()
+      document.fonts.removeEventListener('loadingdone', measure)
+    }
   }, [text])
 
   return (

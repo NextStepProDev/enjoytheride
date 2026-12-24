@@ -75,40 +75,61 @@ const INVOICE_REQUIRED = [
 ] as const
 
 /**
- * Country calling codes the phone's list offers — the countries Agata's
- * trips and guests come from, plus the usual neighbours. A number typed with
- * its own "+" ignores the list, so a country missing here is never a
- * dead end.
+ * Country calling codes the phone's list offers: Poland first, then Europe,
+ * the US with Canada and Australia, by code. A number typed with its own "+"
+ * or "00" ignores the list, and the hint under the field says so — a country
+ * missing here is never a dead end. One row per prefix: the list picks its
+ * choice by the value.
  */
 export const PHONE_PREFIXES = [
   { code: 'PL', dial: '+48' },
-  { code: 'DE', dial: '+49' },
-  { code: 'CZ', dial: '+420' },
-  { code: 'SK', dial: '+421' },
+  { code: 'AD', dial: '+376' },
+  { code: 'AL', dial: '+355' },
   { code: 'AT', dial: '+43' },
-  { code: 'CH', dial: '+41' },
-  { code: 'GB', dial: '+44' },
-  { code: 'IE', dial: '+353' },
-  { code: 'FR', dial: '+33' },
-  { code: 'IT', dial: '+39' },
-  { code: 'ES', dial: '+34' },
-  { code: 'PT', dial: '+351' },
-  { code: 'NL', dial: '+31' },
+  { code: 'AU', dial: '+61' },
+  { code: 'BA', dial: '+387' },
   { code: 'BE', dial: '+32' },
+  { code: 'BG', dial: '+359' },
+  { code: 'BY', dial: '+375' },
+  { code: 'CH', dial: '+41' },
+  { code: 'CY', dial: '+357' },
+  { code: 'CZ', dial: '+420' },
+  { code: 'DE', dial: '+49' },
   { code: 'DK', dial: '+45' },
-  { code: 'SE', dial: '+46' },
-  { code: 'NO', dial: '+47' },
-  { code: 'FI', dial: '+358' },
-  { code: 'LT', dial: '+370' },
-  { code: 'LV', dial: '+371' },
   { code: 'EE', dial: '+372' },
-  { code: 'HU', dial: '+36' },
-  { code: 'RO', dial: '+40' },
-  { code: 'HR', dial: '+385' },
-  { code: 'SI', dial: '+386' },
+  { code: 'ES', dial: '+34' },
+  { code: 'FI', dial: '+358' },
+  { code: 'FR', dial: '+33' },
+  { code: 'GB', dial: '+44' },
   { code: 'GR', dial: '+30' },
+  { code: 'HR', dial: '+385' },
+  { code: 'HU', dial: '+36' },
+  { code: 'IE', dial: '+353' },
+  { code: 'IS', dial: '+354' },
+  { code: 'IT', dial: '+39' },
+  { code: 'LI', dial: '+423' },
+  { code: 'LT', dial: '+370' },
+  { code: 'LU', dial: '+352' },
+  { code: 'LV', dial: '+371' },
+  { code: 'MC', dial: '+377' },
+  { code: 'MD', dial: '+373' },
+  { code: 'ME', dial: '+382' },
+  { code: 'MK', dial: '+389' },
+  { code: 'MT', dial: '+356' },
+  { code: 'NL', dial: '+31' },
+  { code: 'NO', dial: '+47' },
+  { code: 'PT', dial: '+351' },
+  { code: 'RO', dial: '+40' },
+  { code: 'RS', dial: '+381' },
+  { code: 'RU', dial: '+7' },
+  { code: 'SE', dial: '+46' },
+  { code: 'SI', dial: '+386' },
+  { code: 'SK', dial: '+421' },
+  { code: 'SM', dial: '+378' },
+  { code: 'TR', dial: '+90' },
   { code: 'UA', dial: '+380' },
-  { code: 'US', dial: '+1' },
+  { code: 'US/CA', dial: '+1' },
+  { code: 'XK', dial: '+383' },
 ] as const
 
 export const DEFAULT_PHONE_PREFIX = '+48'
@@ -206,10 +227,10 @@ export function looksLikePhone(value: string): boolean {
 /**
  * What the phone field is stored as: the prefix and the number in one string,
  * as the panel, the contract and the export show it. A number typed with its
- * own "+" stands alone (the list is then ignored).
+ * own "+", or "00" for it, stands alone (the list is then ignored).
  */
 export function combinePhone(prefix: string, number: string): string {
-  const typed = number.trim()
+  const typed = number.trim().replace(/^00\s*/, '+')
   if (!typed || typed.startsWith('+')) return typed
   return prefix ? `${prefix} ${typed}` : typed
 }

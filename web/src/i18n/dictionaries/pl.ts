@@ -271,10 +271,11 @@ const pl = {
       other: 'Skądinąd',
     },
     hints: {
+      phone: 'Nie ma Twojego kraju na liście? Wpisz cały numer z plusem.',
       birthDate: 'Wyjazdy są dla osób pełnoletnich. Wpisz cyframi, np. 14 / 3 / 1990.',
       companion: 'Np. imię i nazwisko osoby, z którą chcesz mieszkać w pokoju.',
       message:
-        'Np. dieta wegetariańska, wypożyczenie roweru, pytania. Bez informacji o zdrowiu — jeśli będą potrzebne, ustalimy je osobno.',
+        'Np. dieta wegetariańska, pytania. Bez informacji o zdrowiu — jeśli będą potrzebne, ustalimy je osobno.',
     },
     termsBefore: 'Akceptuję ',
     termsLink: 'Ogólne Warunki Uczestnictwa',

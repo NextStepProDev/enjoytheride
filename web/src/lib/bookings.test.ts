@@ -7,6 +7,7 @@ import {
   checkBooking,
   birthDateForStorage,
   combinePhone,
+  PHONE_PREFIXES,
   composeBirthDate,
   parseDay,
 } from '@/lib/bookingForm'
@@ -131,6 +132,10 @@ test('the phone is the list\'s prefix and the number — one string, a typed "+"
   assert.equal(combinePhone('+48', '600 100 200'), '+48 600 100 200')
   assert.equal(combinePhone('+48', '+44 7700 900123'), '+44 7700 900123', 'its own prefix')
   assert.equal(combinePhone('', '600100200'), '600100200', 'no prefix chosen')
+  // "00" is the same as "+": it was stored as "+48 0048 …", or refused as too long.
+  assert.equal(combinePhone('+48', '0048 600 100 200'), '+48 600 100 200')
+  assert.equal(combinePhone('+48', '00 49 1512 3456789'), '+49 1512 3456789')
+  assert.equal(check({ phone: '0049 1512 3456789' }).errors.phone, undefined)
   // A prefix off the list (a tampered form) counts as none — the number is judged alone.
   const off = check({ phonePrefix: '+999', phone: '600 100 200' })
   assert.equal(off.values.phonePrefix, '')
@@ -316,4 +321,17 @@ test('newsletter consent: its own clause and version, the policy link words in b
     // Not the booking's acknowledgement: a separate, marketing consent.
     assert.notEqual(text, bookingConsentText(lang, company))
   }
+})
+
+test('the phone list: Poland first, the rest by code, each prefix once', () => {
+  const [first, ...rest] = PHONE_PREFIXES.map(({ code }) => code)
+  assert.equal(first, 'PL')
+  assert.deepEqual(rest, [...rest].sort())
+  // A list picks its choice by value: two rows with "+1" could not both be kept.
+  const dials = PHONE_PREFIXES.map(({ dial }) => dial)
+  assert.equal(new Set(dials).size, dials.length)
+  assert.deepEqual(
+    dials.filter((dial) => !/^\+[1-9]\d{0,2}$/.test(dial)),
+    [],
+  )
 })

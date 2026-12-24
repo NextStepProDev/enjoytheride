@@ -226,10 +226,11 @@ const en: Dictionary = {
       other: 'Somewhere else',
     },
     hints: {
+      phone: 'Country not on the list? Type the whole number with a plus.',
       birthDate: 'Our trips are for adults. Enter it in digits, e.g. 14 / 3 / 1990.',
       companion: 'E.g. the name of the person you would like to share a room with.',
       message:
-        'E.g. a vegetarian diet, bike hire, questions. No health information, please — if it is needed, we will arrange it separately.',
+        'E.g. a vegetarian diet, questions. No health information, please — if it is needed, we will arrange it separately.',
     },
     termsBefore: 'I accept the ',
     termsLink: 'Terms of Participation',

@@ -16,6 +16,7 @@ import {
   normalizeEmail,
   type BookingStatus,
 } from '@/lib/bookings'
+import { extraLabel, offeredExtras } from '@/lib/extras'
 import { startOfPolishDay } from '@/lib/polishDay'
 import type { Booking, Trip } from '@/payload-types'
 
@@ -93,6 +94,42 @@ export async function takenPlaces(
   return totalDocs
 }
 
+/**
+ * The ticked extras as the booking keeps them, priced from the TRIP as it is
+ * now — never from the browser. `name` and `option` in Polish, for the panel
+ * and the contract; `label` as the participant read it.
+ */
+async function bookedExtras(
+  payload: Payload,
+  trip: Trip,
+  chosen: BookingValues['extras'],
+  req: Partial<PayloadRequest>,
+) {
+  const picked = offeredExtras(trip).flatMap((extra) => {
+    const one = chosen.find(({ id }) => id === extra.id)
+    return one ? [{ ...extra, option: extra.options.find(({ id }) => id === one.option) }] : []
+  })
+  if (picked.length === 0) return []
+  const { docs } = await payload.find({
+    collection: 'extras',
+    where: { id: { in: picked.map(({ id }) => id) } },
+    limit: picked.length,
+    depth: 0,
+    locale: 'pl',
+    req,
+    overrideAccess: true,
+  })
+  return picked.map(({ id, name, price, option }) => {
+    const polish = docs.find((doc) => doc.id === id)
+    return {
+      name: polish?.name || name,
+      option: polish?.options?.find((one) => one.id === option?.id)?.label || option?.label || null,
+      price,
+      label: extraLabel(name, option?.label),
+    }
+  })
+}
+
 export async function createBooking(payload: Payload, input: BookingInput): Promise<BookingResult> {
   // Normalised HERE, not only by the form: the duplicate check compares
   // exactly, and the collection's hook lowercases only on save — too late.
@@ -108,7 +145,7 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
       .findByID({
         collection: 'trips',
         id: input.tripId,
-        depth: 0,
+        depth: 1, // the extras with their names and prices
         joins: false,
         locale: input.locale,
         fallbackLocale: false,
@@ -154,6 +191,7 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
     )
 
     const { values } = input
+    const extras = await bookedExtras(payload, trip, values.extras, req)
     const booking = await payload.create({
       collection: 'bookings',
       data: {
@@ -182,7 +220,8 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
         source: values.source || null,
         message: values.message || null,
         locale: input.locale,
-        price: trip.price,
+        extras,
+        price: extras.reduce((sum, extra) => sum + extra.price, trip.price),
         deposit: trip.deposit ?? 0,
         consentText: input.consentText,
         consentDate: new Date().toISOString(),

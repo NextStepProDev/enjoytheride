@@ -3,6 +3,7 @@ import { test } from 'node:test'
 
 import { escapeHtml, renderEmail } from '@/lib/email/layout'
 import {
+  bookingNoticeEmail,
   bookingReceivedEmail,
   contactNoticeEmail,
   panelAccountChangedEmail,
@@ -80,6 +81,7 @@ const booking = {
   startDate: '2027-06-20T12:00:00Z',
   endDate: '2027-06-27T12:00:00Z',
   price: 6490,
+  extras: [],
   deposit: 1500,
   waitlist: false,
 }
@@ -95,6 +97,20 @@ test('the booking email says place or waiting list, in the participant’s langu
   const english = bookingReceivedEmail({ ...booking, lang: 'en', deposit: 0 })
   assert.match(english.subject, /^Booking received: Dolomity/)
   assert.doesNotMatch(english.text, /Deposit/, 'no deposit row without a deposit')
+})
+
+test('the booking emails list the extras, and say the price holds them', () => {
+  const withExtras = { ...booking, price: 7390, extras: ['Rower: M — 600 zł', 'Pokój — 300 zł'] }
+  const { text, html } = bookingReceivedEmail(withExtras)
+  assert.match(text, /Dodatki: Rower: M — 600 zł\nPokój — 300 zł\nCena z dodatkami: 7\s390\szł/)
+  assert.match(html, /Rower: M — 600 zł<br>/)
+  assert.doesNotMatch(bookingReceivedEmail(booking).text, /[Dd]odatk/, 'extras nobody chose')
+  assert.match(bookingReceivedEmail({ ...withExtras, lang: 'en' }).text, /Price with extras: PLN/)
+  const person = { email: '', phone: '', birthDate: '', address: '', panelUrl: '' }
+  assert.match(
+    bookingNoticeEmail({ ...withExtras, ...person }).text,
+    /Dodatki: Rower: M — 600 zł\nPokój — 300 zł\nCena z dodatkami: 7\s390\szł/,
+  )
 })
 
 test('every email is headed by the logo from our own site, its alt the brand', () => {

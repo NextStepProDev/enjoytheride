@@ -8,18 +8,27 @@
  * one number and the contract another.
  *
  * Each function returns `true` or the Polish message the panel shows under
- * the field. Empty values pass: `required` decides whether a field may be
- * empty, and drafts skip it on purpose.
+ * the field. ⚠️ A field's own `validate` REPLACES Payload's, the check of
+ * `required` included: a trip could be published without a price (found
+ * 24.12.2026). So a check used on a required field takes the field's settings
+ * and refuses an empty value itself; saving a draft runs none of them.
  */
 
 type Validation = true | string
+
+/** What Payload passes next to the value — only what is read here. */
+interface FieldSettings {
+  required?: boolean
+}
+
+export const REQUIRED = 'To pole jest wymagane.'
 
 function isEmpty(value: unknown): boolean {
   return value === null || value === undefined || value === ''
 }
 
-export function validateWholeAmount(value: unknown): Validation {
-  if (isEmpty(value)) return true
+export function validateWholeAmount(value: unknown, field: FieldSettings = {}): Validation {
+  if (isEmpty(value)) return field.required ? REQUIRED : true
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
     return 'Pełne złote, bez groszy — liczba całkowita, zero lub więcej.'
   }
@@ -35,8 +44,8 @@ export function validateDeposit(value: unknown, price: unknown): Validation {
   return true
 }
 
-export function validatePlaces(value: unknown): Validation {
-  if (isEmpty(value)) return true
+export function validatePlaces(value: unknown, field: FieldSettings = {}): Validation {
+  if (isEmpty(value)) return field.required ? REQUIRED : true
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
     return 'Liczba miejsc to liczba całkowita, co najmniej 1.'
   }

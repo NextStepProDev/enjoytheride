@@ -50,6 +50,7 @@ const data: ContractData = {
     url: 'https://enjoy-the-ride.eu/wyjazdy/istria',
   },
   price: 4990,
+  extras: [],
   deposit: 1000,
   bookedAt: '2027-01-15T10:00:00.000Z',
   termsVersion: 'wersja 3 z 10.01.2027',
@@ -77,6 +78,15 @@ test('contract: the parties, the trip and the money come from the booking', () =
   assert.match(all, /Zaliczka: 1 000 zł.*Pozostała kwota: 3 990 zł/)
   assert.match(all, /Warunki Uczestnictwa w wersji: wersja 3 z 10\.01\.2027/)
   assert.equal(contractBlocks(data)[1]?.kind, 'draft')
+})
+
+test('contract: the extras are named in the price, and only when there are some', () => {
+  const extras = ['Rower: M — 600 zł', 'Odbiór z lotniska — bez dopłaty']
+  assert.match(
+    text({ ...data, price: 5590, extras }).replace(/\u00A0/g, ' '),
+    /Uczestnika: 5 590 zł, w tym dodatki wybrane przez Uczestnika: Rower: M — 600 zł; Odbiór z lotniska — bez dopłaty\./,
+  )
+  assert.doesNotMatch(text(data), /dodatki/)
 })
 
 test('contract: what is missing is a visible blank, never an empty phrase', () => {

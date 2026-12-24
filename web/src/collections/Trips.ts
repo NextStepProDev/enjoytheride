@@ -5,6 +5,7 @@ import { tripPreviewUrl } from '../lib/previewPaths'
 import { exportTripHandler } from '../lib/tripExport'
 import { announceFreedPlace } from '../lib/waitlistNotice'
 import {
+  REQUIRED,
   validateDeposit,
   validatePlaces,
   validateWholeAmount,
@@ -163,7 +164,8 @@ export const Trips: CollectionConfig = {
           required: true,
           admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd.MM.yyyy' } },
           validate: (value: unknown, { siblingData }: { siblingData: { startDate?: unknown } }) => {
-            if (!value || !siblingData.startDate) return true
+            if (!value) return REQUIRED
+            if (!siblingData.startDate) return true
             return new Date(String(value)) >= new Date(String(siblingData.startDate))
               ? true
               : 'Koniec nie może być przed początkiem.'
@@ -291,6 +293,46 @@ export const Trips: CollectionConfig = {
               label: 'Poza ceną',
               localized: true,
               admin: { description: 'Jedna pozycja w linii, np. „Przelot”.' },
+            },
+          ],
+        },
+        {
+          label: 'Dodatki',
+          description:
+            'Co uczestnik może dobrać przy zapisie. Cena dodatku dolicza się do ceny wyjazdu; zaliczka się nie zmienia.',
+          fields: [
+            {
+              name: 'extras',
+              type: 'array',
+              label: 'Dodatki do tego wyjazdu',
+              labels: { singular: 'Dodatek', plural: 'Dodatki' },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'extra',
+                      type: 'relationship',
+                      relationTo: 'extras',
+                      label: 'Dodatek',
+                      required: true,
+                      admin: { width: '60%' },
+                    },
+                    {
+                      name: 'price',
+                      type: 'number',
+                      label: 'Cena na tym wyjeździe (zł)',
+                      min: 0,
+                      validate: validateWholeAmount,
+                      admin: {
+                        width: '40%',
+                        step: 1,
+                        description: 'Puste = cena z listy dodatków.',
+                      },
+                    },
+                  ],
+                },
+              ],
             },
           ],
         },

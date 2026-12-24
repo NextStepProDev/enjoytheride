@@ -1,5 +1,6 @@
 import { isValidNip } from '@/lib/companyFields'
 import { normalizeEmail, parseBookingSource, type BookingSource } from '@/lib/bookings'
+import { lacksOption, readExtras, type ChosenExtra, type OfferedExtra } from '@/lib/extras'
 
 /**
  * The booking form's fields and their check — pure, so `node --test` covers
@@ -153,6 +154,7 @@ export type FieldError =
   | 'consent'
   | 'terms'
   | 'sfi'
+  | 'option'
 
 /**
  * `source` — "Skąd o nas wiesz?", a list, not a text: an answer off the list
@@ -163,11 +165,13 @@ export type BookingValues = Record<TextField, string> & {
   /** Voluntary consents — kept so a refused form shows the boxes as they were. */
   image: boolean
   marketing: boolean
+  /** What was ticked of the trip's extras (`lib/extras.ts`). */
+  extras: ChosenExtra[]
 }
 
 export interface BookingCheck {
   values: BookingValues
-  errors: Partial<Record<TextField | 'consent' | 'terms' | 'sfi', FieldError>>
+  errors: Partial<Record<TextField | 'consent' | 'terms' | 'sfi' | 'extras', FieldError>>
 }
 
 /** Adults only (decided 18.12.2026) — 18 on the trip's FIRST day. */
@@ -265,6 +269,7 @@ export function checkBooking(
   tripStartDay: string,
   withTerms: boolean,
   withSfi = false,
+  offered: readonly OfferedExtra[] = [],
 ): BookingCheck {
   const values = Object.fromEntries(
     TEXT_FIELDS.map((name) => {
@@ -281,6 +286,7 @@ export function checkBooking(
   values.source = parseBookingSource(read('source'))
   values.image = read('image') === 'on'
   values.marketing = read('marketing') === 'on'
+  values.extras = readExtras(read, offered)
   if (!PHONE_PREFIXES.some((p) => p.dial === values.phonePrefix)) values.phonePrefix = ''
   values.discountCode = values.discountCode.toUpperCase()
 
@@ -328,6 +334,8 @@ export function checkBooking(
     if (age === null || age < 0 || age > 110) errors.birthDate = 'birthDate'
     else if (age < MIN_AGE) errors.birthDate = 'adult'
   }
+
+  if (offered.some((extra) => lacksOption(extra, values.extras))) errors.extras = 'option'
 
   if (read('consent') !== 'on') errors.consent = 'consent'
   if (withTerms && read('terms') !== 'on') errors.terms = 'terms'

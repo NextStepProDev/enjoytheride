@@ -20,6 +20,7 @@ import {
   getTermsInForce,
   getTripBySlug,
 } from '@/lib/content'
+import { offeredExtras, offerKey } from '@/lib/extras'
 import { hasText } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
 import {
@@ -108,7 +109,13 @@ export function bookingRoute(only: Locale) {
                     consentText={bookingConsentText(lang, siteConfig.company)}
                     imageConsentText={imageConsentText(lang, siteConfig.company)}
                     marketingConsentText={newsletterConsentText(lang, siteConfig.company)}
-                    price={formatPrice(lang, trip.price)}
+                    lang={lang}
+                    price={trip.price}
+                    extras={offeredExtras(trip).map((extra) => ({
+                      ...extra,
+                      charge: extra.price ? `+ ${formatPrice(lang, extra.price)}` : t.trips.free,
+                    }))}
+                    offer={offerKey(trip, offeredExtras(trip))}
                     deposit={trip.deposit ? formatPrice(lang, trip.deposit) : null}
                     privacyLink={{
                       words: PRIVACY_LINK_TEXT[lang],

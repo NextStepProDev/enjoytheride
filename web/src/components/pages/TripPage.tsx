@@ -15,6 +15,7 @@ import { RichText } from '@/components/RichText'
 import { bookingHref } from '@/components/pages/BookingPage'
 import { contactHref } from '@/lib/contactForm'
 import { getTripBySlug } from '@/lib/content'
+import { offeredExtras } from '@/lib/extras'
 import { photoHref, tileDomId } from '@/lib/gallery'
 import { isPreviewRequest } from '@/lib/preview'
 import { tripPreviewTarget } from '@/lib/previewPaths'
@@ -151,6 +152,7 @@ function TripContent({ trip, lang, query }: { trip: Trip; lang: Locale; query: Q
   const tripPath = localePath(lang, tripPaths(trip.slug)[lang])
   const included = textLines(trip.included)
   const excluded = textLines(trip.excluded)
+  const extras = offeredExtras(trip)
   // A map shows only with its size known (next/image needs it). The SAME test
   // decides whether the route section exists, so it never renders as a bare heading.
   const map =
@@ -377,6 +379,21 @@ function TripContent({ trip, lang, query }: { trip: Trip; lang: Locale; query: Q
               <ul className="flex list-disc flex-col gap-1.5 pl-5 leading-snug text-muted">
                 {excluded.map((item, index) => (
                   <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {extras.length > 0 && (
+            <div>
+              <h2 className="mb-2 text-xl">{t.extras}</h2>
+              <ul className="flex flex-col gap-2 leading-snug">
+                {extras.map((extra) => (
+                  <li key={extra.id} className="flex items-baseline justify-between gap-4">
+                    <span>{extra.name}</span>
+                    <span className="shrink-0 font-medium">
+                      {extra.price ? `+ ${formatPrice(lang, extra.price)}` : t.free}
+                    </span>
+                  </li>
                 ))}
               </ul>
             </div>

@@ -36,3 +36,11 @@ test('distance and climbing are whole and never negative', () => {
   for (const ok of [0, 420, null]) assert.equal(validateWholeMeasure(ok), true)
   for (const bad of [-1, 1.5]) assert.equal(typeof validateWholeMeasure(bad), 'string')
 })
+
+test('an empty required field is refused: a custom check replaces the built-in one', () => {
+  for (const check of [validateWholeAmount, validatePlaces]) {
+    assert.equal(typeof check(null, { required: true }), 'string')
+    assert.equal(check(null, { required: false }), true)
+  }
+  assert.equal(validateWholeAmount(0, { required: true }), true)
+})

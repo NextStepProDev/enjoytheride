@@ -226,3 +226,43 @@ test('trips: a past trip keeps its page and says it took place', async () => {
   assert.equal(response.status, 200)
   assert.match(await response.text(), /już się odbył/)
 })
+
+test('trips: published only with its price, places and dates — a draft may wait for them', async () => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString()
+  const whole = {
+    title: `Niepełny ${tag}`,
+    startDate: day(30),
+    endDate: day(37),
+    price: 4990,
+    places: 12,
+    bookingStatus: 'open' as const,
+  }
+  let number = 0
+  const save = async (data: object, _status: 'draft' | 'published') => {
+    number += 1
+    const trip = await payload.create({
+      collection: 'trips',
+      data: { ...whole, slug: `${tag}-partial-${number}`, ...data, _status } as never,
+      draft: _status === 'draft',
+      overrideAccess: true,
+    })
+    cleanup(() => payload.delete({ collection: 'trips', id: trip.id, overrideAccess: true }))
+  }
+  for (const field of ['price', 'places', 'endDate']) {
+    await assert.rejects(
+      save({ [field]: null }, 'published'),
+      { name: 'ValidationError' },
+      `published without ${field}`,
+    )
+    await save({ [field]: null }, 'draft')
+  }
+  await assert.rejects(
+    payload.create({
+      collection: 'extras',
+      data: { name: `Bez ceny ${tag}` } as never,
+      overrideAccess: true,
+    }),
+    { name: 'ValidationError' },
+    'an extra without a price',
+  )
+})

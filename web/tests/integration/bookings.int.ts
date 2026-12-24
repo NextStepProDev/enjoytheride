@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 import { sendBookingEmails } from '@/lib/bookingEmails'
 import type { BookingValues } from '@/lib/bookingForm'
+import { extraField, extraOptionField } from '@/lib/extras'
 import { createBooking } from '@/lib/bookingService'
 import {
   BOOKING_CONSENT_VERSION,
@@ -55,6 +56,7 @@ function values(changes: Partial<BookingValues> = {}): BookingValues {
     source: '',
     image: false,
     marketing: false,
+    extras: [],
     ...changes,
   }
 }
@@ -64,6 +66,13 @@ function asForm(input: BookingValues): Record<string, string> & { email: string 
   const fields = {} as Record<string, string> & { email: string }
   for (const [name, value] of Object.entries(input)) {
     if (value === false) continue
+    if (Array.isArray(value)) {
+      for (const { id, option } of value) {
+        fields[extraField(id)] = 'on'
+        fields[extraOptionField(id)] = option
+      }
+      continue
+    }
     // The page has three number fields, not a date: post what a browser posts
     // (unpadded, to cover the padding too).
     if (name === 'birthDate') {
@@ -418,8 +427,15 @@ test('bookings: the real form, posted without JavaScript, books and answers', as
 })
 
 /** Posts the real form of `slug` with `fields`, after `waitMs`. */
-async function postForm(slug: string, fields: Record<string, string>, waitMs: number) {
+async function postForm(
+  slug: string,
+  fields: Record<string, string>,
+  waitMs: number,
+  /** What happens while the form is open. */
+  meanwhile: () => Promise<unknown> = async () => {},
+) {
   const page = await (await http(`/wyjazdy/${slug}/zapis`)).text()
+  await meanwhile()
   await new Promise((resolve) => setTimeout(resolve, waitMs))
   const form = new FormData()
   for (const [name, value] of hiddenInputs(page)) form.append(name, value)
@@ -636,10 +652,10 @@ test('bookings: the trip list for Excel — panel only, places first, nothing ru
   // The second version's columns are appended, so an old sheet keeps its place.
   assert.match(
     lines[0]!,
-    /;Data zapisu;Kontakt alarmowy;Telefon alarmowy;Faktura: nazwa;Faktura: adres;Faktura: NIP;Kod rabatowy;Zgoda na wizerunek$/,
+    /;Data zapisu;Kontakt alarmowy;Telefon alarmowy;Faktura: nazwa;Faktura: adres;Faktura: NIP;Kod rabatowy;Zgoda na wizerunek;Dodatki;Dodatki razem \(zł\)$/,
   )
   assert.match(lines[1]!, /;Długa 5\/2;00-001;/, 'the street line: street, house, flat')
-  assert.match(lines[1]!, /;Jan Bliski;="\+48 600 200 300";;;;;wycofana \d{2}\.\d{2}\.\d{4}$/)
+  assert.match(lines[1]!, /;Jan Bliski;="\+48 600 200 300";;;;;wycofana \d{2}\.\d{2}\.\d{4};;$/)
   assert.match(lines[1]!, /;już z nami jechał\(a\);zgłoszony;/)
   assert.match(lines[2]!, /^2;Rezerwowa;.*;lista rezerwowa;/)
   assert.match(lines[3]!, /^3;Zrezygnowała;.*;rezygnacja;/)
@@ -845,4 +861,204 @@ test('bookings: the second form — new fields saved, the voluntary boxes, the n
     overrideAccess: true,
   })
   assert.equal(none.totalDocs, 0, 'a booking signed somebody up without the box')
+})
+
+/** A trip (4990 zł, deposit 1000) offering a bike with sizes at its own price, and a room. */
+async function tripWithExtras() {
+  const make = async (pl: string, en: string, price: number, sizes: [string, string][]) => {
+    const extra = await payload.create({
+      collection: 'extras',
+      locale: 'pl',
+      data: { name: `${pl} ${tag}`, price, options: sizes.map(([label]) => ({ label })) },
+      overrideAccess: true,
+    })
+    cleanup(() => payload.delete({ collection: 'extras', id: extra.id, overrideAccess: true }))
+    await payload.update({
+      collection: 'extras',
+      id: extra.id,
+      locale: 'en',
+      data: {
+        name: `${en} ${tag}`,
+        options: extra.options?.map(({ id }, index) => ({ id, label: sizes[index]![1] })),
+      },
+      overrideAccess: true,
+    })
+    return extra
+  }
+  const bike = await make('Rower', 'Bike', 600, [
+    ['Mały', 'Small'],
+    ['Duży', 'Large'],
+  ])
+  const room = await make('Pokój', 'Room', 900, [])
+  const elsewhere = await make('Obcy', 'Foreign', 50, [])
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    data: { extras: [{ extra: bike.id, price: 750 }, { extra: room.id }], _status: 'published' },
+    overrideAccess: true,
+  })
+  return { trip, bike, room, elsewhere, large: bike.options![1]!.id! }
+}
+
+test('extras: priced by the trip, added to the price, kept when the list changes', async () => {
+  const { trip, bike, room, elsewhere, large } = await tripWithExtras()
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    locale: 'en',
+    data: { title: `Trip ${tag}` },
+    overrideAccess: true,
+  })
+  const result = await createBooking(payload, {
+    tripId: trip.id,
+    values: values({
+      extras: [
+        { id: bike.id, option: large },
+        { id: room.id, option: '' },
+        // Not on this trip: a tampered form gets nothing for it.
+        { id: elsewhere.id, option: '' },
+      ],
+    }),
+    locale: 'en',
+    consentText: `[test] zgoda ${tag}`,
+    termsVersion: null,
+    sfiVersion: null,
+    imageConsentText: null,
+  })
+  assert.equal(result.kind, 'created')
+  await payload.update({
+    collection: 'extras',
+    id: bike.id,
+    locale: 'pl',
+    data: { name: 'Inny', price: 1 },
+    overrideAccess: true,
+  })
+  const [saved] = await bookingsOf(trip.id)
+  assert.equal(saved!.price, 4990 + 750 + 900)
+  assert.equal(saved!.deposit, 1000, 'extras never change the deposit')
+  assert.deepEqual(
+    saved!.extras!.map(({ name, option, price, label }) => [name, option, price, label]),
+    [
+      [`Rower ${tag}`, 'Duży', 750, `Bike ${tag}: Large`],
+      [`Pokój ${tag}`, null, 900, `Room ${tag}`],
+    ],
+  )
+
+  // The emails, the contract and Excel say what the price is made of.
+  if (result.kind !== 'created') return
+  const owner = email('extras-owner')
+  const before = process.env.ADMIN_NOTIFY_EMAIL
+  process.env.ADMIN_NOTIFY_EMAIL = owner
+  try {
+    await sendBookingEmails(payload, result.booking, result.trip)
+  } finally {
+    process.env.ADMIN_NOTIFY_EMAIL = before
+  }
+  const mail = (to: string) => outbox.findLast((m) => m.to === to)!.text.replace(/\u00A0/g, ' ')
+  assert.match(
+    mail(saved!.email!),
+    new RegExp(
+      `Bike ${tag}: Large — PLN 750\\nRoom ${tag} — PLN 900\\nPrice with extras: PLN 6,640`,
+    ),
+  )
+  assert.match(
+    mail(owner),
+    new RegExp(`Rower ${tag}: Duży — 750 zł\\nPokój ${tag} — 900 zł\\nCena z dodatkami: 6 640 zł`),
+  )
+  const admin = await makeAdmin()
+  const sheet = await http(`/api/trips/${trip.id}/export`, { token: admin.token })
+  assert.match(
+    (await sheet.text()).replace(/\u00A0/g, ' '),
+    new RegExp(`;"Rower ${tag}: Duży — 750 zł; Pokój ${tag} — 900 zł";1650`),
+  )
+
+  // A size corrected in the panel: the next confirmation must not say the old one.
+  await payload.update({
+    collection: 'bookings',
+    id: saved!.id,
+    data: { extras: [{ ...saved!.extras![0]!, option: 'Mały' }, saved!.extras![1]!] },
+    overrideAccess: true,
+  })
+  const [corrected] = await bookingsOf(trip.id)
+  assert.deepEqual(
+    corrected!.extras!.map(({ label }) => label),
+    [null, `Room ${tag}`],
+  )
+})
+
+test('extras: a price changed while the form was open is shown first, not booked in silence', async () => {
+  const { trip, bike, room, large } = await tripWithExtras()
+  const chosen = asForm(
+    values({
+      extras: [
+        { id: bike.id, option: large },
+        { id: room.id, option: '' },
+      ],
+    }),
+  )
+  const offer = (extras: object[]) =>
+    payload.update({
+      collection: 'trips',
+      id: trip.id,
+      data: { extras, _status: 'published' } as never,
+      overrideAccess: true,
+    })
+  const refused = await postForm(
+    trip.slug,
+    { ...chosen, ...CONFIRMED },
+    MIN_FILL_MS + 200,
+    // The bike costs more now, the room is withdrawn.
+    () => offer([{ extra: bike.id, price: 800 }]),
+  )
+  assert.match(refused, /role="alert"[^>]*>Cena albo dodatki zmieniły się/)
+  assert.doesNotMatch(refused, new RegExp(`name="${extraField(room.id)}"`), 'still on offer')
+  assert.match(refused, new RegExp(`<option value="${large}" selected="">`), 'the size was lost')
+  assert.equal((await bookingsOf(trip.id)).length, 0)
+
+  const booked = await postForm(trip.slug, { ...chosen, ...CONFIRMED }, MIN_FILL_MS + 200)
+  assert.match(booked, /<div role="status"/)
+  assert.equal((await bookingsOf(trip.id))[0]!.price, 4990 + 800)
+})
+
+test('extras: the form asks for the missing size, keeps the ticks, then books the sum', async () => {
+  const { trip, bike, room, large } = await tripWithExtras()
+  const person = { ...values({ extras: [{ id: room.id, option: '' }] }) }
+  const post = (extras: BookingValues['extras']) =>
+    postForm(trip.slug, { ...asForm({ ...person, extras }), ...CONFIRMED }, MIN_FILL_MS + 200)
+
+  const refused = await post([
+    { id: bike.id, option: '' },
+    { id: room.id, option: '' },
+  ])
+  assert.match(refused, new RegExp(`id="${extraOptionField(bike.id)}-error"`))
+  for (const { id } of [bike, room]) {
+    const box = refused.match(new RegExp(`<input[^>]*name="${extraField(id)}"[^>]*>`))?.[0] ?? ''
+    assert.match(box, /checked=""/, 'a tick was lost with the refusal')
+  }
+  assert.equal((await bookingsOf(trip.id)).length, 0)
+
+  const booked = await post([{ id: bike.id, option: large }])
+  assert.match(booked, /<div role="status"/)
+  assert.equal((await bookingsOf(trip.id))[0]!.price, 4990 + 750)
+})
+
+test('extras: a booking added in the panel counts them, unless a price is typed', async () => {
+  const { trip } = await tripWithExtras()
+  const add = (data: object) =>
+    payload.create({
+      collection: 'bookings',
+      data: {
+        trip: trip.id,
+        firstName: 'Panel',
+        lastName: tag,
+        email: email(`panel-${Math.random()}`),
+        extras: [{ name: 'Rower', price: 600 }],
+        ...data,
+      } as never,
+      overrideAccess: true,
+    })
+  assert.equal((await add({})).price, 4990 + 600)
+  assert.equal((await add({ price: 5000 })).price, 5000)
 })

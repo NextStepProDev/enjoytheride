@@ -12,6 +12,7 @@ import {
 } from '@/lib/contactForm'
 import { HONEYPOT_FIELD, STAMP_FIELD } from '@/lib/formGuard'
 
+import { KeptSelect } from './KeptSelect'
 import { useRevealOnError } from './useRevealOnError'
 import { withPolicyLink } from './withPolicyLink'
 
@@ -172,10 +173,10 @@ export function ContactForm({
           <label htmlFor={`${ID}topic`} className="font-medium">
             {t.topic}
           </label>
-          <select
+          <KeptSelect
             id={`${ID}topic`}
             name="topic"
-            value={topic}
+            kept={startTopic}
             onChange={(event) => setTopic(event.target.value as ContactTopic | '')}
             className={`${INPUT} sm:mt-auto`}
           >
@@ -185,7 +186,7 @@ export function ContactForm({
                 {t.topics[value]}
               </option>
             ))}
-          </select>
+          </KeptSelect>
         </div>
       </div>
 
@@ -194,10 +195,10 @@ export function ContactForm({
         <label htmlFor={`${ID}trip`} className="font-medium">
           {t.trip}
         </label>
-        <select
+        <KeptSelect
           id={`${ID}trip`}
           name="trip"
-          defaultValue={values.trip ?? (initialTrip ? String(initialTrip) : '')}
+          kept={values.trip ?? (initialTrip ? String(initialTrip) : '')}
           className={INPUT}
         >
           <option value="">{t.tripChoose}</option>
@@ -206,7 +207,7 @@ export function ContactForm({
               {trip.label}
             </option>
           ))}
-        </select>
+        </KeptSelect>
       </div>
 
       {field('message')}

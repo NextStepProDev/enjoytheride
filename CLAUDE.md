@@ -924,6 +924,12 @@ tested (`lib/road.ts`), `components/RoadLine.tsx` draws and moves it,
   two disagreed and the hairpins were squeezed into a paper clip.
 - **Lengths beside texts in rem** (`--road-column`): with a visitor's smaller
   font the road touched the programme's text.
+- **A programme of any length** (24.12.2026): a day is a title or 3000 letters,
+  as Agata likes. In a tall one the hairpins keep together, series of up to
+  five, and calm bends fill the rest (`stretches`, `lib/road.ts`): spread over
+  the whole day they were slants of 850 px on a phone. The rider's pace is
+  counted again when only the window's height changes or something above the
+  road grows — the dot rode on below the window's edge.
 - **The scroll re-renders nothing**: it moves one dash offset and one
   `transform`, and the loop stops when the rider has caught up. Judge it on a
   production build with the photos already cached.

@@ -100,13 +100,19 @@ export function RoadLine({ plan }: { plan: (parent: HTMLElement) => RoadPlan | n
     }
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const top = node.getBoundingClientRect().top + window.scrollY
-    const view = window.innerHeight
-    const table = pace(
-      { ...ride, points: ride.points.map(([x, y]) => [x, y + top] as const) },
-      { view, scroll: Math.max(0, document.documentElement.scrollHeight - view) },
-    )
-    const goal = () => (still.matches ? ride.total : paceAt(table, window.scrollY))
+    let table: number[] | null = null
+    const goal = () => {
+      if (still.matches) return ride.total
+      if (!table) {
+        const top = node.getBoundingClientRect().top + window.scrollY
+        const view = window.innerHeight
+        table = pace(
+          { ...ride, points: ride.points.map(([x, y]) => [x, y + top] as const) },
+          { view, scroll: Math.max(0, document.documentElement.scrollHeight - view) },
+        )
+      }
+      return paceAt(table, window.scrollY)
+    }
 
     // Where the page stands is where the rider stands: no catching up on load.
     let now = goal()
@@ -130,10 +136,22 @@ export function RoadLine({ plan }: { plan: (parent: HTMLElement) => RoadPlan | n
       last = performance.now()
       frame = requestAnimationFrame(step)
     }
+    // The road stays as drawn when only the window's height changes, or what
+    // stands above it — but the rider's pace does not: in a window made lower
+    // the dot rode on below its edge.
+    const survey = () => {
+      table = null
+      wake()
+    }
+    const page = new ResizeObserver(survey)
+    page.observe(document.body)
+    window.addEventListener('resize', survey)
     window.addEventListener('scroll', wake, { passive: true })
     still.addEventListener('change', wake)
     return () => {
       cancelAnimationFrame(frame)
+      page.disconnect()
+      window.removeEventListener('resize', survey)
       window.removeEventListener('scroll', wake)
       still.removeEventListener('change', wake)
     }

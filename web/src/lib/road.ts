@@ -456,6 +456,45 @@ function roadOffScreen(page: RoadPage, seed: number): Point[][] {
 /** This many metres up make one hairpin beside a trip's programme. */
 const CLIMB_PER_HAIRPIN = 300
 
+/** One day of a programme as it stands on the page: its height and its metres up. */
+interface Day {
+  top: number
+  bottom: number
+  climb: number
+}
+
+/**
+ * A day → the stretches its road is made of: a series of hairpins, or (none)
+ * one calm bend. A short day is one stretch.
+ *
+ * A long description, most of all on a phone, makes a day far taller than its
+ * climbing needs. Spread over all of that height the few bends became long,
+ * almost straight slants; so the hairpins keep together in series of up to
+ * five, and calm bends, one about every 100 px, take the rest.
+ */
+function stretches({ top, bottom, climb }: Day, random: Random) {
+  const hairpins = Math.round(climb / CLIMB_PER_HAIRPIN)
+  const series = hairpins > 1 ? Math.ceil(hairpins / 5) : 0
+  const upTo = (i: number) => Math.floor((hairpins * i) / series)
+  const sizes = Array.from({ length: series }, (_, i) => upTo(i + 1) - upTo(i))
+  const height = (size: number) => 58 + (size - 1) * 32
+  const free = bottom - top - sizes.reduce((sum, size) => sum + height(size), 0)
+  if (free < (series > 0 ? 130 : 254)) return [{ top, bottom, hairpins }]
+
+  // Calm road before, between and after the series.
+  const calm = Math.round(free / 100)
+  const row = Array.from({ length: calm }, () => 0)
+  sizes.forEach((size, i) => row.splice(Math.round((calm * (i + 0.5)) / series) + i, 0, size))
+  const shares = row.map((size) => (size > 0 ? 0 : 0.75 + random() * 0.5))
+  const whole = shares.reduce((sum, share) => sum + share, 0)
+  let y = top
+  return row.map((size, i) => {
+    const from = y
+    y += size > 0 ? height(size) : (free * shares[i]!) / whole
+    return { top: from, bottom: y, hairpins: size }
+  })
+}
+
 /**
  * The road beside a trip's programme, down a column `width` px wide: one
  * hairpin for every `CLIMB_PER_HAIRPIN` metres of the day, so the hard days
@@ -465,11 +504,7 @@ const CLIMB_PER_HAIRPIN = 300
  * in pairs, each reaches its own distance, and the whole road drifts from one
  * side of the column to the other.
  */
-export function programmeRoad(
-  width: number,
-  days: readonly { top: number; bottom: number; climb: number }[],
-  seed = SEED,
-): Point[] {
+export function programmeRoad(width: number, days: readonly Day[], seed = SEED): Point[] {
   const random = generator(seed)
   const sway = Math.min(7, width / 14)
   const [low, high] = [sway + 3, width - sway - 3]
@@ -478,30 +513,37 @@ export function programmeRoad(
   const knots: Knot[] = [[width * 0.5, first.top + 8, 0]]
   let side = 1
   let axis = width * 0.5
-  for (const { top, bottom, climb } of days) {
-    const [from, to] = [top + 34, bottom - 24]
-    // As many as fit: closer than 14 px the legs would touch.
-    const wanted = Math.round(climb / CLIMB_PER_HAIRPIN)
-    const count = Math.min(wanted, Math.floor((to - from) / 14) + 1)
-    const next = drift()
-    if (count > 1) {
-      const step = (to - from) / (count - 1)
-      // Close pairs, longer ways between them.
-      const share = 0.62 + random() * 0.1
-      for (let i = 0; i < count; i += 1) {
-        const y = from + step * (i % 2 === 0 ? i : i - 1 + share)
-        const middle = axis + ((next - axis) * i) / (count - 1)
-        const far = width * (i % 2 === 0 ? 0.2 + random() * 0.2 : 0.38 + random() * 0.12)
-        const x = clamp(middle + side * far, low, high)
-        knots.push(...hairpin(x, y, clamp(step * 0.3, 3.5, 7) * (0.9 + random() * 0.2)))
+  for (const day of days) {
+    for (const { top, bottom, hairpins } of stretches(day, random)) {
+      const [from, to] = [top + 34, bottom - 24]
+      // As many as fit: closer than 14 px the legs would touch.
+      const count = Math.min(hairpins, Math.floor((to - from) / 14) + 1)
+      const next = drift()
+      if (count > 1) {
+        // Two or three are the bends of an easy day and take all of its height.
+        // More are a climb, and that keeps together: 40 px apart at most.
+        const step = Math.min((to - from) / (count - 1), count > 3 ? 40 : Infinity)
+        const start = (from + to - step * (count - 1)) / 2
+        // Close pairs, longer ways between them.
+        const share = 0.62 + random() * 0.1
+        for (let i = 0; i < count; i += 1) {
+          const y = start + step * (i % 2 === 0 ? i : i - 1 + share)
+          const middle = axis + ((next - axis) * i) / (count - 1)
+          const far = width * (i % 2 === 0 ? 0.2 + random() * 0.2 : 0.38 + random() * 0.12)
+          const x = clamp(middle + side * far, low, high)
+          knots.push(...hairpin(x, y, clamp(step * 0.3, 3.5, 7) * (0.9 + random() * 0.2)))
+          side = -side
+        }
+      } else {
+        // Beyond the point where the road goes on, too: when that lay further out
+        // than the bend, the road never turned and two days made one long slant.
+        const reach = Math.max(side * axis, side * next - width * 0.12) + width * 0.26
+        knots.push([clamp(side * reach, low, high), (from + to) / 2, 46])
         side = -side
       }
-    } else {
-      knots.push([clamp(axis + side * width * 0.26, low, high), (from + to) / 2, 46])
-      side = -side
+      axis = next
+      knots.push([axis, bottom + 4, 24])
     }
-    axis = next
-    knots.push([axis, bottom + 4, 24])
   }
   knots[knots.length - 1] = [axis, last.bottom - RING - 2, 0]
   return finish(knots, slope(random, sway), [

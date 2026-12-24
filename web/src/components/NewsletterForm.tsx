@@ -79,7 +79,7 @@ export function NewsletterForm({
           defaultValue={state.status === 'error' ? state.email : ''}
           aria-invalid={problem === 'email' ? true : undefined}
           aria-describedby={message ? 'newsletter-error' : undefined}
-          className="min-h-11 flex-1 rounded-field border border-transparent bg-white px-4 py-2.5 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="min-h-11 min-w-0 flex-1 rounded-field border border-transparent bg-white px-4 py-2.5 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent"
         />
         <button type="submit" disabled={pending} className="btn-sky whitespace-nowrap">
           {pending ? t.sending : t.submit}

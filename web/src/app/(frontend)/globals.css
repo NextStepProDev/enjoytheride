@@ -318,60 +318,82 @@ body:has([data-under-header]) > [data-preview-banner] {
 }
 
 /* The first screen's photo is darkened with ink in two places: behind the menu
-   (`.hero-scrim`) and behind the text (`.hero-text`); in between it keeps its
-   own light. Each is measured in rem from what it stands behind, never in % of
-   the screen: the text starts halfway down a tall window and right under the
-   menu in a low one, where a scrim hung on the height left the heading on the
-   bare photo (23.12.2026). The letters add a soft shadow of their own.
+   (`.hero-scrim`) and behind the text (`.hero-ink`); the rest of it keeps its
+   own light. Here is only WHERE, in rem from what the ink stands behind, never in
+   % of the screen: the text starts halfway down a tall window and right under
+   the menu in a low one, where a scrim hung on the height left the heading on
+   the bare photo (23.12.2026). The letters add a soft shadow of their own.
+
+   HOW MUCH, the photo says itself, place by place (`--photo-ink`, a tiny
+   picture from `lib/heroInk.ts`): one ink for any photo had to be the one a white
+   photo needs, and hers looked like dusk (24.12.2026). With no photo, or one
+   that cannot be read, it is that full ink, and all the way across.
 
    Together they hold on ANY photo Agata uploads: on a plain white one the menu
    and the small text have at least 4.5:1, the heading 3:1 (large text) —
-   measured from the pixels, the token test cannot see a photo;
-   `contrast.test.ts` guards the ink. On a phone the text covers the whole
-   photo, so there the scrim is even. */
+   measured from the pixels; `contrast.test.ts` and `heroInk.test.ts` guard the
+   ink. */
+.hero-scrim,
+.hero-ink::before {
+  --full: color-mix(in srgb, var(--color-ink) 68%, transparent);
+  background: var(--photo-ink, linear-gradient(var(--full), var(--full)))
+    var(--photo-focus, center) / cover no-repeat;
+}
 .hero-scrim {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--color-ink) 62%, transparent),
-    color-mix(in srgb, var(--color-ink) 56%, transparent) 5.25rem
-  );
+  mask-image: linear-gradient(to bottom, #000 4.25rem, transparent 8rem);
 }
+/* The ink and the text share one cell. Neither is `relative`: the ink takes the
+   whole SCREEN's box, like the photo it was read from, and `.hero-ink` cuts it. */
 .hero-text {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
-.hero-text::before {
+.hero-text > * {
+  grid-area: 1 / 1;
+}
+.hero-ink {
+  z-index: -10;
+  /* The smallest letters stand at the bottom: a little more under them. */
+  background: radial-gradient(
+    72rem 15rem at 12rem 100%,
+    color-mix(in srgb, var(--color-ink) 20%, transparent) 35%,
+    transparent
+  );
+  mask-image: linear-gradient(to bottom, transparent 4rem, #000 7.75rem);
+}
+.hero-ink::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -10;
-  background: linear-gradient(
-    to bottom,
-    transparent 4.75rem,
-    color-mix(in srgb, var(--color-ink) 27%, transparent) 8rem,
-    color-mix(in srgb, var(--color-ink) 27%, transparent) calc(100% - 19.75rem),
-    color-mix(in srgb, var(--color-ink) 73%, transparent)
-  );
 }
 @media (width >= 40rem) {
   .hero-scrim {
-    background: linear-gradient(
+    mask-image: linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--color-ink) 60%, transparent),
-      color-mix(in srgb, var(--color-ink) 52%, transparent) 3.75rem,
-      color-mix(in srgb, var(--color-ink) 18%, transparent) 8.125rem,
+      #000 4.25rem,
+      rgb(0 0 0 / 35%) 8.125rem,
       transparent 13.125rem
     );
   }
-  .hero-text::before {
-    top: -13.75rem;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      color-mix(in srgb, var(--color-ink) 10%, transparent) 12.375rem,
-      color-mix(in srgb, var(--color-ink) 66%, transparent) 23.625rem,
-      color-mix(in srgb, var(--color-ink) 68%, transparent) 33.75rem,
-      color-mix(in srgb, var(--color-ink) 88%, transparent)
-    );
+  /* From above the heading down, to where its longest line can end — and along
+     the bottom all the way, because the dates may go as far. */
+  .hero-ink[data-photo] {
+    --end: calc(max(0rem, 50% - 40rem) + 3rem + 56rem);
+  }
+  .hero-ink {
+    margin-top: -13.75rem;
+    mask-image:
+      linear-gradient(to bottom, transparent, rgb(0 0 0 / 15%) 12.375rem, #000 23.625rem),
+      linear-gradient(
+        to right,
+        #000 var(--end, 100%),
+        rgb(0 0 0 / 76%) calc(var(--end, 100%) + 4rem),
+        rgb(0 0 0 / 35%) calc(var(--end, 100%) + 9rem),
+        rgb(0 0 0 / 8%) calc(var(--end, 100%) + 13.5rem),
+        transparent calc(var(--end, 100%) + 17rem)
+      ),
+      linear-gradient(to top, #000 9.5rem, transparent 14rem);
+    mask-composite: intersect, add;
   }
 }
 @utility on-hero {
@@ -387,8 +409,8 @@ body:has([data-under-header]) > [data-preview-banner] {
 
 /* The mountain road down the home page and beside a trip's programme
    (`components/RoadLine.tsx`): barely there ahead, the logo's pen line where
-   it has been ridden, a dot at its head. Navy on light, sky on dark, each
-   `<svg>` clipped at its background's edge. */
+   it has been ridden, a dot at its head; on the home page pale and still.
+   Navy on light, sky on dark, each `<svg>` clipped at its background's edge. */
 .road {
   position: absolute;
   inset: 0;
@@ -415,6 +437,13 @@ body:has([data-under-header]) > [data-preview-banner] {
 }
 .road svg[data-dark='true'] .road-ahead {
   opacity: 0.3;
+}
+/* A still road (the home page): this pale line is all there is of it. */
+.road[data-still] .road-ahead {
+  opacity: 0.26;
+}
+.road[data-still] svg[data-dark='true'] .road-ahead {
+  opacity: 0.4;
 }
 /* On the first screen the road IS the rule above the dates: once drawn, it
    takes the rule's place. Both at once were two lines — the white one showed

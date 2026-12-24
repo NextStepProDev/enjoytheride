@@ -162,10 +162,8 @@ test('road: the page says where it goes, the server draws nothing (works without
   assert.match(main, /<section[^>]*data-road="dark"/, 'the first screen')
   assert.match(main, /<nav[^>]*data-road="rule"/, 'the rule above the dates, where it starts')
   assert.match(main, /<section[^>]*home-upcoming[^>]*data-road="past"/, 'the trips below it')
-  assert.match(
-    main,
-    /<div aria-hidden="true" class="road"><span[^>]*hidden=""[^>]*><\/span><\/div>/,
-  )
+  // Still (24.12.2026): the rider and the line drawing itself are a trip's page only.
+  assert.match(main, /<div aria-hidden="true" class="road" data-still="true"><\/div>/)
 })
 
 test('reveal on scroll: the server HTML marks cards but hides nothing (works without JS)', async () => {

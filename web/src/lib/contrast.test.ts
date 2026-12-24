@@ -75,44 +75,37 @@ test('contrast: sky is never a text colour on light — the reason it is decorat
 
 /**
  * The first screen's photo is Agata's, so its text must read even on a white
- * one. The ink behind it is tied to the TEXT, in rem: hung on the window's
- * height (until 23.12.2026) it left the heading on the bare photo in a low
- * window. Only the ink is counted here; the sky words need the letters' shadow
- * too, and that is measured from the pixels (`CLAUDE.md`, "Design tokens").
+ * one. How much ink a photo gets: `heroInk.test.ts`; here is the full ink, for no
+ * photo or one that cannot be read, and WHERE the ink lies. It is tied to the
+ * TEXT, in rem: hung on the window's height (until 23.12.2026) it left the
+ * heading on the bare photo in a low window. Only the ink is counted; the sky
+ * words need the letters' shadow too, and that is measured from the pixels
+ * (`CLAUDE.md`, "Design tokens").
  */
 test('contrast: the ink behind the first screen’s text holds on a white photo', () => {
-  const page = readFileSync(join(process.cwd(), 'src/components/pages/HomePage.tsx'), 'utf8')
-  const paddings = /"hero-text">[^`]*`[^`]*\bpt-(\d+)[^`]*\bsm:pt-(\d+)/.exec(page)
-  const scrims = [...css.matchAll(/\.hero-text::before \{([^}]*)\}/g)].map((match) => match[1]!)
-  assert.ok(
-    paddings && scrims.length === 2,
-    'the text has a scrim of its own, for a phone and wide',
-  )
-  // On a phone this one lies over the photo's even scrim.
-  const even = Number(/\.hero-scrim \{[^}]* (\d+)%, transparent\) 5\.25rem/.exec(css)?.[1]) / 100
+  const read = (file: string) => readFileSync(join(process.cwd(), 'src/components', file), 'utf8')
+  const page = read('pages/HomePage.tsx')
+  const full = Number(/--full: color-mix\([^)]*\) (\d+)%, transparent\)/.exec(css)?.[1]) / 100
+  const channel = (at: number) =>
+    Math.round(255 - (255 - parseInt(color('ink').slice(at, at + 2), 16)) * full)
+  const behind = `#${[1, 3, 5].map((at) => channel(at).toString(16).padStart(2, '0')).join('')}`
+  const ratio = contrast(color('on-ink'), behind)
+  assert.ok(ratio >= 4.5, `the full ink: ${ratio.toFixed(2)}:1`)
 
-  for (const [wide, scrim] of scrims.entries()) {
-    const text = Number(/top: -([\d.]+)rem/.exec(scrim)?.[1] ?? 0) + Number(paddings[wide + 1]) / 4
-    const lines = scrim.split('\n').filter((line) => /^\s*(transparent|color-mix)/.test(line))
-    for (const height of [40, 55, 70]) {
-      const stops = lines.map((line, i) => {
-        const [, fromEnd, rem] = /(?:- ([\d.]+)rem\)|([\d.]+)rem),?$/.exec(line) ?? []
-        assert.doesNotMatch(line, /\d%,?$/, 'a stop in % follows the height, not the text')
-        return {
-          ink: Number(/(\d+)%, transparent\)/.exec(line)?.[1] ?? 0) / 100,
-          at: fromEnd ? height - Number(fromEnd) : rem ? Number(rem) : i && height,
-        }
-      })
-      const next = stops.findIndex(({ at }) => at >= text)
-      const [a, b] = [stops[next - 1]!, stops[next]!]
-      const first = a.ink + ((b.ink - a.ink) * (text - a.at)) / (b.at - a.at)
-      const least = Math.min(first, ...stops.slice(next).map(({ ink }) => ink))
-      const ink = wide ? least : 1 - (1 - even) * (1 - least)
-      const channel = (at: number) =>
-        Math.round(255 - (255 - parseInt(color('ink').slice(at, at + 2), 16)) * ink)
-      const behind = [1, 3, 5].map((at) => channel(at).toString(16).padStart(2, '0')).join('')
-      const ratio = contrast(WHITE, `#${behind}`)
-      assert.ok(ratio >= 4.5, `${wide ? 'wide' : 'phone'}: ${ratio.toFixed(2)}:1`)
-    }
+  // All of it from above the heading down, on a phone and wide.
+  const paddings = /"hero-ink"[^`]*`[^`]*\bpt-(\d+)[^`]*\bsm:pt-(\d+)/.exec(page)
+  const inks = [...css.matchAll(/\.hero-ink \{([^}]*)\}/g)].map((match) => match[1]!)
+  assert.ok(paddings && inks.length === 2, 'the ink behind the text, for a phone and wide')
+  for (const [wide, ink] of inks.entries()) {
+    const heading: number =
+      Number(/margin-top: -([\d.]+)rem/.exec(ink)?.[1] ?? 0) + Number(paddings[wide + 1]) / 4
+    const from = Number(/to bottom,[^;]*?#000 ([\d.]+)rem\)/.exec(ink)?.[1])
+    assert.ok(from <= heading, `${wide ? 'wide' : 'phone'}: all of it from ${from}, not ${heading}`)
   }
+  // And to the end of the heading's longest line: the frame's edge, its padding, the width.
+  const end = /\.hero-ink\[data-photo\] \{\s*--end: ([^;]+);/.exec(css)?.[1]
+  assert.equal(end, 'calc(max(0rem, 50% - 40rem) + 3rem + 56rem)')
+  assert.match(inks[1]!, /to right,\s*#000 var\(--end, 100%\)/)
+  assert.match(read('pageFrame.ts'), /'mx-auto w-full max-w-7xl px-5 sm:px-8 xl:px-12'/)
+  assert.match(page, /<h1 className="[^"]*\bmax-w-4xl\b/)
 })

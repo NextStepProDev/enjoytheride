@@ -46,10 +46,18 @@ const CATCH_UP_MS = 380
  * every change of size. The scroll never re-renders: it moves one dash offset
  * and one `transform`, and the loop stops as soon as the rider has caught up.
  *
+ * `still`: the whole road at once, pale, with no rider — nothing moves.
+ *
  * Decoration only: `aria-hidden`, under no pointer, drawn whole and still
  * with reduced motion, absent without JavaScript and in print.
  */
-export function RoadLine({ plan }: { plan: (parent: HTMLElement) => RoadPlan | null }) {
+export function RoadLine({
+  plan,
+  still = false,
+}: {
+  plan: (parent: HTMLElement) => RoadPlan | null
+  still?: boolean
+}) {
   const box = useRef<HTMLDivElement>(null)
   const rider = useRef<HTMLSpanElement>(null)
   const [drawing, setDrawing] = useState<Drawing | null>(null)
@@ -77,7 +85,7 @@ export function RoadLine({ plan }: { plan: (parent: HTMLElement) => RoadPlan | n
 
   useEffect(() => {
     const [node, dot] = [box.current, rider.current]
-    if (!drawing || !node || !dot) return
+    if (!drawing || !node || !dot) return // a still road has no rider
     const { ride, grounds } = drawing
     const strips = [...node.querySelectorAll<SVGPathElement>('[data-from]')].map((path) => ({
       path,
@@ -99,10 +107,10 @@ export function RoadLine({ plan }: { plan: (parent: HTMLElement) => RoadPlan | n
       node.dataset.done = String(length > ride.total - 1)
     }
 
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     let table: number[] | null = null
     const goal = () => {
-      if (still.matches) return ride.total
+      if (reduced.matches) return ride.total
       if (!table) {
         const top = node.getBoundingClientRect().top + window.scrollY
         const view = window.innerHeight
@@ -147,20 +155,20 @@ export function RoadLine({ plan }: { plan: (parent: HTMLElement) => RoadPlan | n
     page.observe(document.body)
     window.addEventListener('resize', survey)
     window.addEventListener('scroll', wake, { passive: true })
-    still.addEventListener('change', wake)
+    reduced.addEventListener('change', wake)
     return () => {
       cancelAnimationFrame(frame)
       page.disconnect()
       window.removeEventListener('resize', survey)
       window.removeEventListener('scroll', wake)
-      still.removeEventListener('change', wake)
+      reduced.removeEventListener('change', wake)
     }
   }, [drawing])
 
   const start = drawing?.startDot ? drawing.ride.points[0]! : null
   const end = drawing && drawing.ride.points[drawing.ride.points.length - 1]!
   return (
-    <div ref={box} aria-hidden="true" className="road">
+    <div ref={box} aria-hidden="true" className="road" data-still={still || undefined}>
       {drawing?.grounds.map(({ top, bottom, dark, track, strips }) => (
         <svg
           key={top}
@@ -173,19 +181,20 @@ export function RoadLine({ plan }: { plan: (parent: HTMLElement) => RoadPlan | n
           {end && end[1] >= top && end[1] < bottom && (
             <circle cx={end[0]} cy={end[1]} r={RING} className="road-finish" />
           )}
-          {strips.map((strip) => (
-            <path
-              key={strip.from}
-              d={strip.d}
-              data-from={strip.from}
-              data-length={strip.length}
-              strokeDasharray={`${strip.length + 2} ${strip.length + 10}`}
-              style={{ visibility: 'hidden' }}
-            />
-          ))}
+          {!still &&
+            strips.map((strip) => (
+              <path
+                key={strip.from}
+                d={strip.d}
+                data-from={strip.from}
+                data-length={strip.length}
+                strokeDasharray={`${strip.length + 2} ${strip.length + 10}`}
+                style={{ visibility: 'hidden' }}
+              />
+            ))}
         </svg>
       ))}
-      <span ref={rider} className="road-rider" hidden={!drawing} />
+      {!still && <span ref={rider} className="road-rider" hidden={!drawing} />}
     </div>
   )
 }

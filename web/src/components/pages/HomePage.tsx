@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 
 import { CoverImage } from '@/components/CoverImage'
 import { HomeRoad } from '@/components/HomeRoad'
@@ -8,7 +9,8 @@ import { localePath } from '@/i18n/config'
 import { LOGO } from '@/lib/brandAssets'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPageContent, getSiteConfig, getUpcomingTrips } from '@/lib/content'
-import { hasRichText, hasText } from '@/lib/pageContent'
+import { focalPosition, hasRichText, hasText } from '@/lib/pageContent'
+import { photoInk } from '@/lib/photoInk'
 import { alternates, HOME, TRIPS, tripPaths, WHY_US } from '@/lib/seo'
 import { formatDateRangeShort } from '@/lib/tripFormat'
 
@@ -34,7 +36,7 @@ const NEXT = 3
  * stands on the photo in white (23.12.2026): `data-under-header` says so, the
  * rest is in `globals.css`.
  *
- * Down the page runs a mountain road (`HomeRoad`, 23.12.2026), which reads
+ * Down the page stands a mountain road (`HomeRoad`, 23.12.2026), which reads
  * from `data-road` where it starts, what it goes around and where it ends.
  *
  * Under the photo lies the brand: navy with the white logo drawn large —
@@ -70,6 +72,8 @@ export const homePage: PageDefinition = {
     const heading = filled(page?.heading)
     const accent = filled(page?.headingAccent)
     const lead = filled(page?.lead) ?? t.home.lead
+    const photo = page?.heroImage && typeof page.heroImage === 'object' ? page.heroImage : null
+    const ink = await photoInk(photo)
 
     return (
       <main className="relative">
@@ -77,6 +81,14 @@ export const homePage: PageDefinition = {
           data-under-header=""
           data-road="dark"
           className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-accent text-white [--focus:white]"
+          style={
+            photo && ink
+              ? ({
+                  '--photo-ink': `url("${ink}")`,
+                  '--photo-focus': focalPosition(photo),
+                } as CSSProperties)
+              : undefined
+          }
         >
           <div className="absolute inset-0 -z-10">
             <Image
@@ -88,11 +100,12 @@ export const homePage: PageDefinition = {
               loading="eager"
               className="absolute -top-[4%] -right-[12%] h-auto w-[min(95vw,1100px)] max-w-none rotate-[-6deg] opacity-[0.13]"
             />
-            <CoverImage media={page?.heroImage} size="original" sizes="100vw" priority />
-            {/* Dark behind the menu; `hero-text` below brings its own. */}
+            <CoverImage media={photo} size="original" sizes="100vw" priority />
+            {/* Ink behind the menu; `hero-ink` below lies behind the text. */}
             <div className="hero-scrim absolute inset-0" />
           </div>
           <div className="hero-text">
+            <div className="hero-ink" data-photo={ink ? '' : undefined} />
             <div className={`${WRAP} flex flex-col gap-6 pt-32 pb-10 sm:pt-44 sm:pb-14`}>
               <h1 className="on-hero-large max-w-4xl text-[40px] leading-[1.02] sm:text-[64px] lg:text-[80px]">
                 {heading || accent ? (
@@ -127,7 +140,7 @@ export const homePage: PageDefinition = {
                           href={localePath(lang, tripPaths(trip.slug)[lang])}
                           className="group flex flex-col gap-1"
                         >
-                          <span className="eyebrow text-on-ink-muted">{trip.title}</span>
+                          <span className="eyebrow text-on-ink">{trip.title}</span>
                           <span className="font-display text-[22px] font-bold group-hover:text-accent-light sm:text-[26px]">
                             {formatDateRangeShort(lang, trip.startDate, trip.endDate)}
                           </span>

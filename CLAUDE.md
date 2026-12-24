@@ -41,7 +41,7 @@ list and page, home page (18.12.2026; its photo lies under the header since
 23.12.2026, the drone video replaces it mid-January; below the trips,
 glimpses of "O nas", "Dlaczego z nami?" and the gallery, and a trust strip —
 `components/pages/HomeSections.tsx`, each left out when its page is empty; a
-mountain road runs down between them, 23.12.2026; the strip waits for the
+mountain road stands between them, 23.12.2026; the strip waits for the
 register number or a published guarantee, `lib/trustStrip.ts`), the two
 turned photos on "O nas" (18.12.2026). Still a
 placeholder: the other content pages' own layouts. The logo (18.12.2026) is
@@ -890,28 +890,35 @@ in `globals.css` do the rest without a script: `under-header:` is the layout
 px a visitor's larger font left a light strip above the photo), `on-photo:`
 the colours, off while the phone menu is open. In the panel's preview the
 banner moves above the header. The ink over the photo is laid in two places,
-behind the menu (`.hero-scrim`) and behind the text (`.hero-text`), each in rem
+behind the menu (`.hero-scrim`) and behind the text (`.hero-ink`), each in rem
 from what it stands behind, never in % of the screen: hung on the window's
-height it left the heading on the bare photo in a low window (1366×640). With
+height it left the heading on the bare photo in a low window (1366×640). HOW
+MUCH ink, the photo says itself, place by place (24.12.2026, `lib/heroInk.ts`,
+`lib/photoInk.ts` — a tiny picture in the page's HTML, `--photo-ink`): one ink
+for any photo had to be the one a white photo needs, and under it Agata's looked
+like dusk. No photo, or one that cannot be read, gets that full ink. With
 the letters' soft shadow (`on-hero`, `on-hero-large`) it must hold on ANY
 photo, because Agata uploads it: on a plain white one the menu and the small
-text have at least 4.5:1, the heading 3:1 (large text). `contrast.test.ts`
-guards the ink; the whole was measured from the pixels, because a test cannot
+text have at least 4.5:1, the heading 3:1 (large text). `contrast.test.ts` and
+`heroInk.test.ts` guard the ink; the whole was measured from the pixels, because a test cannot
 see a photo — so after a change to the scrim, the header or the text's place
 measure again, on a white photo, in low and tall windows from 360 to 2560 px,
 with a one-word heading and a three-line one. The focus ring is white there
 (`--focus`).
 
-**The mountain road** (23.12.2026): a thin line, like the logo's, that draws
-itself at the pace of scrolling with a dot — the rider — at its head; the
-road ahead is barely there. On the home page it starts as the rule above the
-next dates (the rule itself hides once the road is drawn, and the road bends
-only past its end — two lines there came apart), runs beside the sections in
-the page's margin, goes over to the other side in hairpins between them and
-ends above the footer. Beside a trip's programme the days stand OPEN and each
-has as many hairpins as it climbs (one per 300 m). The geometry is pure and
-tested (`lib/road.ts`), `components/RoadLine.tsx` draws and moves it,
-`HomeRoad.tsx` and `ProgrammeRoad.tsx` measure the page.
+**The mountain road** (23.12.2026): a thin line, like the logo's. Beside a
+trip's programme it draws itself at the pace of scrolling with a dot — the
+rider — at its head; the road ahead is barely there. The days stand OPEN and
+each has as many hairpins as it climbs (one per 300 m). On the home page it
+stands STILL (24.12.2026, `still` on `RoadLine`): the whole road at once,
+pale, no rider. There it says nothing, and a line drawing itself at every
+scroll took the eye off the photos and the dates. It starts as the rule above
+the next dates (the rule itself hides once the road is drawn, and the road
+bends only past its end — two lines there came apart), runs beside the
+sections in the page's margin, goes over to the other side in hairpins between
+them and ends above the footer. The geometry is pure and tested
+(`lib/road.ts`), `components/RoadLine.tsx` draws and moves it, `HomeRoad.tsx`
+and `ProgrammeRoad.tsx` measure the page.
 - **Never under a text**: at least 14 px (`CLEARANCE`) from every section's
   frame. A section says what it is with `data-road` (`dark`, `rule`, `past`,
   `finish`): a NEW section on the home page needs `past`, or the road runs

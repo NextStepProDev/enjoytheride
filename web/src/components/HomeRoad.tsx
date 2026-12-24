@@ -13,6 +13,9 @@ import { RoadLine, type RoadPlan } from './RoadLine'
  * starts, `past` — a frame it goes around, `dark` — a dark background,
  * `finish` — the section on whose upper rule it ends. A section left out for
  * want of content only makes the road shorter.
+ *
+ * It stands still (24.12.2026): here it says nothing, and a line drawing itself
+ * at every scroll took the eye off the photos and the dates.
  */
 function plan(main: HTMLElement): RoadPlan | null {
   const origin = main.getBoundingClientRect()
@@ -70,5 +73,5 @@ function plan(main: HTMLElement): RoadPlan | null {
 }
 
 export function HomeRoad() {
-  return <RoadLine plan={plan} />
+  return <RoadLine plan={plan} still />
 }

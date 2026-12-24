@@ -243,6 +243,35 @@ test('pace: the rider stays in the window all the way', () => {
   }
 })
 
+// The one road that moves (24.12.2026): the home page's stands still.
+test('pace: beside a programme the rider keeps to the middle of the window, never back', () => {
+  const random = generator(7)
+  for (let i = 0; i < 200; i += 1) {
+    const [width, view] = [i % 2 ? 72 : 160, [600, 844, 900, 1300][i % 4]!]
+    // Where on the page the programme starts, and how much stands below it.
+    const [above, below] = [600 + random() * 2400, 500 + random() * 2600]
+    let bottom = above
+    const days = Array.from({ length: 1 + Math.floor(random() * 12) }, () => {
+      const climb = random() < 0.25 ? 0 : random() * 4500
+      const top = bottom
+      bottom += 124 + Math.min(climb, 3000) / 26 + random() * (random() < 0.5 ? 1800 : 100)
+      return { top, bottom, climb }
+    })
+    const ride = rideAlong([programmeRoad(width, days)])
+    const scrolls = bottom + below - view
+    const table = pace(ride, { view, scroll: Math.max(0, scrolls) })
+    const which = `${width} px, window ${view}, ${days.length} days from ${Math.round(above)}`
+    assert.ok(Math.abs(table[table.length - 1]! - ride.total) < 0.01, `not all of it, ${which}`)
+    table.forEach((v, j) => assert.ok(j === 0 || v >= table[j - 1]! - 1e-6, `back, ${which}`))
+    for (let scroll = 0; scroll <= scrolls; scroll += PACE_STEP) {
+      const middle = scroll + view / 2
+      if (middle < above || middle > bottom) continue
+      const at = (positionAt(ride, paceAt(table, scroll))[1] - scroll) / view
+      assert.ok(at > 0.3 && at < 0.85, `at ${at} of the window, scroll ${scroll}, ${which}`)
+    }
+  }
+})
+
 test('pace: a page too short to scroll shows the whole road', () => {
   const ride = rideAlong(homeRoad(page(1440, 1)))
   assert.equal(paceAt(pace(ride, { view: 4000, scroll: 0 }), 0), ride.total)

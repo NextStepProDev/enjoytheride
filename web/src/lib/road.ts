@@ -241,7 +241,7 @@ const LANE_MAX = 184
 export const CLEARANCE = 14
 /** How far the hillside moves the road, at most. */
 const SWAY = 9
-/** Past the screen's edge: far enough to hide the rider's dot too. */
+/** Past the screen's edge: further than the hillside can move the road back (`SWAY`). */
 const OFF_SCREEN = 14
 /** Picked by eye from a dozen, at laptop, desktop and phone width. */
 const SEED = 21

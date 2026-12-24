@@ -112,7 +112,8 @@ export const homePage: PageDefinition = {
                   <>
                     {heading}
                     {heading && accent && ' '}
-                    {accent && <span className="text-accent-light">{accent}</span>}
+                    {/* `inline-block`: the coloured words stay on one line while they fit. */}
+                    {accent && <span className="inline-block text-accent-light">{accent}</span>}
                   </>
                 ) : (
                   t.home.heading

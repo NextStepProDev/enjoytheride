@@ -586,10 +586,14 @@ test('bookings: a trip never carries its bookings outside the panel', async () =
   const content = await import('@/lib/content')
   const one = await content.getTripBySlug('pl', trip.slug)
   const listed = (await content.getUpcomingTrips('pl')).find((t) => t.id === trip.id)
-  assert.ok(one && listed, 'the trip was not found')
+  // The day after next it is a finished trip.
+  const after = new Date(Date.parse(trip.endDate) + 2 * 86_400_000)
+  const past = (await content.getPastTrips('pl', after)).find((t) => t.id === trip.id)
+  assert.ok(one && listed && past, 'the trip was not found')
   for (const [name, found] of [
     ['getTripBySlug', one],
     ['getUpcomingTrips', listed],
+    ['getPastTrips', past],
   ] as const) {
     assert.ok(!JSON.stringify(found).includes(secret), `${name} carries the trip's bookings`)
   }

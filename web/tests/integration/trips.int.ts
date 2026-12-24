@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 import sharp from 'sharp'
 
-import { getPublishedTripSlugs, getTripBySlug, getUpcomingTrips } from '@/lib/content'
+import { getPastTrips, getPublishedTripSlugs, getTripBySlug, getUpcomingTrips } from '@/lib/content'
 import { startOfPolishDay } from '@/lib/polishDay'
 
 import { cleanup, http, makeTrip, payload, tag, test } from './harness'
@@ -34,6 +34,20 @@ test('trips: the list holds published trips that have not ended, by the Polish d
   assert.ok(ids.includes(endsToday.id), 'a trip on its last day dropped off')
   assert.ok(!ids.includes(draft.id), 'draft listed')
   assert.ok(!ids.includes(endedYesterday.id), 'finished trip listed')
+
+  // "Za nami" is the other half: finished and published only, the latest first.
+  const long = await makeTrip(true, {
+    startDate: new Date(todayStart - 60 * DAY).toISOString(),
+    endDate: new Date(todayStart - 53 * DAY).toISOString(),
+  })
+  const pastDraft = await makeTrip(false, {
+    startDate: new Date(todayStart - 60 * DAY).toISOString(),
+    endDate: new Date(todayStart - 53 * DAY).toISOString(),
+  })
+  // Only this test's trips: the others make finished ones too.
+  const mine = [upcoming, draft, endsToday, long, pastDraft, endedYesterday].map(({ id }) => id)
+  const past = (await getPastTrips('pl')).map((trip) => trip.id).filter((id) => mine.includes(id))
+  assert.deepEqual(past, [endedYesterday.id, long.id])
 })
 
 test('trips: one trip by slug — published only, past ones too', async () => {

@@ -1189,11 +1189,11 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface HomePage {
   id: number;
   /**
-   * Np. „Kolarskie wyjazdy,”. Puste = nazwa strony „Enjoy the Ride”.
+   * Np. „Wyjazdy rowerowe tam,”. Puste = nazwa strony „Enjoy the Ride”.
    */
   heading?: string | null;
   /**
-   * Dalszy ciąg tego samego zdania, np. „po których chce się wracać.”
+   * Ostatnie słowa tego samego zdania, np. „gdzie słońce”. Najlepiej dwa, najwyżej trzy: kolor ma wyróżniać końcówkę, a nie całą linijkę.
    */
   headingAccent?: string | null;
   /**

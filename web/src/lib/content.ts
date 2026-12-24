@@ -110,6 +110,36 @@ export function getUpcomingTrips(locale: Locale, now: Date = new Date()): Promis
 }
 
 /**
+ * Published trips that have ended, the latest first — "Za nami" under the list.
+ * A trip moves here at the same Polish midnight at which it leaves
+ * `getUpcomingTrips`. No counted places: nothing here can be booked.
+ */
+export function getPastTrips(locale: Locale, now: Date = new Date()): Promise<Trip[]> {
+  return withPayloadSafe(
+    'past trips',
+    async (payload) =>
+      (
+        await payload.find({
+          collection: 'trips',
+          where: {
+            and: [
+              { _status: { equals: 'published' } },
+              { endDate: { less_than: startOfPolishDay(now).toISOString() } },
+            ],
+          },
+          sort: '-startDate',
+          limit: 0, // All of them: they only grow, and none may drop off the end.
+          depth: 1,
+          joins: false, // Never the participants — see `getUpcomingTrips`.
+          locale,
+          fallbackLocale: false,
+        })
+      ).docs,
+    [],
+  )
+}
+
+/**
  * One published trip by its slug, or null — past trips included (old links
  * keep working). `cache`: the trip page reads it for metadata and for itself,
  * and once more in the other language for its `hreflang` pair.

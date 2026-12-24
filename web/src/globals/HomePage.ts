@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
+import { validateHeadingAccent } from '../lib/headingAccent'
 import { draftablePage } from './draftablePage'
 import { metaDescriptionField } from './pageFields'
 
@@ -26,7 +27,7 @@ export const HomePage: GlobalConfig = draftablePage('home-page', {
       label: 'Nagłówek — początek',
       localized: true,
       maxLength: 80,
-      admin: { description: 'Np. „Kolarskie wyjazdy,”. Puste = nazwa strony „Enjoy the Ride”.' },
+      admin: { description: 'Np. „Wyjazdy rowerowe tam,”. Puste = nazwa strony „Enjoy the Ride”.' },
     },
     {
       name: 'headingAccent',
@@ -34,7 +35,11 @@ export const HomePage: GlobalConfig = draftablePage('home-page', {
       label: 'Nagłówek — końcówka w kolorze',
       localized: true,
       maxLength: 80,
-      admin: { description: 'Dalszy ciąg tego samego zdania, np. „po których chce się wracać.”' },
+      validate: validateHeadingAccent,
+      admin: {
+        description:
+          'Ostatnie słowa tego samego zdania, np. „gdzie słońce”. Najlepiej dwa, najwyżej trzy: kolor ma wyróżniać końcówkę, a nie całą linijkę.',
+      },
     },
     {
       name: 'lead',

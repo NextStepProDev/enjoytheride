@@ -36,6 +36,16 @@ export function formatDateRangeShort(lang: Locale, start: string, end: string): 
   }).formatRange(new Date(start), new Date(end))
 }
 
+/** "Październik 2026" / "October 2026" — for a finished trip, where the days no longer matter. */
+export function formatMonth(lang: Locale, date: string): string {
+  const month = new Intl.DateTimeFormat(INTL_LOCALE[lang], {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Europe/Warsaw',
+  }).format(new Date(date))
+  return month.charAt(0).toLocaleUpperCase(INTL_LOCALE[lang]) + month.slice(1)
+}
+
 /**
  * "4 990 zł" / "PLN 4,990". Grouping ALWAYS: Polish convention leaves a
  * four-digit number unspaced ("4990 zł"), which next to "14 990 zł" on the

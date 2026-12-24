@@ -306,10 +306,14 @@ export function BookingForm({
                 maxLength={MAX_LENGTH.phone}
                 autoComplete={AUTOCOMPLETE.phone}
                 aria-invalid={errors.phone ? true : undefined}
-                aria-describedby={errors.phone ? 'phone-error' : undefined}
+                aria-describedby={errors.phone ? 'phone-hint phone-error' : 'phone-hint'}
                 className={`${INPUT} min-w-0 flex-1`}
               />
             </div>
+            {/* Below, not above like the others: the field stands beside the e-mail. */}
+            <p id="phone-hint" className="text-[15px] text-muted">
+              {t.hints.phone}
+            </p>
             {errors.phone && (
               <p id="phone-error" className="text-[15px] font-medium text-danger">
                 {t.errors.phone}

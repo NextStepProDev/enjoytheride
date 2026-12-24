@@ -631,10 +631,11 @@ Carried over from `abcwspinania` (its rule number in brackets):
       contract, Agata's email and the export read it; an old booking holds the
       number inside `street`); the phone is a prefix list (`PHONE_PREFIXES`) +
       the number, STORED as one string in `phone` (a number typed with "+"
-      ignores the list, a prefix off the list counts as none); a required
-      emergency contact (name + phone — a THIRD person's data, the policy must
-      say so); an optional invoice block (name, address, NIP with its
-      checksum, `lib/companyFields`) — whole once started, the NIP only
+      or "00" ignores the list, the hint under the field says so; a prefix off
+      the list counts as none); a required emergency contact (name + phone —
+      a THIRD person's data, the policy must say so); an optional invoice
+      block (name, address, NIP with its checksum, `lib/companyFields`) —
+      whole once started, the NIP only
       checked when given; a discount code, kept in capitals.
       ⚠️ **The code is only STORED** (`discountCode`): no price changes, Agata
       sets the booking's `price` by hand and her email says so. Questions for

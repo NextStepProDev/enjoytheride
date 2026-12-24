@@ -242,9 +242,13 @@ function TripContent({ trip, lang, query }: { trip: Trip; lang: Locale; query: Q
         )}
         <dl className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-6 gap-y-7 border-t border-b border-t-ink border-b-line py-7">
           {facts.map(([label, value, note]) => (
-            <div key={label} className="flex flex-col gap-1">
+            <div key={label} className="@container flex flex-col gap-1">
               <dt className="eyebrow text-muted">{label}</dt>
-              <dd className="font-display text-[32px] leading-tight font-semibold">{value}</dd>
+              {/* Sized by its column: "PLN 12,990" cannot break, and at a fixed
+                  size it pushed a phone's page sideways (24.12.2026). */}
+              <dd className="font-display text-[min(32px,14.5cqw)] leading-tight font-semibold">
+                {value}
+              </dd>
               {note && <dd className="text-sm text-muted">{note}</dd>}
             </div>
           ))}

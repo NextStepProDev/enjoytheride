@@ -257,10 +257,51 @@ test('strips: together they are the whole road, each short enough to repaint', (
   assert.ok(strips.every((strip) => strip.length > 0 && strip.length < 430))
 })
 
+/** The longest way down on which the road never turns to the other side. */
+function longestSlant(points: readonly Point[]): number {
+  let [longest, way, from] = [0, 0, points[0]![1]]
+  points.slice(1).forEach(([x, y], i) => {
+    const turn = Math.sign(x - points[i]![0])
+    if (turn !== 0 && turn !== way) [way, from] = [turn, y]
+    longest = Math.max(longest, y - from)
+  })
+  return longest
+}
+
+// Agata writes as much as she likes: a day of 1200 letters is over 1000 px tall
+// on a phone, and its few hairpins stretched into slants of 850 px. And a row of
+// short easy days: a bend drifting along with the road never turned, 360 px.
+test('programme: winds, keeps apart and stays in its column, however long the days', () => {
+  const random = generator(24)
+  for (let i = 0; i < 400; i += 1) {
+    const width = i % 3 === 0 ? 72 : i % 3 === 1 ? 160 : 60 + random() * 140
+    const easy = i % 2 === 0
+    let bottom = 0
+    const days = Array.from({ length: 1 + Math.floor(random() * 10) }, () => {
+      const climb = random() < 0.25 ? 0 : random() * (easy ? 700 : 4500)
+      const text = easy ? random() * 136 : random() < 0.5 ? random() * 2000 : 0
+      const top = bottom
+      bottom += 124 + Math.min(climb, 3000) / 26 + text
+      return { top, bottom, climb }
+    })
+    const points = programmeRoad(width, days)
+    const which = `${Math.round(width)} px: ${days.map((day) => `${Math.round(day.bottom - day.top)}/${Math.round(day.climb)}`)}`
+    assert.ok(
+      points.every(([x, y]) => x >= 0 && x <= width && y >= 0 && y <= bottom),
+      which,
+    )
+    assert.ok(closest(points) > 7.5, `touches itself, ${which}`)
+    const slant = longestSlant(points)
+    assert.ok(slant < 280, `${Math.round(slant)} px without a bend, ${which}`)
+  }
+})
+
 test('programme: more climbing, more road; it stays in its column', () => {
-  const day = (climb: number) => [{ top: 0, bottom: 240, climb }]
-  const length = (climb: number) => rideAlong([programmeRoad(160, day(climb))]).total
-  assert.ok(length(0) < length(900) && length(900) < length(2100))
+  const day = (climb: number, bottom = 240) => [{ top: 0, bottom, climb }]
+  for (const bottom of [240, 700, 1600]) {
+    const length = (climb: number) => rideAlong([programmeRoad(160, day(climb, bottom))]).total
+    assert.ok(length(0) < length(900) && length(900) < length(2100), `${bottom} px`)
+  }
   for (const width of [72, 160]) {
     for (const climb of [0, 200, 600, 1500, 3100, 9000]) {
       for (const [x, y] of programmeRoad(width, day(climb))) {

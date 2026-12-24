@@ -361,7 +361,7 @@ body:has([data-under-header]) > [data-preview-banner] {
     color-mix(in srgb, var(--color-ink) 20%, transparent) 35%,
     transparent
   );
-  mask-image: linear-gradient(to bottom, transparent 4rem, #000 7.75rem);
+  mask-image: linear-gradient(to bottom, transparent 2.25rem, #000 6rem);
 }
 .hero-ink::before {
   content: '';

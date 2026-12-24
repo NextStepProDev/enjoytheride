@@ -25,6 +25,9 @@ const WRAP = PAGE_FRAME
 /** Trips in the first screen's strip and in the cards below it. */
 const NEXT = 3
 
+/** The first screen's buttons on a phone: narrower, so that both fit one row. */
+const PHONE_PILL = 'max-sm:flex-auto max-sm:gap-1.5 max-sm:px-3 max-sm:text-[min(15px,3.9vw)]'
+
 /**
  * The home page (18.12.2026, slide 4 of the reference-sites deck): a first
  * screen with the photo (the drone video from mid-January), the heading whose
@@ -35,6 +38,10 @@ const NEXT = 3
  * The first screen fills the window and lies UNDER the header, whose menu
  * stands on the photo in white (23.12.2026): `data-under-header` says so, the
  * rest is in `globals.css`.
+ *
+ * On a phone all of it fits what Safari leaves visible (24.12.2026): the two
+ * buttons share a row and only the NEAREST date shows — the cards with the rest
+ * come right below.
  *
  * Down the page stands a mountain road (`HomeRoad`, 23.12.2026), which reads
  * from `data-road` where it starts, what it goes around and where it ends.
@@ -106,8 +113,8 @@ export const homePage: PageDefinition = {
           </div>
           <div className="hero-text">
             <div className="hero-ink" data-photo={ink ? '' : undefined} />
-            <div className={`${WRAP} flex flex-col gap-6 pt-32 pb-10 sm:pt-44 sm:pb-14`}>
-              <h1 className="on-hero-large max-w-4xl text-[40px] leading-[1.02] sm:text-[64px] lg:text-[80px]">
+            <div className={`${WRAP} flex flex-col gap-5 pt-24 pb-6 sm:gap-6 sm:pt-44 sm:pb-14`}>
+              <h1 className="on-hero-large max-w-4xl text-[min(40px,10vw)] leading-[1.02] sm:text-[64px] lg:text-[80px]">
                 {heading || accent ? (
                   <>
                     {heading}
@@ -119,12 +126,17 @@ export const homePage: PageDefinition = {
                   t.home.heading
                 )}
               </h1>
-              <p className="on-hero max-w-2xl text-lg text-on-ink sm:text-xl">{lead}</p>
-              <div className="flex flex-wrap gap-3.5">
-                <Link href={localePath(lang, TRIPS[lang])} className="btn-sky">
+              <p className="on-hero max-w-2xl text-[17px] text-on-ink max-sm:leading-normal sm:text-xl">
+                {lead}
+              </p>
+              <div className="flex flex-wrap gap-2.5 sm:gap-3.5">
+                <Link href={localePath(lang, TRIPS[lang])} className={`btn-sky ${PHONE_PILL}`}>
                   {t.home.cta} →
                 </Link>
-                <Link href={localePath(lang, WHY_US[lang])} className="btn-outline on-hero">
+                <Link
+                  href={localePath(lang, WHY_US[lang])}
+                  className={`btn-outline on-hero ${PHONE_PILL}`}
+                >
                   {t.nav.whyUs}
                 </Link>
               </div>
@@ -132,11 +144,11 @@ export const homePage: PageDefinition = {
                 <nav
                   data-road="rule"
                   aria-label={t.home.nextDates}
-                  className="on-hero mt-6 border-t border-white/30 pt-5"
+                  className="on-hero border-t border-white/30 pt-4 sm:mt-6 sm:pt-5"
                 >
                   <ul className="flex flex-col gap-4 sm:flex-row sm:gap-14">
-                    {trips.map((trip) => (
-                      <li key={trip.id}>
+                    {trips.map((trip, index) => (
+                      <li key={trip.id} className={index > 0 ? 'max-sm:hidden' : undefined}>
                         <Link
                           href={localePath(lang, tripPaths(trip.slug)[lang])}
                           className="group flex flex-col gap-1"

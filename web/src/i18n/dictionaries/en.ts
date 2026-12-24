@@ -40,6 +40,8 @@ const en: Dictionary = {
     onBooking: 'when booking',
     included: 'Included',
     excluded: 'Not included',
+    extras: 'Extras',
+    free: 'no extra charge',
     about: 'About the trip',
     routeMap: 'Route map',
     ask: 'Ask about this trip',
@@ -175,6 +177,13 @@ const en: Dictionary = {
     consentsLead: 'These are voluntary — you do not need them to book.',
     marketingConsent: 'Newsletter consent',
     summary: 'Summary',
+    extras: 'Extras',
+    extrasLead:
+      'Optional. An extra has one price for the whole trip, added to the total. The deposit stays the same.',
+    extrasOption: 'Choose',
+    extrasChoose: '— choose —',
+    summaryTrip: 'Trip',
+    summaryTotal: 'Total',
     summaryPrice: 'Price',
     summaryDeposit: 'Deposit',
     summaryNote:
@@ -234,6 +243,8 @@ const en: Dictionary = {
     sending: 'Sending…',
     errorSummary: 'Please correct the marked fields.',
     tooFast: 'Please check your details once more and click “Send booking”.',
+    changed:
+      'The price or the extras have changed since you opened this form. Please check the summary and click “Send booking” again.',
     errors: {
       required: 'This field is required.',
       tooLong: 'Too long.',
@@ -242,6 +253,7 @@ const en: Dictionary = {
       phone: 'Enter a phone number, e.g. +44 7700 900123.',
       birthDate: 'Enter a real date of birth.',
       adult: 'You must be 18 or over on the first day of the trip.',
+      option: 'Choose one of the options.',
       nip: 'Check the NIP — it has 10 digits, e.g. 123-456-32-18.',
       consent: 'We cannot take the booking without this confirmation.',
       terms: 'Booking requires accepting the terms of participation.',

@@ -84,7 +84,7 @@ export function TripCard({
               <dd className="text-right text-[15px]">{value}</dd>
             </div>
           ))}
-          <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line pt-3">
             <dt className="eyebrow shrink-0 text-muted">{t.pricePerPerson}</dt>
             <dd className="font-display text-[24px] font-bold whitespace-nowrap">
               {formatPrice(lang, trip.price)}

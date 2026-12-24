@@ -91,9 +91,10 @@ API (`/api`) are the same Next server.
 | Collection | Slug | Public read | What for |
 |---|---|---|---|
 | `Trips` | `trips` | published | the offer (price, deposit, places, booking status, kind, what is / is not included, programme with per-day numbers, route and its map, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
+| `Extras` | `extras` | **no** (seen through the trip that offers them) | "Dodatki" — the one list of extras (name, price, a choice such as sizes); a trip picks from it — rule 45 |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
 | `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off; a photo opens enlarged on the page (rule 43) |
-| `Bookings` | `bookings` | **no** (create too — only the form's action) | one person = one booking: the person, birth date, home address, the trip, price and deposit of the day, consent and terms version, emergency contact, optional invoice details, discount code (stored only), the image consent, `locale` — what the contract (stage 3) is built from; rule 39 |
+| `Bookings` | `bookings` | **no** (create too — only the form's action) | one person = one booking: the person, birth date, home address, the trip, price and deposit of the day, consent and terms version, the extras chosen (rule 45), emergency contact, optional invoice details, discount code (stored only), the image consent, `locale` — what the contract (stage 3) is built from; rule 39 |
 | `Broadcasts` | `broadcasts` | **no** | "Wysyłki" — messages to the participants of a trip or of all upcoming trips (rule 40) |
 | `BroadcastDeliveries` | `broadcast-deliveries` | **no** | one row per address of a sent broadcast — the fixed list and the queue; hidden from the menu |
 | `Messages` | `messages` | **no** (create closed to everyone, the panel too — only the contact form's action) | messages from `/kontakt`: name, email, optional phone, topic and trip, the text, status (nowa → w toku → załatwiona), the clause TEXT + version, a failed-email note; deleted after 12 months; rule 44 |
@@ -286,7 +287,9 @@ version running.
   `main`** (and `migrate:down` too): a new enum value used in the same
   migration fails (`unsafe use of new value` — `ADD VALUE` goes into a
   separate, earlier migration); removing a `select` value casts rows with old
-  values and fails in production (column → `text`, `UPDATE`, then the type).
+  values and fails in production (column → `text`, `UPDATE`, then the type);
+  a new collection's generated `down` drops its table first and then fails on
+  the constraint gone with it (24.12.2026 — the constraint goes first).
   Details and templates: `abcwspinania/CLAUDE.md`, "Schema migrations".
 
 ## Library versions — what must NOT be bumped *(ABC)*
@@ -356,7 +359,8 @@ once.
   application is done):** emergency contact (a third person's name and
   phone), invoice details (name, address, NIP), the discount code, the
   image consent (withdrawable), the marketing box that signs up to the
-  newsletter, phone with a country prefix, house/flat number split. The
+  newsletter, phone with a country prefix, house/flat number split; since
+  0.34.0 the extras chosen, with the size where there is one. The
   booking clause's list of data (`lib/consent.ts`) is hers to widen.
 - **The booking clause is an ACKNOWLEDGEMENT, not a consent** (since
   18.12.2026, version `2026-12-18b`): the booking is a contract. Its words
@@ -650,7 +654,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
     - The anonymisation clears the new personal fields; the discount code
       stays, like the source (it names nobody). The CSV got the new columns
       at the END.
-    - Not yet: extra fields — diet, T-shirt, bike (waiting for Agata).
+    - A bike or a T-shirt is an extra (rule 45). Not yet: diet (health data —
+      waiting for Agata).
 
 40. **Broadcasts — "Wysyłki"** (stage 6, 18.12.2026; from abcwspinania, its
     reasons in `.claude/rules/broadcasts-and-emails.md` there):
@@ -820,9 +825,42 @@ Carried over from `abcwspinania` (its rule number in brackets):
       copy `.next/static` and `public` into `.next/standalone` (CI does;
       without them the page runs WITHOUT JavaScript and every such
       measurement is wrong), start it, drive it with Playwright.
+    - **Every list in a form is a `KeptSelect`** (ESLint refuses a bare
+      `<select>`): after a refused send React resets a `<select>` to its FIRST
+      default, not to the kept value — "+420" went back to "+48" in silence and
+      the topic was lost (found 24.12.2026 in a browser; the server's HTML is
+      right, so no test here sees it).
     - The list shows "N nowych wiadomości"; status by hand after replying.
     - Covered by `tests/integration/contact.int.ts` and
       `lib/contactForm.test.ts`.
+
+45. **Extras — "Dodatki"** (24.12.2026): `collections/Extras.ts` is one list
+    (name in both languages, price, a note, a choice such as sizes); a trip
+    offers some of them (`Trips.extras`, its own price when given).
+    `lib/extras.ts` (pure, also in the browser), `lib/bookedExtras.ts`
+    (a booking's extras in words), the form's fieldset, the trip's aside.
+    - **One amount for the whole trip, always added to the price** (decided
+      24.12.2026); 0 = "bez dopłaty". The deposit never changes.
+    - **`Bookings.price` INCLUDES the extras**, and `Bookings.extras` are
+      copies: name and option in Polish (panel, contract, Excel), `label` as
+      the participant read it (their emails). A row changed in the panel loses
+      its `label` (`withCurrentLabels`), or the email named the old size.
+      Agata corrects the price by hand after such a change.
+    - The browser's sum is only shown; `createBooking` counts it from the trip.
+      **A price, deposit or extra changed while the form was open is shown
+      first** (`offerKey`, a hidden field): the action calls `refresh()` and
+      answers "changed", nothing booked.
+    - An extra (or its every option) not translated is not offered in that
+      language.
+    - Anonymisation keeps them, like the amounts: they name nobody.
+    - `has-[input:checked]`, never `has-checked`: a `<select>`'s chosen option
+      is `:checked` too, and an unticked extra looked ticked.
+    - The Excel columns came at the END. Covered by `lib/extras.test.ts`,
+      `lib/bookedExtras.test.ts` and `bookings.int.ts` ("extras: …").
+46. **A field's own `validate` REPLACES Payload's, `required` included**
+    (24.12.2026): a trip could be published with no price, places or end date.
+    A check on a required field refuses an empty value itself
+    (`lib/tripFields.ts`); saving a draft runs no checks.
 
 ## Design tokens
 

@@ -25,6 +25,22 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // The forms' lists: a plain <select> loses its choice when the server
+    // refuses the form (src/components/KeptSelect.tsx). No test sees it — it
+    // happens only in a browser, after hydration.
+    files: ['src/components/**/*.tsx'],
+    ignores: ['src/components/KeptSelect.tsx', 'src/components/admin/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXOpeningElement[name.name='select']",
+          message: 'Use KeptSelect — a plain <select> forgets its choice after a refused form.',
+        },
+      ],
+    },
+  },
   globalIgnores([
     '.next/**',
     'out/**',

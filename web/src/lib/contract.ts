@@ -39,8 +39,10 @@ export interface ContractData {
     email: string | null
   }
   trip: { title: string; startDate: string; endDate: string; url: string }
-  /** PLN, as copied onto the booking. */
+  /** PLN, as copied onto the booking — with the extras. */
   price: number
+  /** "Rower: M — 600 zł", one line each (`polishExtras`). */
+  extras: string[]
   deposit: number
   /** When the booking was made — the contract's date. */
   bookedAt: string
@@ -102,7 +104,12 @@ export function contractBlocks(data: ContractData): ContractBlock[] {
       `Program, świadczenia wliczone w cenę i niewliczone opisuje strona imprezy: ${trip.url}, w brzmieniu z dnia zawarcia umowy.`,
     ),
     section('§ 3. Cena i płatności'),
-    item(`Cena imprezy dla Uczestnika: ${pln(data.price)}.`),
+    item(
+      `Cena imprezy dla Uczestnika: ${pln(data.price)}` +
+        (data.extras.length > 0
+          ? `, w tym dodatki wybrane przez Uczestnika: ${data.extras.join('; ')}.`
+          : '.'),
+    ),
     item(
       `Zaliczka: ${pln(data.deposit)}, płatna [termin i numer rachunku — do uzupełnienia]. Pozostała kwota: ${pln(rest)}, płatna [termin — do uzupełnienia].`,
     ),

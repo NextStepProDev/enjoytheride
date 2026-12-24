@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { localePath } from '@/i18n/config'
+import { participantExtras, polishExtras } from '@/lib/bookedExtras'
 import { streetLine } from '@/lib/bookingAddress'
 import { bookingSourceLabel } from '@/lib/bookings'
 import { emailFailureReason } from '@/lib/email/failure'
@@ -33,6 +34,7 @@ function emailData(booking: Booking, trip: Trip) {
     startDate: trip.startDate,
     endDate: trip.endDate,
     price: booking.price ?? trip.price,
+    extras: participantExtras(booking.locale, booking.extras),
     deposit: booking.deposit ?? 0,
     waitlist: booking.status === 'waitlist',
   }
@@ -129,6 +131,7 @@ export async function sendBookingEmails(
   if (!to) return
   const notice = bookingNoticeEmail({
     ...emailData(booking, trip),
+    extras: polishExtras(booking.extras),
     email: booking.email ?? '',
     phone: booking.phone ?? '',
     birthDate: booking.birthDate

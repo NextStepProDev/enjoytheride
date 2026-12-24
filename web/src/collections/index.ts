@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { Bookings } from './Bookings'
 import { BroadcastDeliveries } from './BroadcastDeliveries'
 import { Broadcasts } from './Broadcasts'
+import { Extras } from './Extras'
 import { GalleryPhotos } from './GalleryPhotos'
 import { Media } from './Media'
 import { Messages } from './Messages'
@@ -25,6 +26,7 @@ export const collections: CollectionConfig[] = [
   Newsletter,
   Messages,
   Trips,
+  Extras,
   Media,
   GalleryPhotos,
   PrivateFiles,

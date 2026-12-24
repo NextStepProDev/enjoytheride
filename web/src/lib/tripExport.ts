@@ -1,6 +1,7 @@
 import type { PayloadRequest } from 'payload'
 
 import { isAdmin } from '@/lib/access'
+import { polishExtras } from '@/lib/bookedExtras'
 import { streetLine } from '@/lib/bookingAddress'
 import { BOOKING_STATUS_OPTIONS, bookingSourceLabel, type BookingStatus } from '@/lib/bookings'
 import { csvCell, csvPhone, toCsv } from '@/lib/csv'
@@ -72,6 +73,9 @@ const HEADER = [
   'Faktura: NIP',
   'Kod rabatowy',
   'Zgoda na wizerunek',
+  // 24.12.2026. The price column already holds them.
+  'Dodatki',
+  'Dodatki razem (zł)',
 ]
 
 /** "tak", "wycofana d.MM.yyyy" or empty — what the sheet says about the image consent. */
@@ -119,6 +123,8 @@ export function bookingRows(bookings: Booking[]): string[][] {
     csvCell(b.invoiceNip),
     csvCell(b.discountCode),
     csvCell(imageConsentLabel(b)),
+    csvCell(polishExtras(b.extras).join('; ')),
+    b.extras?.length ? String(b.extras.reduce((sum, { price }) => sum + price, 0)) : '',
   ])
 }
 

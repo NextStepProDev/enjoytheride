@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { localePath } from '@/i18n/config'
+import { polishExtras } from '@/lib/bookedExtras'
 import { streetLine } from '@/lib/bookingAddress'
 import type { ContractData } from '@/lib/contract'
 import { contractPdf } from '@/lib/contractPdf'
@@ -109,6 +110,7 @@ export async function bookingContract(payload: Payload, id: number): Promise<Con
       url: `${publicUrl()}${localePath('pl', `/wyjazdy/${trip.slug}`)}`,
     },
     price: booking.price ?? trip.price,
+    extras: polishExtras(booking.extras),
     deposit: booking.deposit ?? 0,
     bookedAt: booking.createdAt,
     termsVersion: booking.termsVersion ?? null,

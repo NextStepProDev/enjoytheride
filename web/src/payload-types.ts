@@ -73,6 +73,7 @@ export interface Config {
     newsletter: Newsletter;
     messages: Message;
     trips: Trip;
+    extras: Extra;
     media: Media;
     'gallery-photos': GalleryPhoto;
     'private-files': PrivateFile;
@@ -97,6 +98,7 @@ export interface Config {
     newsletter: NewsletterSelect<false> | NewsletterSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     trips: TripsSelect<false> | TripsSelect<true>;
+    extras: ExtrasSelect<false> | ExtrasSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'gallery-photos': GalleryPhotosSelect<false> | GalleryPhotosSelect<true>;
     'private-files': PrivateFilesSelect<false> | PrivateFilesSelect<true>;
@@ -208,6 +210,18 @@ export interface Booking {
    */
   invoiceNip?: string | null;
   /**
+   * Wybrane przy zapisie, z cenami z tego dnia — są już w polu „Cena”. Dopisujesz albo usuwasz dodatek? Popraw też cenę.
+   */
+  extras?:
+    | {
+        name: string;
+        option?: string | null;
+        price: number;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Wpisany przez uczestnika. Na razie tylko zapisany — cenę z rabatem ustawiasz ręcznie w polu „Cena” obok.
    */
   discountCode?: string | null;
@@ -238,7 +252,7 @@ export interface Booking {
    */
   locale: 'pl' | 'en';
   /**
-   * Z chwili zapisu — trafi do umowy. Zmiana ceny wyjazdu jej nie zmienia.
+   * Razem z dodatkami, z chwili zapisu — trafi do umowy. Zmiana ceny wyjazdu jej nie zmienia.
    */
   price?: number | null;
   /**
@@ -338,6 +352,16 @@ export interface Trip {
    * Jedna pozycja w linii, np. „Przelot”.
    */
   excluded?: string | null;
+  extras?:
+    | {
+        extra: number | Extra;
+        /**
+         * Puste = cena z listy dodatków.
+         */
+        price?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Kolejność = kolejne dni. Teksty wpisz w obu językach (przełącznik u góry).
    */
@@ -393,6 +417,38 @@ export interface Trip {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Wszystkie możliwe dodatki, np. wypożyczenie roweru. Przy wyjeździe (zakładka „Dodatki”) wybierasz, które są dostępne. Nazwę wpisz w obu językach (przełącznik u góry) — bez angielskiej dodatku nie widać na angielskiej stronie.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "extras".
+ */
+export interface Extra {
+  id: number;
+  /**
+   * Np. „Wypożyczenie roweru szosowego”.
+   */
+  name: string;
+  /**
+   * Za cały wyjazd, pełne złote. 0 = bez dopłaty. Przy konkretnym wyjeździe możesz podać inną.
+   */
+  price: number;
+  /**
+   * Nieobowiązkowy, np. „Karbonowa rama, pedały przywozisz swoje”.
+   */
+  note?: string | null;
+  /**
+   * Tylko gdy trzeba coś wybrać, np. rozmiar: S, M, L. Uczestnik wybiera jedną. Puste = samo zaznaczenie.
+   */
+  options?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Pliki JPG, PNG, WebP lub AVIF. Zdjęcie z iPhone’a w formacie HEIC najpierw zapisz jako JPG (np. „Eksportuj” w Zdjęciach na Macu) — HEIC pokazuje tylko Safari.
@@ -720,6 +776,10 @@ export interface PayloadLockedDocument {
         value: number | Trip;
       } | null)
     | ({
+        relationTo: 'extras';
+        value: number | Extra;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -803,6 +863,15 @@ export interface BookingsSelect<T extends boolean = true> {
   invoicePostalCode?: T;
   invoiceCity?: T;
   invoiceNip?: T;
+  extras?:
+    | T
+    | {
+        name?: T;
+        option?: T;
+        price?: T;
+        label?: T;
+        id?: T;
+      };
   discountCode?: T;
   companion?: T;
   source?: T;
@@ -923,6 +992,13 @@ export interface TripsSelect<T extends boolean = true> {
   bookingStatus?: T;
   included?: T;
   excluded?: T;
+  extras?:
+    | T
+    | {
+        extra?: T;
+        price?: T;
+        id?: T;
+      };
   days?:
     | T
     | {
@@ -942,6 +1018,23 @@ export interface TripsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "extras_select".
+ */
+export interface ExtrasSelect<T extends boolean = true> {
+  name?: T;
+  price?: T;
+  note?: T;
+  options?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

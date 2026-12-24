@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { isAdmin } from '../lib/access'
 import { MAX_LENGTH } from '../lib/bookingForm'
+import { withCurrentLabels } from '../lib/bookedExtras'
 import { resendConfirmation } from '../lib/bookingEmails'
 import { bookingContract } from '../lib/contractService'
 import {
@@ -10,6 +11,7 @@ import {
   normalizeEmail,
   tripWithFreedPlace,
 } from '../lib/bookings'
+import { validateWholeAmount } from '../lib/tripFields'
 import { announceFreedPlace } from '../lib/waitlistNotice'
 
 /**
@@ -110,12 +112,16 @@ export const Bookings: CollectionConfig = {
       },
     ],
     beforeChange: [
-      async ({ data, operation, req }) => {
+      async ({ data, operation, originalDoc, req }) => {
         if (typeof data.email === 'string') data.email = normalizeEmail(data.email) || null
         const name = [data.firstName, data.lastName].filter(Boolean).join(' ').trim()
         if (name) data.fullName = name
+        if (operation === 'update' && data.extras) {
+          data.extras = withCurrentLabels(data.extras, originalDoc?.extras)
+        }
         // A booking added in the panel takes the trip's price and deposit,
         // like one from the form: the contract needs the amounts of the day.
+        // Its extras are in the price, as they are there.
         if (operation === 'create' && data.trip && (data.price == null || data.deposit == null)) {
           const tripId = typeof data.trip === 'object' ? data.trip.id : data.trip
           const trip = await req.payload
@@ -129,7 +135,10 @@ export const Bookings: CollectionConfig = {
             })
             .catch(() => null)
           if (trip) {
-            data.price ??= trip.price
+            data.price ??= (data.extras ?? []).reduce(
+              (sum: number, extra: { price?: number | null }) => sum + (extra.price ?? 0),
+              trip.price,
+            )
             data.deposit ??= trip.deposit ?? 0
           }
         }
@@ -361,6 +370,44 @@ export const Bookings: CollectionConfig = {
       ],
     },
     {
+      // Copies, not links: the names and prices of the day, like the trip's.
+      name: 'extras',
+      type: 'array',
+      label: 'Dodatki',
+      labels: { singular: 'Dodatek', plural: 'Dodatki' },
+      admin: {
+        description:
+          'Wybrane przy zapisie, z cenami z tego dnia — są już w polu „Cena”. Dopisujesz albo usuwasz dodatek? Popraw też cenę.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'name',
+              type: 'text',
+              label: 'Dodatek',
+              required: true,
+              admin: { width: '50%' },
+            },
+            { name: 'option', type: 'text', label: 'Wybór', admin: { width: '25%' } },
+            {
+              name: 'price',
+              type: 'number',
+              label: 'Cena (zł)',
+              required: true,
+              min: 0,
+              defaultValue: 0,
+              validate: validateWholeAmount,
+              admin: { width: '25%', step: 1 },
+            },
+          ],
+        },
+        // As the participant read it, in their language — for their emails.
+        { name: 'label', type: 'text', admin: { hidden: true } },
+      ],
+    },
+    {
       name: 'discountCode',
       type: 'text',
       label: 'Kod rabatowy',
@@ -471,7 +518,8 @@ export const Bookings: CollectionConfig = {
       admin: {
         position: 'sidebar',
         step: 1,
-        description: 'Z chwili zapisu — trafi do umowy. Zmiana ceny wyjazdu jej nie zmienia.',
+        description:
+          'Razem z dodatkami, z chwili zapisu — trafi do umowy. Zmiana ceny wyjazdu jej nie zmienia.',
       },
     },
     {

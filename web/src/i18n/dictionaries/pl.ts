@@ -43,6 +43,8 @@ const pl = {
     onBooking: 'przy zapisie',
     included: 'W cenie',
     excluded: 'Poza ceną',
+    extras: 'Dodatki',
+    free: 'bez dopłaty',
     about: 'O wyjeździe',
     routeMap: 'Mapa trasy',
     ask: 'Zapytaj o ten wyjazd',
@@ -220,6 +222,13 @@ const pl = {
     consentsLead: 'Poniższe są dobrowolne — nie są potrzebne do zapisu.',
     marketingConsent: 'Zgoda na newsletter',
     summary: 'Podsumowanie',
+    extras: 'Dodatki do wyjazdu',
+    extrasLead:
+      'Nieobowiązkowe. Cena dodatku jest za cały wyjazd i dolicza się do ceny. Zaliczka się nie zmienia.',
+    extrasOption: 'Wybierz',
+    extrasChoose: '— wybierz —',
+    summaryTrip: 'Wyjazd',
+    summaryTotal: 'Razem',
     summaryPrice: 'Cena',
     summaryDeposit: 'Zaliczka',
     summaryNote:
@@ -279,6 +288,8 @@ const pl = {
     sending: 'Wysyłam…',
     errorSummary: 'Popraw zaznaczone pola.',
     tooFast: 'Sprawdź jeszcze raz swoje dane i kliknij „Wyślij zapis”.',
+    changed:
+      'Cena albo dodatki zmieniły się, odkąd otworzyłeś(-aś) ten formularz. Sprawdź podsumowanie i kliknij „Wyślij zapis” jeszcze raz.',
     errors: {
       required: 'To pole jest wymagane.',
       tooLong: 'Za długie.',
@@ -287,6 +298,7 @@ const pl = {
       phone: 'Wpisz numer telefonu, np. +48 600 100 200.',
       birthDate: 'Wpisz prawdziwą datę urodzenia.',
       adult: 'W dniu wyjazdu trzeba mieć ukończone 18 lat.',
+      option: 'Wybierz jedną z opcji.',
       nip: 'Sprawdź NIP — to 10 cyfr, np. 123-456-32-18.',
       consent: 'Bez tego potwierdzenia nie możemy przyjąć zapisu.',
       terms: 'Zapis wymaga akceptacji warunków uczestnictwa.',

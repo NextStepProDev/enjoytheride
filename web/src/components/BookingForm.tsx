@@ -1,13 +1,26 @@
 'use client'
 
-import { useActionState, type ReactNode } from 'react'
+import { Fragment, useActionState, useEffect, useRef, useState, type ReactNode } from 'react'
 
+import type { Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries/pl'
 import type { BookingState } from '@/lib/bookingAction'
 import { BOOKING_SOURCES } from '@/lib/bookings'
 import { DEFAULT_PHONE_PREFIX, MAX_LENGTH, PHONE_PREFIXES, type TextField } from '@/lib/bookingForm'
+import {
+  extraField,
+  extraLabel,
+  extraOptionField,
+  lacksOption,
+  OFFER_FIELD,
+  readExtras,
+  type ChosenExtra,
+  type OfferedExtra,
+} from '@/lib/extras'
 import { HONEYPOT_FIELD, STAMP_FIELD } from '@/lib/formGuard'
+import { formatPrice } from '@/lib/tripFormat'
 
+import { KeptSelect } from './KeptSelect'
 import { useRevealOnError } from './useRevealOnError'
 import { withPolicyLink } from './withPolicyLink'
 
@@ -77,7 +90,10 @@ export function BookingForm({
   privacyLink,
   termsHref,
   sfiHref,
+  lang,
   price,
+  extras,
+  offer,
   deposit,
   stamp,
 }: {
@@ -94,14 +110,36 @@ export function BookingForm({
   termsHref: string | null
   /** The Standard Information Form, when published — otherwise no box. */
   sfiHref: string | null
-  /** The trip's price and deposit as the page formats them; no deposit = null. */
-  price: string
+  lang: Locale
+  /** The trip's price in PLN; the sum with the extras is counted here as they are ticked. */
+  price: number
+  /** What the trip offers, with each charge as the page formats it. */
+  extras: (OfferedExtra & { charge: string })[]
+  /** The price and extras shown here, for the server to compare (`offerKey`). */
+  offer: string
+  /** As the page formats it; no deposit = null. */
   deposit: string | null
   /** When the page was rendered, signed (`lib/formGuard.ts`). */
   stamp: string
 }) {
   const [state, formAction, pending] = useActionState(action, { status: 'idle' })
   const summaryRef = useRevealOnError(state.status === 'error', state)
+
+  // Ticked by now. An answer of the server resets the form to `state.values`,
+  // so ticks count only for the answer they were made after.
+  const formRef = useRef<HTMLFormElement>(null)
+  const [ticked, setTicked] = useState<{ after: BookingState; extras: ChosenExtra[] } | null>(null)
+  const readForm = () => {
+    if (!formRef.current) return
+    const form = new FormData(formRef.current)
+    setTicked({ after: state, extras: readExtras((name) => form.get(name), extras) })
+  }
+  // Boxes ticked before the script came, or restored by the browser on "back".
+  useEffect(() => {
+    const timer = setTimeout(readForm)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, [])
 
   if (state.status === 'done') {
     return (
@@ -115,6 +153,9 @@ export function BookingForm({
   const errors = state.status === 'error' ? state.errors : {}
   const values = state.status === 'error' ? state.values : {}
   const problem = state.status === 'error' ? state.problem : null
+  const chosen = ticked?.after === state ? ticked.extras : (values.extras ?? [])
+  const added = extras.filter((extra) => chosen.some(({ id }) => id === extra.id))
+  const total = added.reduce((sum, extra) => sum + extra.price, price)
   const hasFieldErrors = Object.keys(errors).length > 0
 
   const field = (
@@ -195,8 +236,9 @@ export function BookingForm({
   )
 
   return (
-    <form action={formAction} className="flex flex-col gap-10">
+    <form ref={formRef} action={formAction} className="flex flex-col gap-10">
       <input type="hidden" name={STAMP_FIELD} value={stamp} />
+      <input type="hidden" name={OFFER_FIELD} value={offer} />
       {/* The honeypot: off-screen and hidden from screen readers; a person
           never fills it, a simple bot does (`lib/formGuard.ts`). */}
       <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
@@ -225,7 +267,9 @@ export function BookingForm({
                 ? t.failed
                 : problem === 'tooFast'
                   ? t.tooFast
-                  : t.errorSummary}
+                  : problem === 'changed'
+                    ? t.changed
+                    : t.errorSummary}
         </p>
       )}
 
@@ -240,10 +284,10 @@ export function BookingForm({
               {t.fields.phone}
             </label>
             <div className="flex gap-2">
-              <select
+              <KeptSelect
                 name="phonePrefix"
                 aria-label={t.phonePrefix}
-                defaultValue={values.phonePrefix || DEFAULT_PHONE_PREFIX}
+                kept={values.phonePrefix || DEFAULT_PHONE_PREFIX}
                 autoComplete={AUTOCOMPLETE.phonePrefix}
                 className={`${INPUT.replace('w-full ', '')} shrink-0 px-3`}
               >
@@ -252,7 +296,7 @@ export function BookingForm({
                     {prefix.code} {prefix.dial}
                   </option>
                 ))}
-              </select>
+              </KeptSelect>
               <input
                 id="phone"
                 name="phone"
@@ -345,6 +389,73 @@ export function BookingForm({
         </div>
       </fieldset>
 
+      {extras.length > 0 && (
+        <fieldset className="flex flex-col gap-3" onChange={readForm}>
+          <legend className="mb-1 font-display text-[22px] font-bold">{t.extras}</legend>
+          <p className="mb-2 text-[15px] text-muted">{t.extrasLead}</p>
+          {extras.map((extra) => {
+            const kept = values.extras?.find(({ id }) => id === extra.id)
+            const optionField = extraOptionField(extra.id)
+            const missing = !!errors.extras && lacksOption(extra, values.extras ?? [])
+            return (
+              <div
+                key={extra.id}
+                className="group rounded-card border border-line has-[input:checked]:border-accent has-[input:checked]:bg-surface"
+              >
+                <label className="flex cursor-pointer items-start gap-3 p-4">
+                  <input
+                    type="checkbox"
+                    name={extraField(extra.id)}
+                    defaultChecked={!!kept}
+                    className="mt-1 size-5 shrink-0 accent-accent"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="font-medium">{extra.name}</span>
+                    {extra.note && (
+                      <span className="block text-[15px] text-muted">{extra.note}</span>
+                    )}
+                  </span>
+                  <span className="shrink-0 font-semibold">{extra.charge}</span>
+                </label>
+                {/* Shown by the tick itself (CSS), so it works without JavaScript.
+                    `input:checked`, not `:checked`: a list's chosen option matches that too. */}
+                {extra.options.length > 0 && (
+                  <div className="hidden flex-col gap-1.5 px-4 pb-4 pl-12 group-has-[input:checked]:flex sm:max-w-sm">
+                    <label htmlFor={optionField} className="text-[15px] text-muted">
+                      {t.extrasOption}
+                    </label>
+                    <KeptSelect
+                      id={optionField}
+                      name={optionField}
+                      kept={kept?.option ?? ''}
+                      required={chosen.some(({ id }) => id === extra.id)}
+                      aria-invalid={missing || undefined}
+                      aria-describedby={missing ? `${optionField}-error` : undefined}
+                      className={INPUT}
+                    >
+                      <option value="">{t.extrasChoose}</option>
+                      {extra.options.map(({ id, label }) => (
+                        <option key={id} value={id}>
+                          {label}
+                        </option>
+                      ))}
+                    </KeptSelect>
+                    {missing && (
+                      <p
+                        id={`${optionField}-error`}
+                        className="text-[15px] font-medium text-danger"
+                      >
+                        {t.errors.option}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </fieldset>
+      )}
+
       {/* Invoice details: a native <details> — in the HTML whatever its state
           (rule 8), open again when a refused send had something in it. */}
       <fieldset className="flex flex-col gap-5">
@@ -375,14 +486,14 @@ export function BookingForm({
           <label htmlFor="source" className="font-medium">
             {t.source}
           </label>
-          <select id="source" name="source" defaultValue={values.source ?? ''} className={INPUT}>
+          <KeptSelect id="source" name="source" kept={values.source ?? ''} className={INPUT}>
             <option value="">{t.sourceChoose}</option>
             {BOOKING_SOURCES.map((source) => (
               <option key={source} value={source}>
                 {t.sources[source]}
               </option>
             ))}
-          </select>
+          </KeptSelect>
         </div>
         {field('message', 'text', true)}
       </fieldset>
@@ -432,13 +543,36 @@ export function BookingForm({
         <h2 id="summary-title" className="font-display text-[22px] font-bold">
           {t.summary}
         </h2>
-        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-lg">
-          <dt className="text-muted">{t.summaryPrice}</dt>
-          <dd className="font-medium">{price}</dd>
+        <dl className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-2 text-lg sm:max-w-md">
+          {added.length > 0 && (
+            <>
+              <dt className="text-muted">{t.summaryTrip}</dt>
+              <dd className="text-right font-medium">{formatPrice(lang, price)}</dd>
+              {added.map((extra) => {
+                const option = chosen.find(({ id }) => id === extra.id)?.option
+                const label = extra.options.find(({ id }) => id === option)?.label
+                return (
+                  <Fragment key={extra.id}>
+                    <dt className="text-muted">{extraLabel(extra.name, label)}</dt>
+                    <dd className="text-right font-medium">{extra.charge}</dd>
+                  </Fragment>
+                )
+              })}
+            </>
+          )}
+          <dt className={added.length > 0 ? 'font-semibold' : 'text-muted'}>
+            {added.length > 0 ? t.summaryTotal : t.summaryPrice}
+          </dt>
+          <dd
+            aria-live="polite"
+            className={`text-right ${added.length > 0 ? 'font-bold' : 'font-medium'}`}
+          >
+            {formatPrice(lang, total)}
+          </dd>
           {deposit && (
             <>
               <dt className="text-muted">{t.summaryDeposit}</dt>
-              <dd className="font-medium">{deposit}</dd>
+              <dd className="text-right font-medium">{deposit}</dd>
             </>
           )}
         </dl>

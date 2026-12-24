@@ -115,7 +115,10 @@ export interface BookingEmailData {
   tripTitle: string
   startDate: string
   endDate: string
+  /** With the extras. */
   price: number
+  /** One line each (`lib/bookedExtras.ts`), in the reader's language. */
+  extras: string[]
   deposit: number
   /** A place, or the waiting list. */
   waitlist: boolean
@@ -131,6 +134,8 @@ const BOOKING_TEXT: Record<
     trip: string
     dates: string
     price: string
+    extras: string
+    priceWithExtras: string
     deposit: string
     note: string
   }
@@ -154,6 +159,8 @@ const BOOKING_TEXT: Record<
     trip: 'Wyjazd',
     dates: 'Termin',
     price: 'Cena',
+    extras: 'Dodatki',
+    priceWithExtras: 'Cena z dodatkami',
     deposit: 'Zaliczka',
     note: 'Chcesz coś zmienić albo zrezygnować? Odpowiedz na tego maila — trafi prosto do nas.',
   },
@@ -174,6 +181,8 @@ const BOOKING_TEXT: Record<
     trip: 'Trip',
     dates: 'Dates',
     price: 'Price',
+    extras: 'Extras',
+    priceWithExtras: 'Price with extras',
     deposit: 'Deposit',
     note: 'Want to change something or cancel? Reply to this email — it comes straight to us.',
   },
@@ -185,8 +194,10 @@ export function bookingReceivedEmail(data: BookingEmailData): Email {
   const details: [string, string][] = [
     [t.trip, data.tripTitle],
     [t.dates, formatDateRange(data.lang, data.startDate, data.endDate)],
-    [t.price, formatPrice(data.lang, data.price)],
   ]
+  const withExtras = data.extras.length > 0
+  if (withExtras) details.push([t.extras, data.extras.join('\n')])
+  details.push([withExtras ? t.priceWithExtras : t.price, formatPrice(data.lang, data.price)])
   if (data.deposit > 0) details.push([t.deposit, formatPrice(data.lang, data.deposit)])
   return {
     subject: `${t.subject(data.tripTitle, data.waitlist)} — ${BRAND}`,
@@ -235,6 +246,10 @@ export function bookingNoticeEmail(data: BookingNoticeData): Email {
     ['Data urodzenia', data.birthDate],
     ['Adres', data.address],
   ]
+  if (data.extras.length > 0) {
+    details.push(['Dodatki', data.extras.join('\n')])
+    details.push(['Cena z dodatkami', formatPrice('pl', data.price)])
+  }
   if (data.emergency) details.push(['Kontakt alarmowy', data.emergency])
   if (data.invoice) details.push(['Dane do faktury', data.invoice])
   if (data.discountCode) {

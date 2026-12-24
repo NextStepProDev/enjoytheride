@@ -61,6 +61,10 @@ and nothing to keep in sync by hand.
   confirmation in their language, the organiser a notice; "deposit received",
   statuses and an Excel export live in the panel. Bots are stopped by a hidden
   field and a signed timestamp: no third-party script, no cookie.
+- **Extras with a price.** A bike, a jersey, a single room: one list in the
+  panel, picked per trip, in both languages. The rider ticks them while
+  booking and sees the total at once; the server counts it again, and a price
+  changed in the meantime is shown before anything is booked.
 - **A contact form.** Questions land in the panel with a status, and in the
   organiser's inbox with a reply that goes straight to the person who wrote.
   A trip page's "Ask about this trip" opens the form with the trip chosen.

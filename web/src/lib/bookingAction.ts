@@ -1,5 +1,6 @@
 'use server'
 
+import { refresh } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
@@ -17,6 +18,7 @@ import {
   getTermsInForce,
   getTripBySlug,
 } from '@/lib/content'
+import { OFFER_FIELD, offerKey, offeredExtras } from '@/lib/extras'
 import { judgeForm } from '@/lib/formGuard'
 import { polishDate } from '@/lib/polishDay'
 
@@ -25,7 +27,7 @@ export type BookingState =
   | {
       status: 'error'
       /** A message for the whole form (dictionary key), or none when fields carry the errors. */
-      problem: 'tooManyAttempts' | 'closed' | 'failed' | 'tooFast' | null
+      problem: 'tooManyAttempts' | 'closed' | 'failed' | 'tooFast' | 'changed' | null
       errors: BookingCheck['errors']
       values: Partial<BookingValues>
     }
@@ -48,7 +50,7 @@ export async function bookTrip(
   form: FormData,
 ): Promise<BookingState> {
   const fail = (
-    problem: 'tooManyAttempts' | 'closed' | 'failed' | 'tooFast',
+    problem: 'tooManyAttempts' | 'closed' | 'failed' | 'tooFast' | 'changed',
     values: Partial<BookingValues> = {},
   ): BookingState => ({ status: 'error', problem, errors: {}, values })
   if (!(await actionAllowed())) return fail('tooManyAttempts')
@@ -61,7 +63,9 @@ export async function bookTrip(
   // wait — they are asked to check and send again, with the form kept.
   const verdict = judgeForm((name) => form.get(name), process.env.PAYLOAD_SECRET ?? '', Date.now())
   if (verdict === 'tooFast') {
-    const kept = checkBooking((name) => form.get(name), '9999-12-31', false).values
+    const trip = await getTripBySlug(lang, slug)
+    const offered = trip ? offeredExtras(trip) : []
+    const kept = checkBooking((name) => form.get(name), '9999-12-31', false, false, offered).values
     return fail('tooFast', kept)
   }
   if (verdict !== 'person') {
@@ -78,12 +82,21 @@ export async function bookTrip(
     getTermsInForce(lang),
     getStandardInformationFormInForce(lang),
   ])
+  const offered = offeredExtras(trip)
   const check = checkBooking(
     (name) => form.get(name),
     polishDate(new Date(trip.startDate)),
     !!terms,
     !!sfi,
+    offered,
   )
+  // Not what the form showed any more (`offerKey`): the page is rendered
+  // again with today's price and extras, and nothing is booked until the
+  // person has seen them.
+  if (form.get(OFFER_FIELD) !== offerKey(trip, offered)) {
+    refresh()
+    return fail('changed', check.values)
+  }
   if (Object.keys(check.errors).length > 0) {
     return { status: 'error', problem: null, errors: check.errors, values: check.values }
   }

@@ -6,6 +6,7 @@ import {
   formatDateRangeShort,
   formatDayCount,
   formatMeasure,
+  formatMonth,
   formatPrice,
   tripDays,
 } from '@/lib/tripFormat'
@@ -79,4 +80,11 @@ test('a day count reads naturally in both languages', () => {
   assert.equal(formatDayCount('pl', 8), '8 dni')
   assert.equal(formatDayCount('en', 1), '1 day')
   assert.equal(formatDayCount('en', 8), '8 days')
+})
+
+test('a finished trip’s month, by the Polish day', () => {
+  assert.equal(formatMonth('pl', '2026-10-10T12:00:00Z'), 'Październik 2026')
+  assert.equal(formatMonth('en', '2026-10-10T12:00:00Z'), 'October 2026')
+  // 23:30 UTC on 30 September is already October in Poland.
+  assert.equal(formatMonth('pl', '2026-09-30T23:30:00Z'), 'Październik 2026')
 })

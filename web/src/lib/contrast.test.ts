@@ -109,3 +109,16 @@ test('contrast: the ink behind the first screen’s text holds on a white photo'
   assert.match(read('pageFrame.ts'), /'mx-auto w-full max-w-7xl px-5 sm:px-8 xl:px-12'/)
   assert.match(page, /<h1 className="[^"]*\bmax-w-4xl\b/)
 })
+
+test('contrast: a name on a finished trip’s photo holds on a white one', () => {
+  const ink = /\.poster-ink \{([^}]*)\}/.exec(css)?.[1] ?? ''
+  const weakest = Number(/(\d+)%, transparent\) calc\(100% - 3\.25rem\)/.exec(ink)?.[1]) / 100
+  const channel = (at: number) =>
+    Math.round(255 - (255 - parseInt(color('ink').slice(at, at + 2), 16)) * weakest)
+  const behind = `#${[1, 3, 5].map((at) => channel(at).toString(16).padStart(2, '0')).join('')}`
+  const ratio = contrast(WHITE, behind)
+  assert.ok(ratio >= 4.5, `${ratio.toFixed(2)}:1`)
+  // The ink is whole from above the first line: the text starts at `pt-14` (3.5rem).
+  const card = readFileSync(join(process.cwd(), 'src/components/PastTrips.tsx'), 'utf8')
+  assert.match(card, /poster-ink [^"]*\bpt-14\b/)
+})

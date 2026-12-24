@@ -363,7 +363,8 @@ once.
   0.34.0 the extras chosen, with the size where there is one. The
   booking clause's list of data (`lib/consent.ts`) is hers to widen.
 - **The booking clause is an ACKNOWLEDGEMENT, not a consent** (since
-  18.12.2026, version `2026-12-18b`): the booking is a contract. Its words
+  18.12.2026, version `2026-12-18b`): a booking is a step BEFORE a contract,
+  which comes with the payment (Agata, 21.12.2026). Its words
   `PRIVACY_LINK_TEXT` become the policy's link on the form; the stored text
   stays plain (rule 16). The field is still named `consent`. On 21.12.2026
   Agata briefly asked for a consent wording (version `2026-12-21`, live in
@@ -907,7 +908,9 @@ accents) that the page meets with rounded corners — after b-bike and
 Boneshakers, the sites Agata likes; a sky footer under a hand-drawn wave
 was tried and read as twee (18.12.2026); the home page's first screen on navy with
 the white logo drawn large behind (until the photo/video covers it); the
-heading's accent words in sky, with no underline (decided 19.12.2026);
+heading's accent words in sky, with no underline (decided 19.12.2026) — Agata's
+own field, three words at most (`lib/headingAccent.ts`, 24.12.2026: a whole blue
+line is no accent; "the last two words" by code would cut "where the sun is");
 every other page's `<h1>` underlined by hand in navy
 (`components/HandUnderlined.tsx`, 19.12.2026): ONE thin, slightly trembling
 pen line, as thin as the logo's lines, going across and back two or three
@@ -1040,6 +1043,19 @@ photos on demand while you scroll, and a Chrome trace there dropped 8 frames
 in a row even for a plain fade. Covered by `tests/integration/whyUs.int.ts`
 (through the preview; read the HTML only up to `</main>` — after it Next
 repeats the whole tree in the page's data).
+
+**Finished trips — "Za nami"** (24.12.2026, `components/PastTrips.tsx`): under
+the trip list, a pale band of its own with posters — the name and the month ON the
+photo, no price. The list above runs into the future, this one from the latest
+trip back; in one list the order would look broken. From 3 finished trips
+(fewer looked empty), 8 shown and 8 more at each click (`<details>` one inside
+another, so no script). No page
+numbers and no months on the list (Mateusz): a finished trip leaves it by
+itself. The ink hangs on the TEXT (`.poster-ink`, guarded by
+`contrast.test.ts`): it holds on a white photo and under a long name, which
+makes the card taller. `data-band-end` on a page's last band gives its colour
+to the footer's rounded edge (`under-band:`). An uneven mosaic was tried in a
+mock-up; the even one was chosen.
 
 **Reveal on scroll** (19.12.2026): an element with `data-reveal` fades in,
 16 px up, once it comes on screen, ONCE; a row coming in together follows

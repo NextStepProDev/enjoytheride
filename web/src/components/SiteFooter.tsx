@@ -84,7 +84,7 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
           touch, one of Agata's references): a straight edge, no ornament. */}
       <div
         aria-hidden="true"
-        className="h-12 rounded-b-[1.75rem] bg-bg sm:h-16 sm:rounded-b-[2.5rem]"
+        className="h-12 rounded-b-[1.75rem] bg-bg under-band:relative under-band:-mt-px under-band:bg-surface sm:h-16 sm:rounded-b-[2.5rem]"
       />
       <div
         className={`${PAGE_FRAME} grid gap-x-6 gap-y-7 pt-12 pb-12 lg:pt-16 lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:gap-x-12 xl:grid-cols-[auto_auto_minmax(0,21rem)_24rem] xl:justify-between xl:gap-x-8`}

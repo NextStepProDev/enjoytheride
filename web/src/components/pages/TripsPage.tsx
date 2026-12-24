@@ -1,8 +1,10 @@
 import { getDictionary } from '@/i18n/dictionaries'
+import { PastTrips } from '@/components/PastTrips'
 import { TripCard } from '@/components/TripCard'
-import { getUpcomingTrips } from '@/lib/content'
+import { getPastTrips, getUpcomingTrips } from '@/lib/content'
 import { hasText } from '@/lib/pageContent'
 import { TRIPS } from '@/lib/seo'
+import type { Trip } from '@/payload-types'
 
 import { ContentPage } from './ContentPage'
 import { contentMetadata, type PageDefinition } from './pageRoute'
@@ -11,7 +13,8 @@ import { contentMetadata, type PageDefinition } from './pageRoute'
  * "Wyjazdy" ↔ "Trips" — published trips that have not ended (Polish day,
  * rule 25), soonest first. A trip with no title in this language is not
  * translated yet and is left off. No filters or paging: a handful of trips,
- * and dense filter bars are one of the things Agata disliked.
+ * and dense filter bars are one of the things Agata disliked. The finished ones
+ * follow in a section of their own (`PastTrips`).
  *
  * Never `noindex`: with no trips the page still says "new dates soon" and
  * stays the address people share.
@@ -22,7 +25,9 @@ export const tripsPage: PageDefinition = {
   },
   async render(lang) {
     const t = getDictionary(lang).trips
-    const trips = (await getUpcomingTrips(lang)).filter((trip) => hasText(trip.title))
+    const [trips, past] = (await Promise.all([getUpcomingTrips(lang), getPastTrips(lang)])).map(
+      (list) => list.filter((trip) => hasText(trip.title)),
+    ) as [Trip[], Trip[]]
     return (
       <ContentPage lang={lang} heading={t.heading} empty={false} wide>
         {trips.length === 0 ? (
@@ -36,6 +41,7 @@ export const tripsPage: PageDefinition = {
             ))}
           </ul>
         )}
+        <PastTrips trips={past} lang={lang} />
       </ContentPage>
     )
   },

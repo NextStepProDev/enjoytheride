@@ -7,6 +7,8 @@
    layout, `on-photo` the colours: with the phone menu open the header is the
    light bar again, but the page must not jump. */
 @custom-variant under-header (body:has([data-under-header]) &);
+/* The footer's rounded edge under a page that ends on a pale band. */
+@custom-variant under-band (body:has([data-band-end]) &);
 @custom-variant on-photo (body:has([data-under-header]):not(:has(header [aria-expanded='true'])) &);
 
 /*
@@ -405,6 +407,18 @@ body:has([data-under-header]) > [data-preview-banner] {
   text-shadow:
     0 0 34px color-mix(in srgb, var(--color-ink) 65%, transparent),
     0 0 14px color-mix(in srgb, var(--color-ink) 50%, transparent);
+}
+
+/* The ink behind a text on a photo card ("Za nami"): from the first line's top
+   down, in rem from the TEXT, so it holds on a white photo and under a name of
+   any length. `contrast.test.ts` guards how much. */
+.poster-ink {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-ink) 86%, transparent),
+    color-mix(in srgb, var(--color-ink) 64%, transparent) calc(100% - 3.25rem),
+    transparent
+  );
 }
 
 /* The mountain road down the home page and beside a trip's programme

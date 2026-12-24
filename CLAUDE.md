@@ -931,7 +931,10 @@ in `globals.css` do the rest without a script: `under-header:` is the layout
 (the header's negative margin = its own height, in rem like the header — in
 px a visitor's larger font left a light strip above the photo), `on-photo:`
 the colours, off while the phone menu is open. In the panel's preview the
-banner moves above the header. The ink over the photo is laid in two places,
+banner moves above the header. On a phone all of it fits what Safari leaves
+visible (24.12.2026, 0.35.1; it took 809–921 px of some 550–760): the buttons share
+a row and only the nearest date shows — measure again at 375×553, 393×659 and
+440×763 before adding anything there. The ink over the photo is laid in two places,
 behind the menu (`.hero-scrim`) and behind the text (`.hero-ink`), each in rem
 from what it stands behind, never in % of the screen: hung on the window's
 height it left the heading on the bare photo in a low window (1366×640). HOW

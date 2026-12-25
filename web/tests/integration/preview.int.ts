@@ -59,6 +59,8 @@ test('preview: a panel account sees a draft trip, marked and not indexed', async
   assert.ok(html.includes(trip.title), 'draft title missing')
   assert.ok(html.includes('Podgląd wersji roboczej'), 'preview banner missing')
   assert.match(html, /<meta name="robots" content="noindex, nofollow"/)
+  // A draft has no booking form: the header's "Zapisz się" must not lead to a 404.
+  assert.doesNotMatch(html, /<main[^>]*data-bookable/)
 })
 
 test('preview: the draft-mode cookie alone (no panel session) shows nothing', async () => {

@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 import { getSiteConfig } from '@/lib/content'
 import { webUrl } from '@/lib/pageContent'
 import { profileHandle } from '@/lib/social'
@@ -19,6 +20,7 @@ const FACEBOOK_PATH =
   'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z'
 
 type Network = 'Instagram' | 'Facebook'
+const GLYPH: Record<Network, string> = { Instagram: INSTAGRAM_PATH, Facebook: FACEBOOK_PATH }
 
 /**
  * `onLight` (the contact page): navy, white glyph. `onDark` (the footer):
@@ -52,6 +54,48 @@ function NetworkIcon({ network, tone }: { network: Network; tone: Tone }) {
   )
 }
 
+/** The profiles filled in in "Ustawienia serwisu", in the site's order. */
+async function profiles(lang: Locale): Promise<[Network, string][]> {
+  const { instagram, facebook } = await getSiteConfig(lang)
+  return (
+    [
+      ['Instagram', webUrl(instagram)],
+      ['Facebook', webUrl(facebook)],
+    ] as const
+  ).filter((link): link is [Network, string] => Boolean(link[1]))
+}
+
+/**
+ * The header's version (Agata, 25.12.2026): the marks alone, small and in the
+ * menu's own colour, so that "Zapisz się" stays the button people see. In a new
+ * tab, or the trip someone was reading is gone; the name says so.
+ */
+export async function SocialIcons({ lang, className }: { lang: Locale; className?: string }) {
+  const links = await profiles(lang)
+  if (links.length === 0) return null
+  const t = getDictionary(lang)
+  return (
+    <ul aria-label={t.footer.social} className={className}>
+      {links.map(([name, href]) => (
+        <li key={name}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener"
+            aria-label={`${name} (${t.nav.newTab})`}
+            title={name}
+            className="flex h-11 w-10 items-center justify-center text-muted hover:text-accent-dark on-photo:text-white on-photo:hover:text-accent-light"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
+              <path fill="currentColor" d={GLYPH[name]} />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /**
  * Instagram and Facebook from "Ustawienia serwisu" — plain links, never an
  * embedded feed or "like" button: those set tracking cookies, and the site
@@ -77,13 +121,7 @@ export async function SocialLinks({
   /** A visible heading above the list, inside the `<nav>`; dropped with it. */
   heading?: React.ReactNode
 }) {
-  const { instagram, facebook } = await getSiteConfig(lang)
-  const links = (
-    [
-      ['Instagram', webUrl(instagram)],
-      ['Facebook', webUrl(facebook)],
-    ] as const
-  ).filter((link): link is [Network, string] => Boolean(link[1]))
+  const links = await profiles(lang)
   if (links.length === 0) return null
   const list = (
     <ul className={className}>

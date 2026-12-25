@@ -1,7 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { alternates, TRANSLATED_PAGES, translatedPath, visiblePath } from '@/lib/seo'
+import {
+  alternates,
+  bookingTargets,
+  TRANSLATED_PAGES,
+  translatedPath,
+  visiblePath,
+} from '@/lib/seo'
 
 test('each language points at itself as canonical and lists both, with x-default', () => {
   const paths = { pl: '/wyjazdy', en: '/trips' }
@@ -41,6 +47,34 @@ test("a trip's page switches to the same trip in the other language", () => {
   // Deeper or foreign-named addresses are not trips.
   assert.equal(translatedPath('/wyjazdy/a/b', 'en'), '/en')
   assert.equal(translatedPath('/en/wyjazdy/dolomity-2027', 'pl'), '/')
+})
+
+test('"Zapisz się" leads to the list of trips, on a trip’s page to its form too', () => {
+  for (const path of ['/', '/faq', '/wyjazdy', '/pl/o-nas', '/nie-ma-takiej', '/wyjazdy/a/b']) {
+    assert.deepEqual(bookingTargets(path), { choose: '/zapisy', trip: null }, path)
+  }
+  assert.deepEqual(bookingTargets('/en/about'), { choose: '/en/book', trip: null })
+  assert.deepEqual(bookingTargets('/wyjazdy/dolomity-2027'), {
+    choose: '/zapisy',
+    trip: '/wyjazdy/dolomity-2027/zapis',
+  })
+  assert.deepEqual(bookingTargets('/pl/wyjazdy/dolomity-2027/'), {
+    choose: '/zapisy',
+    trip: '/wyjazdy/dolomity-2027/zapis',
+  })
+  assert.equal(bookingTargets('/en/trips/dolomity-2027').trip, '/en/trips/dolomity-2027/book')
+})
+
+test('"Zapisz się" is gone while someone is booking: a click would lose the form', () => {
+  for (const path of ['/zapisy', '/en/book', '/wyjazdy/x/zapis', '/en/trips/x/book']) {
+    assert.deepEqual(bookingTargets(path), { choose: null, trip: null }, path)
+  }
+})
+
+test('the list of trips to book switches language, and stays out of the sitemap', () => {
+  assert.equal(translatedPath('/zapisy', 'en'), '/en/book')
+  assert.equal(translatedPath('/en/book', 'pl'), '/zapisy')
+  assert.ok(!TRANSLATED_PAGES.some((page) => page.pl === '/zapisy'))
 })
 
 test('the switch tolerates the internal /pl prefix', () => {

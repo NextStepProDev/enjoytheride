@@ -35,6 +35,13 @@ export function tripPaths(slug: string): LocalizedPaths {
   return { pl: `${TRIPS.pl}/${slug}`, en: `${TRIPS.en}/${slug}` }
 }
 
+/**
+ * The trips one can book now, each leading to its form: where the header's
+ * "Zapisz się" sends a visitor who has not chosen a trip. Not in
+ * `TRANSLATED_PAGES`: noindex, so not in the sitemap either.
+ */
+export const BOOKING: LocalizedPaths = { pl: '/zapisy', en: '/book' }
+
 /** A trip's booking form (stage 2) — not in the sitemap (noindex). */
 export function bookingPaths(slug: string): LocalizedPaths {
   return { pl: `${TRIPS.pl}/${slug}/zapis`, en: `${TRIPS.en}/${slug}/book` }
@@ -106,6 +113,32 @@ export function visiblePath(pathname: string): string {
     : pathname
 }
 
+/** An address as the site knows it: its language, the page inside it, and the trip, if it is one's. */
+function readPath(pathname: string) {
+  const segments = pathname.split('/')
+  const prefix = segments[1] ?? ''
+  const lang: Locale = hasLocale(prefix) ? prefix : DEFAULT_LOCALE
+  const rest = hasLocale(prefix) ? `/${segments.slice(2).join('/')}` : pathname
+  const inside = rest.length > 1 ? rest.replace(/\/$/, '') : '/'
+  const trip = inside.match(new RegExp(`^${TRIPS[lang]}/([a-z0-9-]+)(/${BOOKING_SEGMENT[lang]})?$`))
+  return { lang, inside, slug: trip?.[1] ?? null, form: Boolean(trip?.[2]) }
+}
+
+/**
+ * Where the header's "Zapisz się" leads from `pathname`. `choose`: the list of
+ * trips, null where the visitor is booking already — on the list and on a form,
+ * whose half-filled fields a click would lose. `trip`: on a trip's page, its
+ * form; the page itself says whether it can be booked (`data-bookable`), because
+ * an address cannot tell a finished trip, or one that does not exist.
+ */
+export function bookingTargets(pathname: string): { choose: string | null; trip: string | null } {
+  const { lang, inside, slug, form } = readPath(pathname)
+  return {
+    choose: form || inside === BOOKING[lang] ? null : localePath(lang, BOOKING[lang]),
+    trip: slug && !form ? localePath(lang, bookingPaths(slug)[lang]) : null,
+  }
+}
+
 /**
  * Where the language switch leads from `pathname` (the address in the
  * browser): the same page in `target`, or the target's home page when the
@@ -116,18 +149,11 @@ export function visiblePath(pathname: string): string {
  * internally.
  */
 export function translatedPath(pathname: string, target: Locale): string {
-  const segments = pathname.split('/')
-  const prefix = segments[1] ?? ''
-  const current: Locale = hasLocale(prefix) ? prefix : DEFAULT_LOCALE
-  const rest = hasLocale(prefix) ? `/${segments.slice(2).join('/')}` : pathname
-  const inside = rest.length > 1 ? rest.replace(/\/$/, '') : '/'
-  const page = TRANSLATED_PAGES.find((paths) => paths[current] === inside)
+  const { lang, inside, slug, form } = readPath(pathname)
+  const page = [...TRANSLATED_PAGES, BOOKING].find((paths) => paths[lang] === inside)
   if (page) return localePath(target, page[target])
-  const trip = inside.match(
-    new RegExp(`^${TRIPS[current]}/([a-z0-9-]+)(/${BOOKING_SEGMENT[current]})?$`),
-  )
-  if (!trip) return localePath(target, '/')
-  return localePath(target, (trip[2] ? bookingPaths : tripPaths)(trip[1]!)[target])
+  if (!slug) return localePath(target, '/')
+  return localePath(target, (form ? bookingPaths : tripPaths)(slug)[target])
 }
 
 /**

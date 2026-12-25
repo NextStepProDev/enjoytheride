@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useId, useState } from 'react'
 
-import { visiblePath } from '@/lib/seo'
+import { bookingTargets, visiblePath } from '@/lib/seo'
 
 export interface NavLink {
   href: string
@@ -17,9 +17,36 @@ function isCurrent(pathname: string, href: string): boolean {
 }
 
 /**
+ * "Zapisz się" (Agata's wish from her first mail). To the list of trips, or, on
+ * the page of a trip one can book, straight to its form: both links are in the
+ * HTML and the page's own mark (`data-bookable`, `globals.css`) picks one, so a
+ * finished trip, a draft or a 404 leads to the list and never to a dead end.
+ * Gone while someone is booking: a click would lose a half-filled form.
+ */
+function BookButton({ pathname, label }: { pathname: string; label: string }) {
+  const { choose, trip } = bookingTargets(pathname)
+  const look =
+    'btn min-h-11 px-[min(1rem,4vw)] text-[15px] whitespace-nowrap sm:px-6 sm:text-base on-photo:bg-sky on-photo:text-ink on-photo:hover:bg-white on-photo:text-shadow-none'
+  if (!choose) return null
+  return (
+    <>
+      <Link href={choose} className={`${look} ${trip ? 'on-bookable:hidden' : ''}`}>
+        {label}
+      </Link>
+      {trip && (
+        <Link href={trip} className={`${look} not-on-bookable:hidden`}>
+          {label}
+        </Link>
+      )}
+    </>
+  )
+}
+
+/**
  * The header's menu: a row of links on wide screens, a button with a panel
- * below `lg`. Client-side only for the current-page mark (the layout does not
- * know which page it wraps) and the toggle.
+ * below `nav` (`globals.css`). "Zapisz się" stands in the bar at every width.
+ * Client-side only for what depends on the page (the layout does not know which
+ * one it wraps) and the toggle.
  *
  * The phone panel is in the HTML from the start, closed with `hidden`
  * (rule 8), and closes itself on navigation and on Escape.
@@ -28,12 +55,17 @@ export function HeaderNav({
   links,
   label,
   menuLabels,
+  bookLabel,
   languageSwitch,
+  social,
 }: {
   links: NavLink[]
   label: string
   menuLabels: { open: string; close: string }
+  bookLabel: string
   languageSwitch: React.ReactNode
+  /** The networks' icons; nothing when no profile is filled in. */
+  social: React.ReactNode
 }) {
   const pathname = visiblePath(usePathname() ?? '/')
   const [open, setOpen] = useState(false)
@@ -59,14 +91,14 @@ export function HeaderNav({
 
   return (
     <>
-      <nav aria-label={label} className="hidden flex-1 justify-center lg:flex">
+      <nav aria-label={label} className="hidden nav:block">
         <ul className="flex gap-0.5">
           {items.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
                 aria-current={link.current ? 'page' : undefined}
-                className="inline-flex min-h-11 items-center px-3 text-base font-medium whitespace-nowrap xl:px-3.5 xl:text-[17px] hover:text-accent-dark aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)] on-photo:hover:text-accent-light"
+                className="inline-flex min-h-11 items-center px-2.5 text-base font-medium whitespace-nowrap xl:px-3.5 xl:text-[17px] hover:text-accent-dark aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)] on-photo:hover:text-accent-light"
               >
                 {link.label}
               </Link>
@@ -74,15 +106,19 @@ export function HeaderNav({
           ))}
         </ul>
       </nav>
-      <div className="ml-auto flex items-center gap-2">
-        <span className="hidden lg:inline">{languageSwitch}</span>
+      <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+        <div className="hidden items-center gap-1 nav:flex">
+          {social}
+          {languageSwitch}
+        </div>
+        <BookButton pathname={pathname} label={bookLabel} />
         <button
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           aria-label={open ? menuLabels.close : menuLabels.open}
           onClick={() => setOpen(!open)}
-          className="inline-flex size-11 items-center justify-center rounded-full lg:hidden"
+          className="inline-flex size-[min(2.75rem,48px)] items-center justify-center rounded-full max-sm:-mr-2 nav:hidden"
         >
           <svg
             width="24"
@@ -101,7 +137,7 @@ export function HeaderNav({
         id={panelId}
         aria-label={label}
         hidden={!open}
-        className="absolute inset-x-0 top-full border-b border-line bg-bg px-5 pt-2 pb-7 lg:hidden"
+        className="absolute inset-x-0 top-full border-b border-line bg-bg px-5 pt-2 pb-7 sm:px-8 nav:hidden"
       >
         <ul>
           {items.map((link) => (
@@ -116,7 +152,10 @@ export function HeaderNav({
             </li>
           ))}
         </ul>
-        <div className="mt-5">{languageSwitch}</div>
+        <div className="mt-5 -ml-2 flex items-center gap-3">
+          {languageSwitch}
+          {social}
+        </div>
       </nav>
     </>
   )

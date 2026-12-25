@@ -111,14 +111,12 @@ test('home: the first screen lies under the header, every other page keeps the b
 })
 
 test('home: the coming trips below the photo are the published ones only', async () => {
-  const soon = await makeTrip(true, {
-    startDate: new Date(Date.now() + 1 * DAY).toISOString(),
+  // Under way for longest, so among the three shown whatever trips other tests made.
+  const dates = {
+    startDate: new Date(Date.now() - 60 * DAY).toISOString(),
     endDate: new Date(Date.now() + 8 * DAY).toISOString(),
-  })
-  const hidden = await makeTrip(false, {
-    startDate: new Date(Date.now() + 1 * DAY).toISOString(),
-    endDate: new Date(Date.now() + 8 * DAY).toISOString(),
-  })
+  }
+  const [soon, hidden] = [await makeTrip(true, dates), await makeTrip(false, dates)]
   const html = await previewHtml('pl')
   const at = html.indexOf('id="home-upcoming"')
   assert.notEqual(at, -1, 'no coming trips')
@@ -161,11 +159,11 @@ test('brand: every page has the logo, the favicon and the link preview — subpa
     assert.match(head, /<link rel="icon" href="\/icon\.png[^"]*"/, path)
     assert.match(head, /<link rel="apple-touch-icon" href="\/apple-icon\.png[^"]*"/, path)
     assert.match(head, /<meta name="theme-color" content="#0bc0f5"/, path)
-    // The header's logo (navy) and the dark footer's (white), named for screen readers.
-    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/logo-navy\.svg"/, path)
+    // The logo as drawn on the header's sky block; the white one on photos and the footer.
+    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/logo-color\.svg"/, path)
     assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/logo-white\.svg"/, path)
   }
-  const logo = await http('/logo/logo-navy.svg')
+  const logo = await http('/logo/logo-color.svg')
   assert.equal(logo.status, 200)
   assert.match(logo.headers.get('content-type') ?? '', /image\/svg\+xml/)
   const manifest = await (await http('/manifest.webmanifest')).json()

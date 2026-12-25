@@ -548,6 +548,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
       `bookingStatus` says; Agata's own "Brak miejsc" closes a trip too,
       "Ostatnie miejsca" stays hers (`tripBookingStatus`). Lists are ISR, so
       their label lags up to 5 minutes; the trip page and the form count live.
+      When the places run out while somebody fills in the form, they are told and
+      send again (`WAITLIST_FIELD`, a hidden field, 25.12.2026): before, the page
+      said "booked" and only the email said "waiting list".
       Nobody is moved up from the waiting list automatically: **"Zwolniło się
       miejsce"** (`lib/waitlistNotice.ts`, 18.12.2026, from abcwspinania) emails
       Agata the waiting list in order when a place comes back while people
@@ -884,7 +887,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
     złoty. `lib/deposit.ts` (pure) counts it for the form's summary,
     `createBooking` and the hook of a booking added in the panel.
     - The trip's page says "30%"; the amount, "30% (2 097 zł)", comes in the
-      form's summary, the emails and the contract (`depositLabel`).
+      form's summary, the emails and the contract (`depositLabel`). A trip that
+      has started says neither the deposit nor the least participants: nobody
+      can book it, and today's percent was not its own.
     - The booking keeps the amount AND the percent of the day. An amount the
       percent does not give (corrected by hand, or from before) is shown alone.
     - The percent is in `offerKey`: changed while a form was open, it is shown

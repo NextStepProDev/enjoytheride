@@ -641,6 +641,22 @@ test('bookings: a person asked to send again (too fast) is booked on the second 
   assert.equal(saved[0]!.email, person.email)
 })
 
+test('bookings: the places run out while the form is open — told first, then the waiting list', async () => {
+  const trip = await makeTrip(true, { places: 1 })
+  dropBookingsOf(trip.id)
+  const fields = { ...asForm(values()), ...CONFIRMED }
+  const refused = await postForm(trip.slug, fields, MIN_FILL_MS + 200, () => book(trip.id))
+  assert.match(refused, /role="alert"[^>]*>Miejsca właśnie się skończyły\./)
+  assert.match(refused, new RegExp(`value="${fields.email}"`), 'the form forgot what was typed')
+  assert.equal((await bookingsOf(trip.id)).length, 1, 'on the waiting list without a word')
+
+  assert.match(await postForm(trip.slug, fields, MIN_FILL_MS + 200), /<div role="status"/)
+  assert.deepEqual(
+    (await bookingsOf(trip.id)).map(({ status }) => status),
+    ['new', 'waitlist'],
+  )
+})
+
 test('bookings: a trip never carries its bookings outside the panel', async () => {
   const trip = await makeTrip()
   dropBookingsOf(trip.id)

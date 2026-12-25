@@ -6,7 +6,13 @@ import type { Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries/pl'
 import type { BookingState } from '@/lib/bookingAction'
 import { BOOKING_SOURCES } from '@/lib/bookings'
-import { DEFAULT_PHONE_PREFIX, MAX_LENGTH, PHONE_PREFIXES, type TextField } from '@/lib/bookingForm'
+import {
+  DEFAULT_PHONE_PREFIX,
+  MAX_LENGTH,
+  PHONE_PREFIXES,
+  WAITLIST_FIELD,
+  type TextField,
+} from '@/lib/bookingForm'
 import { depositLabel, depositOf } from '@/lib/deposit'
 import {
   extraField,
@@ -96,6 +102,7 @@ export function BookingForm({
   price,
   extras,
   offer,
+  waitlist,
   depositPercent,
   stamp,
   formHref,
@@ -120,6 +127,8 @@ export function BookingForm({
   extras: (OfferedExtra & { charge: string })[]
   /** The price, deposit and extras shown here, for the server to compare (`offerKey`). */
   offer: string
+  /** The page says that the places are taken and the booking goes on the waiting list. */
+  waitlist: boolean
   /** Of the sum with the extras; 0 = no deposit. */
   depositPercent: number
   /** When the page was rendered, signed (`lib/formGuard.ts`). */
@@ -251,6 +260,7 @@ export function BookingForm({
     <form ref={formRef} action={formAction} className="flex flex-col gap-10">
       <input type="hidden" name={STAMP_FIELD} value={stamp} />
       <input type="hidden" name={OFFER_FIELD} value={offer} />
+      {waitlist && <input type="hidden" name={WAITLIST_FIELD} value="1" />}
       {/* The honeypot: off-screen and hidden from screen readers; a person
           never fills it, a simple bot does (`lib/formGuard.ts`). */}
       <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
@@ -271,17 +281,7 @@ export function BookingForm({
           tabIndex={-1}
           className="rounded-card border-l-4 border-danger bg-surface p-5 font-medium text-danger outline-none"
         >
-          {problem === 'tooManyAttempts'
-            ? tooManyAttempts
-            : problem === 'closed'
-              ? t.closed
-              : problem === 'failed'
-                ? t.failed
-                : problem === 'tooFast'
-                  ? t.tooFast
-                  : problem === 'changed'
-                    ? t.changed
-                    : t.errorSummary}
+          {problem === 'tooManyAttempts' ? tooManyAttempts : problem ? t[problem] : t.errorSummary}
         </p>
       )}
 

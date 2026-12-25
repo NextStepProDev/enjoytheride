@@ -255,9 +255,20 @@ test('trips: a past trip keeps its page and says it took place', async () => {
     startDate: new Date(Date.now() - 40 * DAY).toISOString(),
     endDate: new Date(Date.now() - 33 * DAY).toISOString(),
   })
+  await payload.update({
+    collection: 'trips',
+    id: past.id,
+    data: { minParticipants: 8 },
+    overrideAccess: true,
+  })
   const response = await http(`/wyjazdy/${past.slug}`)
   assert.equal(response.status, 200)
-  assert.match(await response.text(), /już się odbył/)
+  const html = await response.text()
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
+  assert.match(main, /już się odbył/)
+  // The price stays; what only somebody booking needs goes.
+  assert.match(main, /Cena/)
+  assert.doesNotMatch(main, /Zaliczka|Uczestnicy/)
 })
 
 test('trips: published only with its price, places and dates — a draft may wait for them', async () => {

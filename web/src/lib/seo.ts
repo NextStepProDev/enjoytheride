@@ -51,9 +51,7 @@ export const ABOUT: LocalizedPaths = { pl: '/o-nas', en: '/about' }
 export const GALLERY: LocalizedPaths = { pl: '/galeria', en: '/gallery' }
 export const CONTACT: LocalizedPaths = { pl: '/kontakt', en: '/contact' }
 
-// The organiser's documents, linked from the footer. The privacy policy is
-// NOT here: it describes what the code does, so it lives in code (stage 4,
-// as in abcwspinania).
+// The organiser's documents, linked from the footer.
 export const TERMS_OF_PARTICIPATION: LocalizedPaths = {
   pl: '/ogolne-warunki-uczestnictwa',
   en: '/terms-of-participation',

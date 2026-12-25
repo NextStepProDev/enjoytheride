@@ -248,6 +248,8 @@ const en: Dictionary = {
     sending: 'Sending…',
     errorSummary: 'Please correct the marked fields.',
     tooFast: 'Please check your details once more and click “Send booking”.',
+    nowFull:
+      'The places have just run out. Click “Send booking” again and we will put you on the waiting list.',
     changed:
       'The price, the deposit or the extras have changed since you opened this form. Please check the summary and click “Send booking” again.',
     errors: {
@@ -310,7 +312,7 @@ const en: Dictionary = {
     back: 'Back to the home page',
   },
   forms: {
-    tooManyAttempts: 'Too many attempts in a short time. Wait a minute and try again.',
+    tooManyAttempts: 'Too many attempts in a short time. Please try again in 10 minutes.',
   },
   serviceEmails: {
     title: 'Booking emails',

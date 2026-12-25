@@ -30,7 +30,7 @@ export interface ContractData {
   participant: {
     firstName: string
     lastName: string
-    /** ISO date. */
+    /** ISO date; empty, like the address and the phone, on a booking taken by phone. */
     birthDate: string
     street: string
     postalCode: string
@@ -73,9 +73,13 @@ const polishDay = new Intl.DateTimeFormat('pl-PL', {
 
 const pln = (amount: number) => formatPrice('pl', amount)
 
+/** A detail of the participant, or a blank to fill in: a booking taken by phone may lack any. */
+const orBlank = (value: string, what: string) => value.trim() || `[${what} — do uzupełnienia]`
+
 export function contractBlocks(data: ContractData): ContractBlock[] {
   const { organiser: o, participant: p, trip } = data
   const rest = Math.max(0, data.price - data.deposit)
+  const born = p.birthDate && polishDay.format(new Date(p.birthDate))
   let n = 0
   const item = (text: string): ContractBlock => ({ kind: 'item', number: `${++n}.`, text })
   const section = (text: string): ContractBlock => {
@@ -96,8 +100,9 @@ export function contractBlocks(data: ContractData): ContractBlock[] {
         `wpisany do rejestru organizatorów turystyki pod numerem ${o.tourismRegister || '[numer wpisu — do uzupełnienia]'}.`,
     ),
     item(
-      `Uczestnik: ${p.firstName} ${p.lastName}, ur. ${polishDay.format(new Date(p.birthDate))}, ` +
-        `zam. ${p.street}, ${p.postalCode} ${p.city}, ${p.country}; tel. ${p.phone}` +
+      `Uczestnik: ${p.firstName} ${p.lastName}, ur. ${orBlank(born, 'data urodzenia')}, ` +
+        `zam. ${orBlank(p.street, 'ulica i numer')}, ${orBlank(`${p.postalCode} ${p.city}`, 'kod i miejscowość')}` +
+        `${p.country && `, ${p.country}`}; tel. ${orBlank(p.phone, 'telefon')}` +
         (p.email ? `, e-mail ${p.email}.` : '.'),
     ),
     section('§ 2. Impreza'),
@@ -115,7 +120,8 @@ export function contractBlocks(data: ContractData): ContractBlock[] {
     ),
     item(
       data.deposit > 0
-        ? `Zaliczka: ${depositLabel('pl', { price: data.price, deposit: data.deposit, percent: data.depositPercent })}, płatna [termin i numer rachunku — do uzupełnienia]. Pozostała kwota: ${pln(rest)}, płatna [termin — do uzupełnienia].`
+        ? `Zaliczka: ${depositLabel('pl', { price: data.price, deposit: data.deposit, percent: data.depositPercent })}, płatna [termin i numer rachunku — do uzupełnienia].` +
+            (rest > 0 ? ` Pozostała kwota: ${pln(rest)}, płatna [termin — do uzupełnienia].` : '')
         : 'Cena płatna w całości [termin i numer rachunku — do uzupełnienia].',
     ),
     section('§ 4. Dokumenty'),

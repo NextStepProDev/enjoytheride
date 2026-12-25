@@ -70,6 +70,7 @@ export function bookingRoute(only: Locale) {
       if (!trip) notFound()
       const t = getDictionary(lang)
       const started = new Date(trip.startDate) < startOfPolishDay(new Date())
+      const full = trip.bookingStatus === 'full'
       const [siteConfig, terms, sfi] = await Promise.all([
         getSiteConfig(lang),
         getTermsInForce(lang),
@@ -104,7 +105,7 @@ export function bookingRoute(only: Locale) {
             ) : (
               <>
                 <p className="mt-6 max-w-2xl text-muted">{t.booking.lead}</p>
-                {trip.bookingStatus === 'full' && (
+                {full && (
                   <p className="mt-6 rounded-card bg-surface p-5 font-medium">{t.booking.full}</p>
                 )}
                 <div className="mt-12">
@@ -122,6 +123,7 @@ export function bookingRoute(only: Locale) {
                       charge: extra.price ? `+ ${formatPrice(lang, extra.price)}` : t.trips.free,
                     }))}
                     offer={offerKey(trip.price, siteConfig.depositPercent, offeredExtras(trip))}
+                    waitlist={full}
                     depositPercent={siteConfig.depositPercent}
                     privacyLink={{
                       words: PRIVACY_LINK_TEXT[lang],

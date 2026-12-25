@@ -45,9 +45,10 @@ and nothing to keep in sync by hand.
 
 ## What it does today
 
-- **Trips described properly.** Dates, price and deposit in złoty, the number
-  of places, distance and climbing, a day-by-day programme, the route and
-  photos, all edited by the organiser in the panel. Only published trips
+- **Trips described properly.** Dates, the price in złoty and the deposit as a
+  percent of it, the least number of participants, distance and climbing, a
+  day-by-day programme, the route and photos, all edited by the organiser in
+  the panel. Only published trips
   appear on the site, and a trip stays listed until its last day, counted in
   Polish time.
 - **Two languages, honestly.** Polish lives at the root and English under

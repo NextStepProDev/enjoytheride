@@ -89,6 +89,9 @@ test('contract: a booking from before the percent keeps its amount; no deposit, 
   const none = read({ deposit: 0, depositPercent: 0 })
   assert.match(none, /Cena płatna w całości \[termin/)
   assert.doesNotMatch(none, /Zaliczka/)
+  const whole = read({ deposit: 4990, depositPercent: 100 })
+  assert.match(whole, /Zaliczka: 100% \(4 990 zł\), płatna/)
+  assert.doesNotMatch(whole, /Pozostała/)
 })
 
 test('contract: the extras are named in the price, and only when there are some', () => {
@@ -112,6 +115,16 @@ test('contract: what is missing is a visible blank, never an empty phrase', () =
     text({ ...data, organiser: { ...data.organiser, tourismRegister: '123/2027' } }),
     /numerem 123\/2027\./,
   )
+})
+
+test('contract: a booking taken by phone opens with blanks for what is not known yet', () => {
+  const none = { birthDate: '', street: '', postalCode: '', city: '', country: '', phone: '' }
+  const read = text({ ...data, participant: { ...data.participant, ...none, email: null } })
+  assert.match(
+    read,
+    /ur\. \[data urodzenia — do uzupełnienia\], zam\. \[ulica i numer — do uzupełnienia\], \[kod i miejscowość — do uzupełnienia\]; tel\. \[telefon — do uzupełnienia\]\./,
+  )
+  assert.match(text(data), /zam\. ul\. Źródlana 5\/7, 42-421 Rzędkowice, Polska; tel\. \+48 600/)
 })
 
 // --- the PDF ---------------------------------------------------------------------

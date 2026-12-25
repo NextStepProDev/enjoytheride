@@ -7,7 +7,12 @@ import config from '@payload-config'
 import { hasLocale } from '@/i18n/config'
 import { actionAllowed, bookingAllowed, visitorMailAllowed } from '@/lib/actionLimit'
 import { sendBookingEmails } from '@/lib/bookingEmails'
-import { checkBooking, type BookingCheck, type BookingValues } from '@/lib/bookingForm'
+import {
+  checkBooking,
+  WAITLIST_FIELD,
+  type BookingCheck,
+  type BookingValues,
+} from '@/lib/bookingForm'
 import { normalizeEmail } from '@/lib/bookings'
 import { createBooking } from '@/lib/bookingService'
 import { bookingConsentForStorage, imageConsentForStorage } from '@/lib/consent'
@@ -27,7 +32,7 @@ export type BookingState =
   | {
       status: 'error'
       /** A message for the whole form (dictionary key), or none when fields carry the errors. */
-      problem: 'tooManyAttempts' | 'closed' | 'failed' | 'tooFast' | 'changed' | null
+      problem: 'tooManyAttempts' | 'closed' | 'failed' | 'tooFast' | 'changed' | 'nowFull' | null
       errors: BookingCheck['errors']
       values: Partial<BookingValues>
     }
@@ -50,7 +55,7 @@ export async function bookTrip(
   form: FormData,
 ): Promise<BookingState> {
   const fail = (
-    problem: 'tooManyAttempts' | 'closed' | 'failed' | 'tooFast' | 'changed',
+    problem: 'tooManyAttempts' | 'closed' | 'failed' | 'tooFast' | 'changed' | 'nowFull',
     values: Partial<BookingValues> = {},
   ): BookingState => ({ status: 'error', problem, errors: {}, values })
   if (!(await actionAllowed())) return fail('tooManyAttempts')
@@ -99,6 +104,13 @@ export async function bookTrip(
   }
   if (Object.keys(check.errors).length > 0) {
     return { status: 'error', problem: null, errors: check.errors, values: check.values }
+  }
+  // The places ran out while the form was being filled in: the person is told, and
+  // sends again for the waiting list. Without it they read "booked" on the page
+  // and learnt the truth from the email (found 25.12.2026).
+  if (trip.bookingStatus === 'full' && !form.get(WAITLIST_FIELD)) {
+    refresh()
+    return fail('nowFull', check.values)
   }
 
   if (!(await bookingAllowed())) return fail('tooManyAttempts', check.values)

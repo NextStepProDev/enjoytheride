@@ -180,7 +180,9 @@ function TripContent({
       ? trip.routeMap
       : null
   const eyebrow = tripEyebrow(trip, lang)
-  const deposit = depositPercent > 0 ? `${depositPercent}%` : null
+  // For who may still book. On a finished trip today's percent would be untrue
+  // the day it changes, and "when booking" is over.
+  const deposit = !started && depositPercent > 0 ? `${depositPercent}%` : null
   const hasDescription = hasText(trip.summary) || hasRichText(trip.description)
   const hasRoute = hasRichText(trip.route) || map
 
@@ -188,7 +190,7 @@ function TripContent({
   const facts: [string, string, string | null][] = [
     [t.price, formatPrice(lang, trip.price), t.perPerson],
     ...(deposit ? [[t.deposit, deposit, t.onBooking] as [string, string, string]] : []),
-    ...(typeof trip.minParticipants === 'number'
+    ...(!started && typeof trip.minParticipants === 'number'
       ? [[t.participants, `${t.minimum} ${trip.minParticipants}`, null] as [string, string, null]]
       : []),
     ...(typeof trip.distanceKm === 'number'

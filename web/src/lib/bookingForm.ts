@@ -14,6 +14,9 @@ import { lacksOption, readExtras, type ChosenExtra, type OfferedExtra } from '@/
  * postcode, so the address is checked for presence and length only.
  */
 
+/** Hidden, sent when the page told that the places are taken (`lib/bookingAction.ts`). */
+export const WAITLIST_FIELD = 'waitlist'
+
 export const TEXT_FIELDS = [
   'firstName',
   'lastName',

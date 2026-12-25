@@ -202,7 +202,7 @@ const pl = {
     back: 'Wróć na stronę główną',
   },
   forms: {
-    tooManyAttempts: 'Za dużo prób w krótkim czasie. Odczekaj minutę i spróbuj ponownie.',
+    tooManyAttempts: 'Za dużo prób w krótkim czasie. Spróbuj ponownie za 10 minut.',
   },
   booking: {
     cta: 'Zapisz się',
@@ -293,6 +293,8 @@ const pl = {
     sending: 'Wysyłam…',
     errorSummary: 'Popraw zaznaczone pola.',
     tooFast: 'Sprawdź jeszcze raz swoje dane i kliknij „Wyślij zapis”.',
+    nowFull:
+      'Miejsca właśnie się skończyły. Kliknij „Wyślij zapis” jeszcze raz, a wpiszemy Cię na listę rezerwową.',
     changed:
       'Cena, zaliczka albo dodatki zmieniły się, odkąd otworzyłeś(-aś) ten formularz. Sprawdź podsumowanie i kliknij „Wyślij zapis” jeszcze raz.',
     errors: {

@@ -209,7 +209,7 @@ const pl = {
     ctaWaitlist: 'Zapisz się na listę rezerwową',
     others: 'Zobacz inne wyjazdy',
     title: 'Zapis na wyjazd',
-    lead: 'Jedna osoba = jeden zapis. Jedziecie we dwoje? Każdy wypełnia formularz osobno — wpiszcie się nawzajem w „Z kim jedziesz”.',
+    lead: 'Jedna osoba = jeden zapis. Jedziecie razem? Po wysłaniu dodasz kolejnego uczestnika — wpiszcie się nawzajem w „Z kim jedziesz”.',
     full: 'Wszystkie miejsca są zajęte — zapis trafi na listę rezerwową. Gdy zwolni się miejsce, odezwiemy się.',
     closed: 'Zapisy na ten wyjazd są zamknięte.',
     back: 'Wróć do opisu wyjazdu',
@@ -312,6 +312,8 @@ const pl = {
     failed: 'Nie udało się wysłać zapisu. Spróbuj jeszcze raz za chwilę albo napisz do nas.',
     doneTitle: 'Dziękujemy — zapis przyjęty!',
     done: 'Potwierdzenie wysłaliśmy na adres {email}. Nie widzisz go? Zajrzyj do spamu albo odpowiedz na ten mail, gdy przyjdzie.',
+    addLead: 'Jedzie z Tobą ktoś jeszcze? Każdy uczestnik ma osobny zapis i własne zgody.',
+    add: 'Dodaj kolejnego uczestnika',
   },
   serviceEmails: {
     title: 'Maile o zapisie',

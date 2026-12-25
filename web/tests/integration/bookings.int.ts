@@ -492,6 +492,37 @@ async function postForm(
   return await (await http(`/wyjazdy/${slug}/zapis`, { method: 'POST', body: form })).text()
 }
 
+test('bookings: the thank-you leads to an empty form for the next participant', async () => {
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const anna = values()
+  const link = new RegExp(
+    `<div role="status" tabindex="-1".*?<a href="/wyjazdy/${trip.slug}/zapis"[^>]*>Dodaj kolejnego uczestnika</a>`,
+  )
+  const refused = await postForm(trip.slug, asForm(anna), MIN_FILL_MS + 200)
+  assert.doesNotMatch(
+    refused,
+    /Dodaj kolejnego uczestnika<\/a>/,
+    'offered before anything is booked',
+  )
+  assert.match(
+    await postForm(trip.slug, { ...asForm(anna), ...CONFIRMED }, MIN_FILL_MS + 200),
+    link,
+  )
+  // The page behind the link remembers nobody; the same address may be typed again.
+  const next = await (await http(`/wyjazdy/${trip.slug}/zapis`)).text()
+  assert.ok(!next.includes(anna.email), 'the next form holds the last person')
+  const piotr = asForm({ ...anna, firstName: 'Piotr' })
+  assert.match(await postForm(trip.slug, { ...piotr, ...CONFIRMED }, MIN_FILL_MS + 200), link)
+  assert.deepEqual(
+    (await bookingsOf(trip.id)).map(({ firstName, email: address }) => [firstName, address]),
+    [
+      ['Anna', anna.email],
+      ['Piotr', anna.email],
+    ],
+  )
+})
+
 test('bookings: a bot gets the thank-you and nothing is saved or sent', async () => {
   const trip = await makeTrip()
   dropBookingsOf(trip.id)

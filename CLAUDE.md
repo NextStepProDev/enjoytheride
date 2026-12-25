@@ -567,6 +567,12 @@ Carried over from `abcwspinania` (its rule number in brackets):
       got the thank-you and no booking. An unknown birth date is never the same:
       a second row beats a lost person. The email is normalised IN the service
       (the query compares exactly).
+    - **"Dodaj kolejnego uczestnika"** (25.12.2026): a button on the thank-you,
+      leading to the same form, EMPTY — nothing carried over, each person their
+      own booking and consents. A plain `<a>`, not a `<Link>`: only a fresh page
+      brings a new time stamp and today's price, and a `<Link>` to the same
+      address would leave the answer standing. `bookingAllowed()` lets six
+      through in a row, then one every 10 minutes.
     - **Price, deposit and its percent are copied onto the booking** at booking
       (and by the hook for one added in the panel): the contract shows what
       this person agreed to, not today's price.
@@ -832,6 +838,10 @@ Carried over from `abcwspinania` (its rule number in brackets):
       copy `.next/static` and `public` into `.next/standalone` (CI does;
       without them the page runs WITHOUT JavaScript and every such
       measurement is wrong), start it, drive it with Playwright.
+    - **The thank-you is brought into view too** (`FormDone`, both forms,
+      25.12.2026): the form goes, the scroll position stays, and the visitor was
+      left at the footer with the thank-you 1032 px above a phone's screen.
+      Measured in a browser, like the refusal; no automated test sees it.
     - **Every list in a form is a `KeptSelect`** (ESLint refuses a bare
       `<select>`): after a refused send React resets a `<select>` to its FIRST
       default, not to the kept value — "+420" went back to "+48" in silence and

@@ -13,6 +13,7 @@ import {
 import { HONEYPOT_FIELD, STAMP_FIELD } from '@/lib/formGuard'
 
 import { KeptSelect } from './KeptSelect'
+import { FormDone } from './FormDone'
 import { useRevealOnError } from './useRevealOnError'
 import { withPolicyLink } from './withPolicyLink'
 
@@ -85,10 +86,10 @@ export function ContactForm({
 
   if (state.status === 'sent') {
     return (
-      <div role="status" className="rounded-card bg-surface p-8">
+      <FormDone>
         <h2 className="text-[28px] leading-tight">{t.sentTitle}</h2>
         <p className="mt-4 text-lg">{t.sent.replace('{email}', state.email)}</p>
-      </div>
+      </FormDone>
     )
   }
 

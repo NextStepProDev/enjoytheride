@@ -130,6 +130,7 @@ export function bookingRoute(only: Locale) {
                     termsHref={terms ? localePath(lang, TERMS_OF_PARTICIPATION[lang]) : null}
                     sfiHref={sfi ? localePath(lang, STANDARD_INFORMATION_FORM[lang]) : null}
                     stamp={issueFormStamp(process.env.PAYLOAD_SECRET ?? '', Date.now())}
+                    formHref={bookingHref(lang, trip.slug)}
                   />
                 </div>
               </>

@@ -147,6 +147,7 @@ jobs:
       - name: Start the server
         run: |
           cp -r public .next/standalone/
+          cp -r .next/static .next/standalone/.next/
           PORT=3000 HOSTNAME=127.0.0.1 node .next/standalone/server.js > server.log 2>&1 &
           for _ in $(seq 60); do
             curl -sf -o /dev/null "$TEST_BASE_URL/api/users/me" && exit 0

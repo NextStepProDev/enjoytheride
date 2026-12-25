@@ -7,13 +7,14 @@
  * drawing gets a new file name.
  */
 export const LOGO = {
-  /** "ENJOY THE / RIDE!" in navy, no tagline — the header. */
-  navy: { src: '/logo/logo-navy.svg', width: 3032, height: 1551 },
-  /** White letters, navy tagline — on the sky footer, as it was drawn. */
+  /** White letters, navy tagline — on sky, as it was drawn: the header, the panel. */
   color: { src: '/logo/logo-color.svg', width: 3032, height: 2136 },
   /** All white — on navy and photos. */
   white: { src: '/logo/logo-white.svg', width: 3032, height: 2136 },
 } as const
+
+/** The languages' flags in the header — pictures, so their colours are their own (rule 34). */
+export const FLAG = { pl: '/images/flag-pl.svg', en: '/images/flag-gb.svg' } as const
 
 /**
  * PNG for emails (Gmail shows no SVG): the colour logo, 440 px wide, shown at

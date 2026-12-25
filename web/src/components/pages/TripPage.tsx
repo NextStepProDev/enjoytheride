@@ -89,7 +89,7 @@ export function tripRoute(only: Locale) {
       return (
         <>
           {preview && <PreviewBanner lang={lang} path={tripPreviewTarget(slug, lang)} />}
-          <TripContent trip={trip} lang={lang} query={await searchParams} />
+          <TripContent trip={trip} lang={lang} query={await searchParams} preview={preview} />
         </>
       )
     },
@@ -123,7 +123,17 @@ const H2 = 'text-[30px] leading-[1.1] sm:text-[40px]'
  * na listę rezerwową" when the places are counted out — until the trip
  * starts, and "Zapytaj o ten wyjazd" under it.
  */
-function TripContent({ trip, lang, query }: { trip: Trip; lang: Locale; query: Query }) {
+function TripContent({
+  trip,
+  lang,
+  query,
+  preview,
+}: {
+  trip: Trip
+  lang: Locale
+  query: Query
+  preview: boolean
+}) {
   const t = getDictionary(lang).trips
   const booking = getDictionary(lang).booking
   const today = startOfPolishDay(new Date())
@@ -192,7 +202,9 @@ function TripContent({ trip, lang, query }: { trip: Trip; lang: Locale; query: Q
   ]
 
   return (
-    <main className="pb-24">
+    // `data-bookable`: the header's "Zapisz się" leads to this trip's form. Not in a
+    // preview: a draft has none.
+    <main className="pb-24" data-bookable={started || preview ? undefined : ''}>
       <nav aria-label={t.breadcrumb} className={`${WRAP} py-4 text-[15px] text-muted`}>
         <ol className="flex flex-wrap items-center gap-2">
           <li>

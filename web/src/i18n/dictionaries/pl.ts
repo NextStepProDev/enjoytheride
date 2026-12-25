@@ -15,6 +15,7 @@ const pl = {
     switchLanguage: 'English',
     openMenu: 'Otwórz menu',
     closeMenu: 'Zamknij menu',
+    newTab: 'otwiera się w nowej karcie',
     trips: 'Wyjazdy',
     whyUs: 'Dlaczego z nami?',
     faq: 'FAQ',
@@ -205,6 +206,7 @@ const pl = {
   booking: {
     cta: 'Zapisz się',
     ctaWaitlist: 'Zapisz się na listę rezerwową',
+    others: 'Zobacz inne wyjazdy',
     title: 'Zapis na wyjazd',
     lead: 'Jedna osoba = jeden zapis. Jedziecie we dwoje? Każdy wypełnia formularz osobno — wpiszcie się nawzajem w „Z kim jedziesz”.',
     full: 'Wszystkie miejsca są zajęte — zapis trafi na listę rezerwową. Gdy zwolni się miejsce, odezwiemy się.',

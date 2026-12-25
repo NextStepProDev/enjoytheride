@@ -869,10 +869,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
 **Agata's logo** (18.12.2026): sky `#0BC0F5`, navy `#063989`, white. The
 originals (SVG, PDF, PNG, favicons) are in `design/logo/` at the repository
 root — not in the image; the served variants in `web/public/logo/`, listed in
-`lib/brandAssets.ts`: `logo-navy.svg` (no tagline — the header),
-`logo-color.svg` (white letters, navy tagline — on sky, as drawn),
-`logo-white.svg` (on navy and photos), PNGs for emails (Gmail shows no SVG),
-the contract and the link preview. The SVGs are the original drawing with
+`lib/brandAssets.ts`: `logo-color.svg` (white letters, navy tagline — on sky,
+as drawn: the header, the panel), `logo-white.svg` (on navy and photos), PNGs
+for emails (Gmail shows no SVG), the contract and the link preview. The SVGs are the original drawing with
 only the fills and the `viewBox` changed (three groups: "ENJOY THE",
 "RIDE!", the tagline); the PNGs were rendered from them in headless
 Chromium (the contract's from `design/logo/derived/logo-navy-full.svg`). A new drawing = new file names (rule 29: a week's cache).
@@ -922,6 +921,29 @@ of the heading's longest line, and every heading its own, from a generator
 seeded with its text (`lib/handStroke.ts`). `HandLine` draws it in the
 measured pixels after hydration, so the passes stay that close at any
 width.
+
+**The header** (Agata's remarks, 25.12.2026; `SiteHeader`, `HeaderNav`): her logo
+as drawn, TAGLINE and all, white on its own sky block the whole height of the
+bar; on the home page's photo the white one, no block. Our navy version without
+the tagline is gone — do not recolour her logo. The bar's height is one
+variable, `--header-height` (`globals.css`; 104 px, on a phone 88 or what its
+width allows — with a visitor's larger font the bar overflowed): the tagline
+must be read, and the photo's start and its ink follow it. The menu stands in
+the middle whatever is beside it (a grid) and folds below `nav` (68rem),
+measured with both icons in both languages.
+- **"Zapisz się"** is in the bar at every width. It leads to "Wyjazdy", and on a
+  trip's page straight to its form. A page of its own with bare rows of dates
+  (`/zapisy`) was tried and dropped the same day (Mateusz): people choose with
+  the photos and details in view. An address cannot tell a finished trip, a draft
+  or a 404, so the PAGE says it (`data-bookable`) and `on-bookable:` picks one of
+  the two links, with no script. It is gone on the list, where it would do
+  nothing, and on a form, which a click would lose (`bookingTargets`,
+  `lib/seo.ts`).
+- **Flags** instead of "English": files in `public/images/` (never emoji:
+  Windows has no flags), the language's name for screen readers.
+- **Instagram and Facebook** as small marks in a new tab (`SocialIcons`), on a
+  phone in the open menu; an empty field in "Ustawienia serwisu" = no icon.
+- Covered by `tests/integration/header.int.ts` and `lib/seo.test.ts`.
 
 **The home page's first screen lies UNDER the header** (23.12.2026; every
 other page keeps the light bar): the photo starts at the window's top edge,

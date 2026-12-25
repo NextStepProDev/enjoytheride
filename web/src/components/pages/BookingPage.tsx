@@ -28,6 +28,7 @@ import {
   PRIVACY_POLICY,
   STANDARD_INFORMATION_FORM,
   TERMS_OF_PARTICIPATION,
+  TRIPS,
   tripPaths,
 } from '@/lib/seo'
 import { formatDateRange, formatPrice } from '@/lib/tripFormat'
@@ -94,7 +95,12 @@ export function bookingRoute(only: Locale) {
             </p>
 
             {started ? (
-              <p className="mt-10 rounded-card bg-surface p-6 text-lg">{t.booking.closed}</p>
+              <div className="mt-10 flex flex-col items-start gap-5 rounded-card bg-surface p-6 text-lg">
+                <p>{t.booking.closed}</p>
+                <Link href={localePath(lang, TRIPS[lang])} className="btn text-base">
+                  {t.booking.others} →
+                </Link>
+              </div>
             ) : (
               <>
                 <p className="mt-6 max-w-2xl text-muted">{t.booking.lead}</p>

@@ -1,7 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { alternates, TRANSLATED_PAGES, translatedPath, visiblePath } from '@/lib/seo'
+import {
+  alternates,
+  bookingTargets,
+  TRANSLATED_PAGES,
+  translatedPath,
+  visiblePath,
+} from '@/lib/seo'
 
 test('each language points at itself as canonical and lists both, with x-default', () => {
   const paths = { pl: '/wyjazdy', en: '/trips' }
@@ -41,6 +47,25 @@ test("a trip's page switches to the same trip in the other language", () => {
   // Deeper or foreign-named addresses are not trips.
   assert.equal(translatedPath('/wyjazdy/a/b', 'en'), '/en')
   assert.equal(translatedPath('/en/wyjazdy/dolomity-2027', 'pl'), '/')
+})
+
+test('"Zapisz się" leads to the list of trips, on a trip’s page to its form too', () => {
+  for (const path of ['/', '/faq', '/pl/o-nas', '/nie-ma-takiej', '/wyjazdy/a/b']) {
+    assert.deepEqual(bookingTargets(path), { list: '/wyjazdy', trip: null }, path)
+  }
+  assert.deepEqual(bookingTargets('/en/about'), { list: '/en/trips', trip: null })
+  for (const path of ['/wyjazdy/dolomity-2027', '/pl/wyjazdy/dolomity-2027/']) {
+    const targets = { list: '/wyjazdy', trip: '/wyjazdy/dolomity-2027/zapis' }
+    assert.deepEqual(bookingTargets(path), targets, path)
+  }
+  assert.equal(bookingTargets('/en/trips/dolomity-2027').trip, '/en/trips/dolomity-2027/book')
+})
+
+test('"Zapisz się" is gone on the list itself and on a form, which a click would lose', () => {
+  const gone = ['/wyjazdy', '/pl/wyjazdy', '/en/trips', '/wyjazdy/x/zapis', '/en/trips/x/book']
+  for (const path of gone) {
+    assert.deepEqual(bookingTargets(path), { list: null, trip: null }, path)
+  }
 })
 
 test('the switch tolerates the internal /pl prefix', () => {

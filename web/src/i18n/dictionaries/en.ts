@@ -12,6 +12,7 @@ const en: Dictionary = {
     switchLanguage: 'Polski',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+    newTab: 'opens in a new tab',
     trips: 'Trips',
     whyUs: 'Why ride with us?',
     faq: 'FAQ',
@@ -160,6 +161,7 @@ const en: Dictionary = {
   booking: {
     cta: 'Book now',
     ctaWaitlist: 'Join the waiting list',
+    others: 'See other trips',
     title: 'Book the trip',
     lead: 'One person = one booking. Travelling as two? Each of you fills in the form — name each other under “Who are you travelling with”.',
     full: 'All places are taken — your booking will go on the waiting list. When a place frees up, we will get in touch.',

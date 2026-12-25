@@ -11,6 +11,10 @@
 @custom-variant under-band (body:has([data-band-end]) &);
 @custom-variant on-photo (body:has([data-under-header]):not(:has(header [aria-expanded='true'])) &);
 
+/* The page of a trip one can book now: the header's "Zapisz się" leads to its
+   form instead of the list of trips (`components/HeaderNav.tsx`). */
+@custom-variant on-bookable (body:has([data-bookable]) &);
+
 /*
  * Design tokens — the colours of Agata's logo (18.12.2026): sky #0BC0F5 and
  * navy #063989 on white, replacing the design's terracotta. The logo's own
@@ -58,6 +62,24 @@
 
   --radius-card: 6px;
   --radius-field: 10px;
+
+  /* From here the header's menu is a row of links, below it a button. Measured in
+     both languages with both networks' icons: at 64rem it fitted to the pixel,
+     and a scrollbar (17 px on Windows) is part of the window, not of the page. */
+  --breakpoint-nav: 68rem;
+}
+
+/* The header's height: tall enough for the logo's tagline to be read. The home
+   page's photo starts under it and darkens behind it (`.hero-scrim`). On a phone
+   never more than its width allows: with a visitor's larger font the logo, the
+   button and the menu pushed the page sideways. */
+:root {
+  --header-height: min(5.5rem, 24.5vw);
+}
+@media (width >= 40rem) {
+  :root {
+    --header-height: 6.5rem;
+  }
 }
 
 @layer base {
@@ -346,7 +368,11 @@ body:has([data-under-header]) > [data-preview-banner] {
     var(--photo-focus, center) / cover no-repeat;
 }
 .hero-scrim {
-  mask-image: linear-gradient(to bottom, #000 4.25rem, transparent 8rem);
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(var(--header-height) - 0.75rem),
+    transparent calc(var(--header-height) + 3rem)
+  );
 }
 /* The ink and the text share one cell. Neither is `relative`: the ink takes the
    whole SCREEN's box, like the photo it was read from, and `.hero-ink` cuts it. */
@@ -370,9 +396,9 @@ body:has([data-under-header]) > [data-preview-banner] {
   .hero-scrim {
     mask-image: linear-gradient(
       to bottom,
-      #000 4.25rem,
-      rgb(0 0 0 / 35%) 8.125rem,
-      transparent 13.125rem
+      #000 calc(var(--header-height) - 0.75rem),
+      rgb(0 0 0 / 35%) calc(var(--header-height) + 3rem),
+      transparent calc(var(--header-height) + 7rem)
     );
   }
   /* From above the heading down, to where its longest line can end. */

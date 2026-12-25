@@ -210,7 +210,7 @@ export interface Booking {
    */
   invoiceNip?: string | null;
   /**
-   * Wybrane przy zapisie, z cenami z tego dnia — są już w polu „Cena”. Dopisujesz albo usuwasz dodatek? Popraw też cenę.
+   * Wybrane przy zapisie, z cenami z tego dnia — są już w polu „Cena”. Dopisujesz albo usuwasz dodatek? Popraw też cenę i zaliczkę.
    */
   extras?:
     | {
@@ -222,7 +222,7 @@ export interface Booking {
       }[]
     | null;
   /**
-   * Wpisany przez uczestnika. Na razie tylko zapisany — cenę z rabatem ustawiasz ręcznie w polu „Cena” obok.
+   * Wpisany przez uczestnika. Na razie tylko zapisany — cenę z rabatem i zaliczkę ustawiasz ręcznie w polach obok.
    */
   discountCode?: string | null;
   /**
@@ -256,9 +256,13 @@ export interface Booking {
    */
   price?: number | null;
   /**
-   * Z chwili zapisu, jak cena.
+   * Z chwili zapisu: procent ceny razem z dodatkami. Zmieniasz cenę? Popraw też zaliczkę.
    */
   deposit?: number | null;
+  /**
+   * Procent z chwili zapisu. Dzisiejszy ustawiasz w „Ustawieniach serwisu”.
+   */
+  depositPercent?: number | null;
   /**
    * Dokładnie ta treść, którą uczestnik zaznaczył.
    */
@@ -329,17 +333,18 @@ export interface Trip {
     [k: string]: unknown;
   } | null;
   /**
-   * Cena za osobę, pełne złote.
+   * Cena za osobę, pełne złote. Zaliczkę ustawiasz raz dla wszystkich wyjazdów w „Ustawieniach serwisu”.
    */
   price: number;
-  /**
-   * Płatna przy zapisie. Puste = bez zaliczki.
-   */
   deposit?: number | null;
   /**
-   * Ile osób może pojechać łącznie.
+   * Ile osób może pojechać łącznie. Nie pokazuje się na stronie; po jej zapełnieniu zapisy idą na listę rezerwową.
    */
   places: number;
+  /**
+   * Pokazuje się na stronie wyjazdu. Puste = nie pokazuje się.
+   */
+  minParticipants?: number | null;
   /**
    * Etykieta na zdjęciu wyjazdu.
    */
@@ -883,6 +888,7 @@ export interface BookingsSelect<T extends boolean = true> {
   locale?: T;
   price?: T;
   deposit?: T;
+  depositPercent?: T;
   consentText?: T;
   consentDate?: T;
   imageConsentText?: T;
@@ -989,6 +995,7 @@ export interface TripsSelect<T extends boolean = true> {
   price?: T;
   deposit?: T;
   places?: T;
+  minParticipants?: T;
   bookingStatus?: T;
   included?: T;
   excluded?: T;
@@ -1563,7 +1570,7 @@ export interface TermsOfService {
   createdAt?: string | null;
 }
 /**
- * Dane kontaktowe i dane firmy. Pokazują się na całej stronie.
+ * Dane kontaktowe, zaliczka i dane firmy. Pokazują się na całej stronie.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-config".
@@ -1577,6 +1584,10 @@ export interface SiteConfig {
   phone?: string | null;
   instagram?: string | null;
   facebook?: string | null;
+  /**
+   * Jedna dla wszystkich wyjazdów: procent ceny razem z dodatkami. Zmiana dotyczy nowych zapisów, wcześniejsze zachowują swoją kwotę. 0 = bez zaliczki.
+   */
+  depositPercent: number;
   /**
    * Jak w CEIDG. Pokazują się w stopce strony, w umowach i w polityce prywatności.
    */
@@ -1770,6 +1781,7 @@ export interface SiteConfigSelect<T extends boolean = true> {
   phone?: T;
   instagram?: T;
   facebook?: T;
+  depositPercent?: T;
   company?:
     | T
     | {

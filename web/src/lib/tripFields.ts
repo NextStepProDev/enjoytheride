@@ -35,19 +35,22 @@ export function validateWholeAmount(value: unknown, field: FieldSettings = {}): 
   return true
 }
 
-export function validateDeposit(value: unknown, price: unknown): Validation {
-  const amount = validateWholeAmount(value)
-  if (amount !== true || isEmpty(value)) return amount
-  if (typeof price === 'number' && (value as number) > price) {
-    return 'Zaliczka nie może być wyższa niż cena wyjazdu.'
-  }
-  return true
-}
-
 export function validatePlaces(value: unknown, field: FieldSettings = {}): Validation {
   if (isEmpty(value)) return field.required ? REQUIRED : true
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
     return 'Liczba miejsc to liczba całkowita, co najmniej 1.'
+  }
+  return true
+}
+
+/** From how many people the trip goes; optional, and never more than its places. */
+export function validateMinParticipants(value: unknown, places: unknown): Validation {
+  if (isEmpty(value)) return true
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+    return 'Liczba całkowita, co najmniej 1.'
+  }
+  if (typeof places === 'number' && value > places) {
+    return 'Nie może być większa niż liczba miejsc.'
   }
   return true
 }

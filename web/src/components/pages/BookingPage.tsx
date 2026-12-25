@@ -121,8 +121,8 @@ export function bookingRoute(only: Locale) {
                       ...extra,
                       charge: extra.price ? `+ ${formatPrice(lang, extra.price)}` : t.trips.free,
                     }))}
-                    offer={offerKey(trip, offeredExtras(trip))}
-                    deposit={trip.deposit ? formatPrice(lang, trip.deposit) : null}
+                    offer={offerKey(trip.price, siteConfig.depositPercent, offeredExtras(trip))}
+                    depositPercent={siteConfig.depositPercent}
                     privacyLink={{
                       words: PRIVACY_LINK_TEXT[lang],
                       href: localePath(lang, PRIVACY_POLICY[lang]),

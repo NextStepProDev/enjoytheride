@@ -14,8 +14,10 @@ import {
   ACTIVE_STATUSES,
   newBookingStatus,
   normalizeEmail,
+  samePerson,
   type BookingStatus,
 } from '@/lib/bookings'
+import { DEFAULT_DEPOSIT_PERCENT, depositOf } from '@/lib/deposit'
 import { extraLabel, offeredExtras } from '@/lib/extras'
 import { startOfPolishDay } from '@/lib/polishDay'
 import type { Booking, Trip } from '@/payload-types'
@@ -70,7 +72,7 @@ export interface BookingInput {
 
 export type BookingResult =
   | { kind: 'unavailable' }
-  /** The same address already booked this trip: nothing new, no emails. */
+  /** The same person already booked this trip: nothing new, no emails. */
   | { kind: 'duplicate' }
   | { kind: 'created'; booking: Booking; status: BookingStatus; trip: Trip }
 
@@ -92,6 +94,20 @@ export async function takenPlaces(
     overrideAccess: true,
   })
   return totalDocs
+}
+
+/** Today's deposit, from "Ustawienia serwisu" — a booking keeps it with its amount. */
+export async function currentDepositPercent(
+  payload: Payload,
+  req?: Partial<PayloadRequest>,
+): Promise<number> {
+  const config = await payload.findGlobal({
+    slug: 'site-config',
+    depth: 0,
+    req,
+    overrideAccess: true,
+  })
+  return config.depositPercent ?? DEFAULT_DEPOSIT_PERCENT
 }
 
 /**
@@ -165,8 +181,10 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
 
     // --- one person, one booking per trip (a double click included) ---
     // The same answer as a new booking: a different one would tell anyone
-    // who types an address whether its owner is going.
-    const earlier = await payload.count({
+    // who types an address whether its owner is going. The address alone is not
+    // a person (`samePerson`): two people booking with one are two bookings.
+    const birthDate = birthDateForStorage(input.values.birthDate)
+    const earlier = await payload.find({
       collection: 'bookings',
       where: {
         and: [
@@ -175,10 +193,13 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
           { status: { not_equals: 'cancelled' } },
         ],
       },
+      limit: 100,
+      depth: 0,
       req,
       overrideAccess: true,
     })
-    if (earlier.totalDocs > 0) {
+    const { firstName } = input.values
+    if (earlier.docs.some((booking) => samePerson(booking, { firstName, birthDate }))) {
       await commitTransaction(req)
       return { kind: 'duplicate' }
     }
@@ -192,16 +213,18 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
 
     const { values } = input
     const extras = await bookedExtras(payload, trip, values.extras, req)
+    const price = extras.reduce((sum, extra) => sum + extra.price, trip.price)
+    const depositPercent = await currentDepositPercent(payload, req)
     const booking = await payload.create({
       collection: 'bookings',
       data: {
         trip: trip.id,
         status,
-        firstName: values.firstName,
+        firstName,
         lastName: values.lastName,
         email,
         phone: combinePhone(values.phonePrefix, values.phone),
-        birthDate: birthDateForStorage(values.birthDate),
+        birthDate,
         street: values.street,
         houseNumber: values.houseNumber,
         apartmentNumber: values.apartmentNumber || null,
@@ -221,8 +244,9 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
         message: values.message || null,
         locale: input.locale,
         extras,
-        price: extras.reduce((sum, extra) => sum + extra.price, trip.price),
-        deposit: trip.deposit ?? 0,
+        price,
+        deposit: depositOf(price, depositPercent),
+        depositPercent,
         consentText: input.consentText,
         consentDate: new Date().toISOString(),
         termsVersion: input.termsVersion,

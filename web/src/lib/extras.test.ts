@@ -75,15 +75,14 @@ test('the label names the option only where there is one', () => {
 test('the offer differs when a price, the deposit, an extra or an option does', () => {
   const list = (price: number, options = sizes) =>
     offered([{ extra: extra(1, { price, options }) }])
-  const trip = { price: 5000, deposit: 1000 }
-  const shown = offerKey(trip, list(600))
-  assert.equal(offerKey({ ...trip }, list(600)), shown)
+  const shown = offerKey(5000, 30, list(600))
+  assert.equal(offerKey(5000, 30, list(600)), shown)
   for (const other of [
-    offerKey({ ...trip, price: 5100 }, list(600)),
-    offerKey({ ...trip, deposit: null }, list(600)),
-    offerKey(trip, list(650)),
-    offerKey(trip, list(600, sizes.slice(1))),
-    offerKey(trip, []),
+    offerKey(5100, 30, list(600)),
+    offerKey(5000, 25, list(600)),
+    offerKey(5000, 30, list(650)),
+    offerKey(5000, 30, list(600, sizes.slice(1))),
+    offerKey(5000, 30, []),
   ]) {
     assert.notEqual(other, shown)
   }

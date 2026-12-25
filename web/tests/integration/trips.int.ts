@@ -68,16 +68,16 @@ test('trips: no silent Polish fallback on /en', async () => {
   assert.equal(english?.title ?? null, null, 'English title should be empty, not the Polish one')
 })
 
-test('trips: the panel refuses a deposit above the price and a fractional price', async () => {
+test('trips: the panel refuses a minimum above the places and a fractional price', async () => {
   const trip = await makeTrip(true)
   await assert.rejects(
     payload.update({
       collection: 'trips',
       id: trip.id,
-      data: { deposit: 6000 },
+      data: { minParticipants: 13 },
       overrideAccess: true,
     }),
-    /Zaliczka/,
+    /Minimalna liczba uczestników/,
   )
   await assert.rejects(
     payload.update({
@@ -92,6 +92,14 @@ test('trips: the panel refuses a deposit above the price and a fractional price'
     payload.update({ collection: 'trips', id: trip.id, data: { places: 0 }, overrideAccess: true }),
     /Liczba miejsc/,
   )
+  // The old amount, hidden since 0.38.0, must not stop a save nobody could explain.
+  const { deposit, price } = await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    data: { deposit: 6000, price: 500 },
+    overrideAccess: true,
+  })
+  assert.deepEqual([deposit, price], [6000, 500])
 })
 
 test('trips: the sitemap lists a trip only in the languages it is translated into', async () => {
@@ -125,6 +133,17 @@ test("trips: a trip's page answers in its language, with one h1 and its facts", 
   assert.equal(html.match(/<h1[\s>]/g)?.length, 1, 'not exactly one <h1>')
   assert.ok(html.includes(trip.title), 'title missing')
   assert.match(html, /4\s990\szł/, 'price missing')
+  // The places are the panel's (the limit); the page tells from how many people it goes.
+  const facts = /<section aria-label="Najważniejsze informacje"[\s\S]*?<\/section>/
+  assert.doesNotMatch(facts.exec(html)![0], /miejsc|Uczestnicy/i, 'said with nothing filled in')
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    data: { minParticipants: 8 },
+    overrideAccess: true,
+  })
+  const filled = (await (await http(`/wyjazdy/${trip.slug}`)).text()).replaceAll('<!-- -->', '')
+  assert.match(facts.exec(filled)![0], /<dt[^>]*>Uczestnicy<\/dt><dd[^>]*>min\.\s8<\/dd>/)
   // Only Polish exists, so there is no hreflang pair to a 404.
   // (The <link> tags, not the header's language-switch link.)
   assert.match(html, /<link[^>]*rel="alternate"[^>]*hrefLang="pl"/i)

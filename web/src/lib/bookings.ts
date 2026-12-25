@@ -1,3 +1,5 @@
+import { polishDate } from '@/lib/polishDay'
+
 /**
  * Booking rules — pure functions, no Payload, tested under `node --test`.
  * The collection (`collections/Bookings.ts`), the booking service and the
@@ -103,6 +105,27 @@ export function newBookingStatus(
  */
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase()
+}
+
+/** What tells two people at one address apart. */
+interface Person {
+  firstName?: string | null
+  /** An instant, as stored. */
+  birthDate?: string | null
+}
+
+/**
+ * Is `other`, booked with the same address, the same person? By first name and
+ * birth date: couples and families share a mailbox, and with the address alone
+ * the second of them was dropped in silence (found 25.12.2026). When unsure the
+ * answer is no: a booking too many is seen in the panel, a lost one by nobody.
+ */
+export function samePerson(one: Person, other: Person): boolean {
+  if (!one.birthDate || !other.birthDate) return false
+  const name = ({ firstName }: Person) =>
+    (firstName ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pl')
+  const born = ({ birthDate }: Person) => polishDate(new Date(birthDate!))
+  return name(one) === name(other) && born(one) === born(other)
 }
 
 interface PlaceHolder {

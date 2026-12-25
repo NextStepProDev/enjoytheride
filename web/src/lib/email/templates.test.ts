@@ -82,7 +82,8 @@ const booking = {
   endDate: '2027-06-27T12:00:00Z',
   price: 6490,
   extras: [],
-  deposit: 1500,
+  deposit: 1947,
+  depositPercent: 30,
   waitlist: false,
 }
 
@@ -90,13 +91,15 @@ test('the booking email says place or waiting list, in the participant’s langu
   const placed = bookingReceivedEmail(booking)
   assert.match(placed.subject, /^Zapis przyjęty: Dolomity/)
   assert.match(placed.text, /Twoje miejsce jest zarezerwowane\./)
-  assert.match(placed.text, /Zaliczka: 1\s500\szł/)
+  assert.match(placed.text, /Zaliczka: 30% \(1\s947\szł\)/)
+  const old = bookingReceivedEmail({ ...booking, deposit: 1500, depositPercent: null })
+  assert.match(old.text, /Zaliczka: 1\s500\szł/, 'a booking from before the percent')
   const waiting = bookingReceivedEmail({ ...booking, waitlist: true })
   assert.match(waiting.subject, /^Lista rezerwowa: Dolomity/)
   assert.match(waiting.text, /liście rezerwowej/)
   const english = bookingReceivedEmail({ ...booking, lang: 'en', deposit: 0 })
   assert.match(english.subject, /^Booking received: Dolomity/)
-  assert.doesNotMatch(english.text, /Deposit/, 'no deposit row without a deposit')
+  assert.doesNotMatch(english.text, /deposit/i, 'no word of a deposit without one')
 })
 
 test('the booking emails list the extras, and say the price holds them', () => {

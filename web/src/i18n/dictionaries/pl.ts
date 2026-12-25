@@ -29,7 +29,8 @@ const pl = {
     price: 'Cena',
     perPerson: 'za osobę',
     deposit: 'Zaliczka',
-    places: 'Liczba miejsc',
+    participants: 'Uczestnicy',
+    minimum: 'min.',
     distance: 'Dystans',
     elevation: 'Przewyższenie',
     programme: 'Program dzień po dniu',
@@ -227,8 +228,7 @@ const pl = {
     marketingConsent: 'Zgoda na newsletter',
     summary: 'Podsumowanie',
     extras: 'Dodatki do wyjazdu',
-    extrasLead:
-      'Nieobowiązkowe. Cena dodatku jest za cały wyjazd i dolicza się do ceny. Zaliczka się nie zmienia.',
+    extrasLead: 'Nieobowiązkowe. Cena dodatku jest za cały wyjazd i dolicza się do ceny.',
     extrasOption: 'Wybierz',
     extrasChoose: '— wybierz —',
     summaryTrip: 'Wyjazd',
@@ -236,7 +236,7 @@ const pl = {
     summaryPrice: 'Cena',
     summaryDeposit: 'Zaliczka',
     summaryNote:
-      'Po wysłaniu zapisu dostaniesz potwierdzenie mailem. Umowę i dane do wpłaty zaliczki przelewem prześlemy wkrótce.',
+      'Po wysłaniu zapisu dostaniesz potwierdzenie mailem. Umowę i dane do przelewu prześlemy wkrótce.',
     phonePrefix: 'Kierunkowy',
     fields: {
       firstName: 'Imię',
@@ -294,7 +294,7 @@ const pl = {
     errorSummary: 'Popraw zaznaczone pola.',
     tooFast: 'Sprawdź jeszcze raz swoje dane i kliknij „Wyślij zapis”.',
     changed:
-      'Cena albo dodatki zmieniły się, odkąd otworzyłeś(-aś) ten formularz. Sprawdź podsumowanie i kliknij „Wyślij zapis” jeszcze raz.',
+      'Cena, zaliczka albo dodatki zmieniły się, odkąd otworzyłeś(-aś) ten formularz. Sprawdź podsumowanie i kliknij „Wyślij zapis” jeszcze raz.',
     errors: {
       required: 'To pole jest wymagane.',
       tooLong: 'Za długie.',

@@ -1,8 +1,20 @@
+import { hasText, webUrl } from '@/lib/pageContent'
+
 /**
  * The profile name shown beside a social link (`components/SocialLinks.tsx`):
  * read from the address Agata pasted in "Ustawienia serwisu", so she types
  * nothing twice. Pure — tested under `node --test`.
  */
+
+/**
+ * A profile's address in the panel. The site shows a link only when it is a web
+ * address (`webUrl`): "facebook.com/name" was saved without a word, and the icon
+ * never came.
+ */
+export function validateProfileUrl(value: unknown): true | string {
+  if (!hasText(value) || webUrl(value)) return true
+  return 'Wklej pełny adres profilu, razem z „https://”, np. „https://www.facebook.com/nazwa”.'
+}
 
 /** First path segments that are a section of the site, never a profile. */
 const NOT_A_PROFILE = new Set([

@@ -5,6 +5,7 @@ import { cache } from 'react'
 import type { Locale } from '@/i18n/config'
 import { takenPlaces } from '@/lib/bookingService'
 import { tripBookingStatus } from '@/lib/bookings'
+import { DEFAULT_DEPOSIT_PERCENT } from '@/lib/deposit'
 import { startOfPolishDay } from '@/lib/polishDay'
 import { hasRichText } from '@/lib/pageContent'
 import type { GalleryPhoto, SiteConfig, Trip } from '@/payload-types'
@@ -44,6 +45,7 @@ const EMPTY_SITE_CONFIG: SiteConfig = {
   phone: null,
   instagram: null,
   facebook: null,
+  depositPercent: DEFAULT_DEPOSIT_PERCENT,
 }
 
 export function getSiteConfig(locale: Locale): Promise<SiteConfig> {

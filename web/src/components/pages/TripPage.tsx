@@ -14,7 +14,7 @@ import { tripEyebrow, TripStatus } from '@/components/TripStatus'
 import { RichText } from '@/components/RichText'
 import { bookingHref } from '@/components/pages/BookingPage'
 import { contactHref } from '@/lib/contactForm'
-import { getTripBySlug } from '@/lib/content'
+import { getSiteConfig, getTripBySlug } from '@/lib/content'
 import { offeredExtras } from '@/lib/extras'
 import { photoHref, tileDomId } from '@/lib/gallery'
 import { isPreviewRequest } from '@/lib/preview'
@@ -86,10 +86,17 @@ export function tripRoute(only: Locale) {
       const preview = await isPreviewRequest()
       const trip = await findTrip(lang, slug, preview)
       if (!trip) notFound()
+      const { depositPercent } = await getSiteConfig(lang)
       return (
         <>
           {preview && <PreviewBanner lang={lang} path={tripPreviewTarget(slug, lang)} />}
-          <TripContent trip={trip} lang={lang} query={await searchParams} preview={preview} />
+          <TripContent
+            trip={trip}
+            depositPercent={depositPercent}
+            lang={lang}
+            query={await searchParams}
+            preview={preview}
+          />
         </>
       )
     },
@@ -125,11 +132,14 @@ const H2 = 'text-[30px] leading-[1.1] sm:text-[40px]'
  */
 function TripContent({
   trip,
+  depositPercent,
   lang,
   query,
   preview,
 }: {
   trip: Trip
+  /** One for every trip (`lib/deposit.ts`); 0 = none, and nothing is said. */
+  depositPercent: number
   lang: Locale
   query: Query
   preview: boolean
@@ -170,23 +180,17 @@ function TripContent({
       ? trip.routeMap
       : null
   const eyebrow = tripEyebrow(trip, lang)
-  const hasDeposit = typeof trip.deposit === 'number' && trip.deposit > 0
+  const deposit = depositPercent > 0 ? `${depositPercent}%` : null
   const hasDescription = hasText(trip.summary) || hasRichText(trip.description)
   const hasRoute = hasRichText(trip.route) || map
 
   // [label, value, note under it]
   const facts: [string, string, string | null][] = [
     [t.price, formatPrice(lang, trip.price), t.perPerson],
-    ...(hasDeposit
-      ? [
-          [t.deposit, formatPrice(lang, trip.deposit as number), t.onBooking] as [
-            string,
-            string,
-            string,
-          ],
-        ]
+    ...(deposit ? [[t.deposit, deposit, t.onBooking] as [string, string, string]] : []),
+    ...(typeof trip.minParticipants === 'number'
+      ? [[t.participants, `${t.minimum} ${trip.minParticipants}`, null] as [string, string, null]]
       : []),
-    [t.places, String(trip.places), null],
     ...(typeof trip.distanceKm === 'number'
       ? [[t.distance, formatMeasure(lang, trip.distanceKm, 'km'), null] as [string, string, null]]
       : []),
@@ -359,9 +363,9 @@ function TripContent({
             <p className="mt-1 font-display text-[40px] leading-tight font-semibold">
               {formatPrice(lang, trip.price)}
             </p>
-            {hasDeposit && (
+            {deposit && (
               <p className="mt-1 text-[15px] text-muted">
-                {t.deposit} {formatPrice(lang, trip.deposit as number)} {t.onBooking}
+                {t.deposit} {deposit} {t.onBooking}
               </p>
             )}
           </div>

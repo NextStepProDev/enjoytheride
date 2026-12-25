@@ -26,7 +26,8 @@ const en: Dictionary = {
     price: 'Price',
     perPerson: 'per person',
     deposit: 'Deposit',
-    places: 'Places',
+    participants: 'Participants',
+    minimum: 'min.',
     distance: 'Distance',
     elevation: 'Elevation gain',
     programme: 'Day by day',
@@ -182,8 +183,7 @@ const en: Dictionary = {
     marketingConsent: 'Newsletter consent',
     summary: 'Summary',
     extras: 'Extras',
-    extrasLead:
-      'Optional. An extra has one price for the whole trip, added to the total. The deposit stays the same.',
+    extrasLead: 'Optional. An extra has one price for the whole trip, added to the total.',
     extrasOption: 'Choose',
     extrasChoose: '— choose —',
     summaryTrip: 'Trip',
@@ -191,7 +191,7 @@ const en: Dictionary = {
     summaryPrice: 'Price',
     summaryDeposit: 'Deposit',
     summaryNote:
-      'After you send the booking you will get a confirmation by email. We will send the contract and the details for paying the deposit by bank transfer shortly.',
+      'After you send the booking you will get a confirmation by email. We will send the contract and the bank transfer details shortly.',
     phonePrefix: 'Country code',
     fields: {
       firstName: 'First name',
@@ -249,7 +249,7 @@ const en: Dictionary = {
     errorSummary: 'Please correct the marked fields.',
     tooFast: 'Please check your details once more and click “Send booking”.',
     changed:
-      'The price or the extras have changed since you opened this form. Please check the summary and click “Send booking” again.',
+      'The price, the deposit or the extras have changed since you opened this form. Please check the summary and click “Send booking” again.',
     errors: {
       required: 'This field is required.',
       tooLong: 'Too long.',

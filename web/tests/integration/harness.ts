@@ -142,7 +142,6 @@ export async function makeTrip(
       startDate: dates.startDate ?? new Date(Date.now() + 30 * 86_400_000).toISOString(),
       endDate: dates.endDate ?? new Date(Date.now() + 37 * 86_400_000).toISOString(),
       price: 4990,
-      deposit: 1000,
       places: dates.places ?? 12,
       bookingStatus: 'open',
       _status: published ? 'published' : 'draft',
@@ -151,6 +150,19 @@ export async function makeTrip(
   })
   cleanup(() => payload.delete({ collection: 'trips', id: trip.id, overrideAccess: true }))
   return trip
+}
+
+/** The one deposit of every trip, for a test that counts it; put back afterwards. */
+export async function setDeposit(depositPercent: number): Promise<void> {
+  const set = (percent: number) =>
+    payload.updateGlobal({
+      slug: 'site-config',
+      data: { depositPercent: percent },
+      overrideAccess: true,
+    })
+  const before = (await payload.findGlobal({ slug: 'site-config', depth: 0 })).depositPercent
+  cleanup(() => set(before))
+  await set(depositPercent)
 }
 
 // --- running ------------------------------------------------------------------

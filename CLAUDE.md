@@ -90,7 +90,7 @@ API (`/api`) are the same Next server.
 
 | Collection | Slug | Public read | What for |
 |---|---|---|---|
-| `Trips` | `trips` | published | the offer (price, deposit, places, booking status, kind, what is / is not included, programme with per-day numbers, route and its map, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
+| `Trips` | `trips` | published | the offer (price, places — the panel's limit, the least participants — shown on the page, booking status, kind, what is / is not included, programme with per-day numbers, route and its map, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
 | `Extras` | `extras` | **no** (seen through the trip that offers them) | "Dodatki" — the one list of extras (name, price, a choice such as sizes); a trip picks from it — rule 45 |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
 | `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off; a photo opens enlarged on the page (rule 43) |
@@ -111,7 +111,7 @@ API (`/api`) are the same Next server.
 | `ContactPage` | `contact-page` | "Kontakt" text above the contact form (rule 44); the details beside it come from `site-config`; drafts |
 | `TermsOfParticipation`, `FinancialGuarantee`, `StandardInformationForm`, `PrivacyPolicy`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `standard-information-form`, `privacy-policy`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking points at the text in force (terms and the Standard Information Form, rule 39) |
 | `ContractConfig` | `contract-config` | "Umowy" — the stamp with signature put into every contract; read by the panel only (`site-config` is public) |
-| `SiteConfig` | `site-config` | contact details, social profiles, company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, the contract, and the controller named in the forms' clauses |
+| `SiteConfig` | `site-config` | contact details, social profiles (a full address, or the panel refuses it), the one deposit in percent (rule 47), company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, the contract, and the controller named in the forms' clauses |
 
 ⚠️ **A global's slug must not end in "s"** — Payload strips it to name the
 type (`site-settings` → `SiteSetting`). *(ABC)*
@@ -481,9 +481,10 @@ Carried over from `abcwspinania` (its rule number in brackets):
     TWO hooks: `beforeValidate` for the panel, `beforeOperation` for the emailed
     reset link, where Payload shows `beforeValidate` no password. The reset
     email is ours, with the address from `PUBLIC_URL`.
-32. **Money in whole PLN** — `price` and `deposit` are integers in złoty,
-    validated in `lib/tripFields.ts` (no grosze; deposit ≤ price). A Stripe
-    Checkout (stage 5) multiplies by 100 itself. Prices are per person.
+32. **Money in whole PLN** — `price` is an integer in złoty, validated in
+    `lib/tripFields.ts` (no grosze), and the deposit is rounded to one (rule
+    47). A Stripe Checkout (stage 5) multiplies by 100 itself. Prices are per
+    person.
 33. **No field named `status` on a collection with drafts.** Its enum would
     be `enum_<slug>_status` — the name Payload already gives `_status`, and
     the generated migration silently REUSED the drafts' enum (`ADD COLUMN …
@@ -558,13 +559,17 @@ Carried over from `abcwspinania` (its rule number in brackets):
       and passed on `req.context` (after a draft, `previousDoc` is the draft;
       a nested `findByID` replaces the hook's `context` object — both seen
       red). Covered by `waitlist.int.ts`.
-    - **The same address twice on one trip** answers like a new booking, with
+    - **The same PERSON twice on one trip** answers like a new booking, with
       no new entry and no emails — a different answer would tell anyone who
-      typed an address whether its owner is going. The email is normalised
-      IN the service (the duplicate check compares exactly).
-    - **Price and deposit are copied onto the booking** at booking (and by
-      the hook for one added in the panel): the contract shows what this
-      person agreed to, not today's price.
+      typed an address whether its owner is going. The same person = the same
+      address, first name and birth date (`samePerson`, `lib/bookings.ts`,
+      25.12.2026): by the address alone the second of a couple with one mailbox
+      got the thank-you and no booking. An unknown birth date is never the same:
+      a second row beats a lost person. The email is normalised IN the service
+      (the query compares exactly).
+    - **Price, deposit and its percent are copied onto the booking** at booking
+      (and by the hook for one added in the panel): the contract shows what
+      this person agreed to, not today's price.
     - **Consent** (`lib/consent.ts`): one function builds the clause for the
       page and the action, with the organiser from `site-config`; stored as
       `[version lang] text`. The **terms of participation** are asked for only
@@ -639,7 +644,7 @@ Carried over from `abcwspinania` (its rule number in brackets):
       whole once started, the NIP only
       checked when given; a discount code, kept in capitals.
       ⚠️ **The code is only STORED** (`discountCode`): no price changes, Agata
-      sets the booking's `price` by hand and her email says so. Questions for
+      sets the booking's `price` and `deposit` by hand and her email says so. Questions for
       her (kind, limits, validity, the contract's price) wait in `pytania.md`.
     - **Two voluntary boxes** (never required, never an error):
       the **image consent** is stored ONLY when ticked — TEXT + version
@@ -842,12 +847,12 @@ Carried over from `abcwspinania` (its rule number in brackets):
     `lib/extras.ts` (pure, also in the browser), `lib/bookedExtras.ts`
     (a booking's extras in words), the form's fieldset, the trip's aside.
     - **One amount for the whole trip, always added to the price** (decided
-      24.12.2026); 0 = "bez dopłaty". The deposit never changes.
+      24.12.2026); 0 = "bez dopłaty". The deposit counts them too (rule 47).
     - **`Bookings.price` INCLUDES the extras**, and `Bookings.extras` are
       copies: name and option in Polish (panel, contract, Excel), `label` as
       the participant read it (their emails). A row changed in the panel loses
       its `label` (`withCurrentLabels`), or the email named the old size.
-      Agata corrects the price by hand after such a change.
+      Agata corrects the price and the deposit by hand after such a change.
     - The browser's sum is only shown; `createBooking` counts it from the trip.
       **A price, deposit or extra changed while the form was open is shown
       first** (`offerKey`, a hidden field): the action calls `refresh()` and
@@ -863,6 +868,22 @@ Carried over from `abcwspinania` (its rule number in brackets):
     (24.12.2026): a trip could be published with no price, places or end date.
     A check on a required field refuses an empty value itself
     (`lib/tripFields.ts`); saving a draft runs no checks.
+47. **The deposit — one percent for every trip** (25.12.2026, Agata's remark):
+    `site-config.depositPercent` ("Zaliczka (%)", 30 by default, 0 = none and
+    nothing is said of it), of the price INCLUDING the extras, rounded to whole
+    złoty. `lib/deposit.ts` (pure) counts it for the form's summary,
+    `createBooking` and the hook of a booking added in the panel.
+    - The trip's page says "30%"; the amount, "30% (2 097 zł)", comes in the
+      form's summary, the emails and the contract (`depositLabel`).
+    - The booking keeps the amount AND the percent of the day. An amount the
+      percent does not give (corrected by hand, or from before) is shown alone.
+    - The percent is in `offerKey`: changed while a form was open, it is shown
+      first, nothing booked.
+    - ⚠️ **`Trips.deposit` is hidden and unused; drop the column in a release
+      AFTER 0.38.0 is live** — dropped with it, a rollback would meet a database
+      without it. It has no `validate` on purpose: an error on a hidden field
+      would stop a save and nobody would see why.
+    - Covered by `lib/deposit.test.ts` and `bookings.int.ts` ("deposit: …").
 
 ## Design tokens
 

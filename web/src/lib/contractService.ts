@@ -112,6 +112,7 @@ export async function bookingContract(payload: Payload, id: number): Promise<Con
     price: booking.price ?? trip.price,
     extras: polishExtras(booking.extras),
     deposit: booking.deposit ?? 0,
+    depositPercent: booking.depositPercent ?? null,
     bookedAt: booking.createdAt,
     termsVersion: booking.termsVersion ?? null,
   }

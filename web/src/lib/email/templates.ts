@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/config'
+import { depositLabel } from '@/lib/deposit'
 import { renderEmail, type RenderedEmail } from '@/lib/email/layout'
 import { BRAND } from '@/lib/site'
 import { formatDateRange, formatPrice } from '@/lib/tripFormat'
@@ -120,6 +121,8 @@ export interface BookingEmailData {
   /** One line each (`lib/bookedExtras.ts`), in the reader's language. */
   extras: string[]
   deposit: number
+  /** The percent it was counted with, on a booking that has one. */
+  depositPercent?: number | null
   /** A place, or the waiting list. */
   waitlist: boolean
 }
@@ -150,12 +153,9 @@ const BOOKING_TEXT: Record<
       waitlist
         ? [
             `Dziękujemy za zapis na wyjazd „${trip}”. Wszystkie miejsca są już zajęte, więc wpisaliśmy Cię na listę rezerwową.`,
-            'Gdy zwolni się miejsce, odezwiemy się — wtedy prześlemy umowę i dane do wpłaty zaliczki.',
+            'Gdy zwolni się miejsce, odezwiemy się — wtedy prześlemy umowę i dane do wpłaty.',
           ]
-        : [
-            `Dziękujemy za zapis na wyjazd „${trip}”.`,
-            'Wkrótce prześlemy umowę i dane do wpłaty zaliczki.',
-          ],
+        : [`Dziękujemy za zapis na wyjazd „${trip}”.`, 'Wkrótce prześlemy umowę i dane do wpłaty.'],
     trip: 'Wyjazd',
     dates: 'Termin',
     price: 'Cena',
@@ -172,11 +172,11 @@ const BOOKING_TEXT: Record<
       waitlist
         ? [
             `Thank you for booking “${trip}”. All places are taken, so we have put you on the waiting list.`,
-            'When a place frees up, we will get in touch and send you the contract and the deposit details.',
+            'When a place frees up, we will get in touch and send you the contract and the payment details.',
           ]
         : [
             `Thank you for booking “${trip}”.`,
-            'We will send you the contract and the deposit details shortly.',
+            'We will send you the contract and the payment details shortly.',
           ],
     trip: 'Trip',
     dates: 'Dates',
@@ -198,7 +198,9 @@ export function bookingReceivedEmail(data: BookingEmailData): Email {
   const withExtras = data.extras.length > 0
   if (withExtras) details.push([t.extras, data.extras.join('\n')])
   details.push([withExtras ? t.priceWithExtras : t.price, formatPrice(data.lang, data.price)])
-  if (data.deposit > 0) details.push([t.deposit, formatPrice(data.lang, data.deposit)])
+  if (data.deposit > 0) {
+    details.push([t.deposit, depositLabel(data.lang, { ...data, percent: data.depositPercent })])
+  }
   return {
     subject: `${t.subject(data.tripTitle, data.waitlist)} — ${BRAND}`,
     ...renderEmail({
@@ -253,7 +255,10 @@ export function bookingNoticeEmail(data: BookingNoticeData): Email {
   if (data.emergency) details.push(['Kontakt alarmowy', data.emergency])
   if (data.invoice) details.push(['Dane do faktury', data.invoice])
   if (data.discountCode) {
-    details.push(['Kod rabatowy', `${data.discountCode} — cenę z rabatem ustaw ręcznie w panelu`])
+    details.push([
+      'Kod rabatowy',
+      `${data.discountCode} — cenę z rabatem i zaliczkę ustaw ręcznie w panelu`,
+    ])
   }
   details.push(['Zgoda na wizerunek', data.imageConsent ? 'tak' : 'nie'])
   if (data.companion) details.push(['Z kim jedzie', data.companion])

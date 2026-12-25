@@ -12,7 +12,18 @@ import {
 import { MIN_FILL_MS } from '@/lib/formGuard'
 import type { Booking } from '@/payload-types'
 
-import { cleanup, email, http, makeAdmin, makeTrip, outbox, payload, tag, test } from './harness'
+import {
+  cleanup,
+  email,
+  http,
+  makeAdmin,
+  makeTrip,
+  outbox,
+  payload,
+  setDeposit,
+  tag,
+  test,
+} from './harness'
 
 /**
  * Bookings (stage 2): the transaction that counts places under a lock
@@ -135,6 +146,7 @@ async function bookingsOf(tripId: number): Promise<Booking[]> {
 }
 
 test('bookings: a booking keeps the person, the consent and the price of the day', async () => {
+  await setDeposit(30)
   const trip = await makeTrip()
   dropBookingsOf(trip.id)
   const result = await book(trip.id, { email: `  Anna.${tag}@Example.INVALID ` })
@@ -147,9 +159,11 @@ test('bookings: a booking keeps the person, the consent and the price of the day
   assert.equal(saved.consentText, `[test] zgoda ${tag}`)
   assert.equal(saved.birthDate?.slice(0, 10), '1990-03-01')
   assert.equal(saved.price, 4990)
-  assert.equal(saved.deposit, 1000)
+  assert.equal(saved.deposit, 1497)
+  assert.equal(saved.depositPercent, 30)
 
-  // A later price change does not touch what this person agreed to pay.
+  // A later change of the price or the deposit does not touch what this person agreed to pay.
+  await setDeposit(50)
   await payload.update({
     collection: 'trips',
     id: trip.id,
@@ -163,16 +177,51 @@ test('bookings: a booking keeps the person, the consent and the price of the day
     overrideAccess: true,
   })
   assert.equal(again.price, 4990)
+  assert.deepEqual([again.deposit, again.depositPercent], [1497, 30])
 })
 
-test('bookings: the same address twice is one booking', async () => {
+test('bookings: the same person twice is one booking', async () => {
   const trip = await makeTrip()
   dropBookingsOf(trip.id)
   const first = values()
   assert.equal((await book(trip.id, first)).kind, 'created')
-  const second = await book(trip.id, { ...first, email: first.email.toUpperCase() })
+  const second = await book(trip.id, {
+    ...first,
+    email: first.email.toUpperCase(),
+    firstName: ' anna ',
+  })
   assert.equal(second.kind, 'duplicate')
   assert.equal((await bookingsOf(trip.id)).length, 1)
+})
+
+test('bookings: two people with one address are two bookings, not one lost in silence', async () => {
+  const trip = await makeTrip(true, { places: 2 })
+  dropBookingsOf(trip.id)
+  const anna = values()
+  assert.equal((await book(trip.id, anna)).kind, 'created')
+  const piotr = await book(trip.id, { ...anna, firstName: 'Piotr', birthDate: '1988-07-12' })
+  assert.equal(piotr.kind === 'created' && piotr.status, 'new')
+  // A father and a son of one name, and each of them only once.
+  const son = { ...anna, birthDate: '2001-01-01' }
+  assert.equal((await book(trip.id, son)).kind, 'created')
+  assert.equal((await book(trip.id, son)).kind, 'duplicate')
+  assert.deepEqual(
+    (await bookingsOf(trip.id)).map(({ email: address, status }) => [address, status]),
+    [
+      [anna.email, 'new'],
+      [anna.email, 'new'],
+      [anna.email, 'waitlist'],
+    ],
+  )
+  // Whoever cancelled may book again.
+  const [first] = await bookingsOf(trip.id)
+  await payload.update({
+    collection: 'bookings',
+    id: first!.id,
+    data: { status: 'cancelled' },
+    overrideAccess: true,
+  })
+  assert.equal((await book(trip.id, anna)).kind, 'created')
 })
 
 test('bookings: past the places a booking goes on the waiting list, and the trip shows full', async () => {
@@ -867,7 +916,7 @@ test('bookings: the second form — new fields saved, the voluntary boxes, the n
   assert.equal(none.totalDocs, 0, 'a booking signed somebody up without the box')
 })
 
-/** A trip (4990 zł, deposit 1000) offering a bike with sizes at its own price, and a room. */
+/** A trip (4990 zł) offering a bike with sizes at its own price, and a room. */
 async function tripWithExtras() {
   const make = async (pl: string, en: string, price: number, sizes: [string, string][]) => {
     const extra = await payload.create({
@@ -907,6 +956,7 @@ async function tripWithExtras() {
 }
 
 test('extras: priced by the trip, added to the price, kept when the list changes', async () => {
+  await setDeposit(30)
   const { trip, bike, room, elsewhere, large } = await tripWithExtras()
   await payload.update({
     collection: 'trips',
@@ -941,7 +991,7 @@ test('extras: priced by the trip, added to the price, kept when the list changes
   })
   const [saved] = await bookingsOf(trip.id)
   assert.equal(saved!.price, 4990 + 750 + 900)
-  assert.equal(saved!.deposit, 1000, 'extras never change the deposit')
+  assert.equal(saved!.deposit, 1992, '30% of the price with the extras')
   assert.deepEqual(
     saved!.extras!.map(({ name, option, price, label }) => [name, option, price, label]),
     [
@@ -964,7 +1014,7 @@ test('extras: priced by the trip, added to the price, kept when the list changes
   assert.match(
     mail(saved!.email!),
     new RegExp(
-      `Bike ${tag}: Large — PLN 750\\nRoom ${tag} — PLN 900\\nPrice with extras: PLN 6,640`,
+      `Bike ${tag}: Large — PLN 750\\nRoom ${tag} — PLN 900\\nPrice with extras: PLN 6,640\\nDeposit: 30% \\(PLN 1,992\\)`,
     ),
   )
   assert.match(
@@ -1016,7 +1066,7 @@ test('extras: a price changed while the form was open is shown first, not booked
     // The bike costs more now, the room is withdrawn.
     () => offer([{ extra: bike.id, price: 800 }]),
   )
-  assert.match(refused, /role="alert"[^>]*>Cena albo dodatki zmieniły się/)
+  assert.match(refused, /role="alert"[^>]*>Cena, zaliczka albo dodatki zmieniły się/)
   assert.doesNotMatch(refused, new RegExp(`name="${extraField(room.id)}"`), 'still on offer')
   assert.match(refused, new RegExp(`<option value="${large}" selected="">`), 'the size was lost')
   assert.equal((await bookingsOf(trip.id)).length, 0)
@@ -1049,6 +1099,7 @@ test('extras: the form asks for the missing size, keeps the ticks, then books th
 })
 
 test('extras: a booking added in the panel counts them, unless a price is typed', async () => {
+  await setDeposit(30)
   const { trip } = await tripWithExtras()
   const add = (data: object) =>
     payload.create({
@@ -1063,6 +1114,51 @@ test('extras: a booking added in the panel counts them, unless a price is typed'
       } as never,
       overrideAccess: true,
     })
-  assert.equal((await add({})).price, 4990 + 600)
-  assert.equal((await add({ price: 5000 })).price, 5000)
+  const amounts = async (data: object) => {
+    const { price, deposit, depositPercent } = await add(data)
+    return [price, deposit, depositPercent ?? null]
+  }
+  assert.deepEqual(await amounts({}), [5590, 1677, 30])
+  assert.deepEqual(await amounts({ price: 5000 }), [5000, 1500, 30], 'of the price typed')
+  assert.deepEqual(await amounts({ price: 5000, deposit: 700 }), [5000, 700, null], 'typed by hand')
+  assert.deepEqual(await amounts({ deposit: 0 }), [5590, 0, null], 'none, on purpose')
+})
+
+test('deposit: a percent on the trip, the amount in the form’s summary; 0 says nothing', async () => {
+  const trip = await makeTrip()
+  const read = async (path: string) =>
+    (await (await http(path)).text()).replaceAll('<!-- -->', '').replaceAll('\u00A0', ' ')
+  const pages = async () => {
+    const [page, form] = await Promise.all([
+      read(`/wyjazdy/${trip.slug}`),
+      read(`/wyjazdy/${trip.slug}/zapis`),
+    ])
+    const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'))
+    return {
+      main,
+      summary: /<section aria-labelledby="summary-title"[\s\S]*?<\/section>/.exec(form)![0],
+    }
+  }
+  await setDeposit(25)
+  const quarter = await pages()
+  assert.match(quarter.main, /<dt[^>]*>Zaliczka<\/dt><dd[^>]*>25%<\/dd><dd[^>]*>przy zapisie</)
+  assert.match(quarter.main, /<p[^>]*>Zaliczka 25% przy zapisie</)
+  // 4990 × 25% = 1247.50.
+  assert.match(quarter.summary, /<dt[^>]*>Zaliczka<\/dt><dd[^>]*>25% \(1 248 zł\)</)
+  await setDeposit(0)
+  const none = await pages()
+  assert.doesNotMatch(none.main, /Zaliczka/)
+  assert.doesNotMatch(none.summary, /aliczk/)
+})
+
+test('deposit: changed while the form was open, it is shown first, not booked in silence', async () => {
+  await setDeposit(30)
+  const trip = await makeTrip()
+  dropBookingsOf(trip.id)
+  const fields = { ...asForm(values()), ...CONFIRMED }
+  const refused = await postForm(trip.slug, fields, MIN_FILL_MS + 200, () => setDeposit(40))
+  assert.match(refused, /role="alert"[^>]*>Cena, zaliczka albo dodatki zmieniły się/)
+  assert.equal((await bookingsOf(trip.id)).length, 0)
+  assert.match(await postForm(trip.slug, fields, MIN_FILL_MS + 200), /<div role="status"/)
+  assert.equal((await bookingsOf(trip.id))[0]!.deposit, 1996)
 })

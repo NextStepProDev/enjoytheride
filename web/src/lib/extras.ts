@@ -23,18 +23,19 @@ export interface ChosenExtra {
 
 /**
  * What the form showed, sent back with it (a hidden field): the price, the
- * deposit and every extra offered. The server compares it with the trip as it
- * is now — a price raised or an extra withdrawn while somebody was filling in
- * the form is shown to them first, never booked in silence.
+ * deposit's percent and every extra offered. The server compares it with the trip
+ * as it is now — a price raised or an extra withdrawn while somebody was filling
+ * in the form is shown to them first, never booked in silence.
  */
 export const OFFER_FIELD = 'offer'
 export function offerKey(
-  trip: { price: number; deposit?: number | null },
+  price: number,
+  depositPercent: number,
   offered: readonly OfferedExtra[],
 ): string {
   return JSON.stringify([
-    trip.price,
-    trip.deposit ?? 0,
+    price,
+    depositPercent,
     offered.map(({ id, price, options }) => [id, price, options.map((option) => option.id)]),
   ])
 }

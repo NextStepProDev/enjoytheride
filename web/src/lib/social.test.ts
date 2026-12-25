@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { profileHandle } from '@/lib/social'
+import { profileHandle, validateProfileUrl } from '@/lib/social'
+
+test('social: the panel takes a full address or nothing', () => {
+  for (const ok of [null, undefined, '', '  ', 'https://www.facebook.com/etr', 'http://fb.com/x']) {
+    assert.equal(validateProfileUrl(ok), true, String(ok))
+  }
+  for (const bad of ['facebook.com/etr', 'www.instagram.com/etr', '@etr', 'javascript:alert(1)']) {
+    assert.match(String(validateProfileUrl(bad)), /https:\/\//, bad)
+  }
+})
 
 test('social: the profile name comes from the link, without tracking or slashes', () => {
   assert.equal(

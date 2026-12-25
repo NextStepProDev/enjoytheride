@@ -91,9 +91,9 @@ export async function bookTrip(
     offered,
   )
   // Not what the form showed any more (`offerKey`): the page is rendered
-  // again with today's price and extras, and nothing is booked until the
+  // again with today's price, deposit and extras, and nothing is booked until the
   // person has seen them.
-  if (form.get(OFFER_FIELD) !== offerKey(trip, offered)) {
+  if (form.get(OFFER_FIELD) !== offerKey(trip.price, siteConfig.depositPercent, offered)) {
     refresh()
     return fail('changed', check.values)
   }

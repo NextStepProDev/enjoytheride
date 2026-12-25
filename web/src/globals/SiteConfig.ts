@@ -2,11 +2,13 @@ import type { GlobalConfig } from 'payload'
 
 import { anyone, isAdmin } from '../lib/access'
 import { digitsOnly, validateNip, validatePostalCode, validateRegon } from '../lib/companyFields'
+import { DEFAULT_DEPOSIT_PERCENT, validateDepositPercent } from '../lib/deposit'
+import { validateProfileUrl } from '../lib/social'
 
 /**
- * Contact and company details shown across the site — a global, so Agata corrects a phone
- * number in the panel instead of waiting for a deploy. An empty field renders
- * NO link (never a broken `tel:`/`mailto:`).
+ * Contact and company details shown across the site, and the deposit — a global,
+ * so Agata corrects a phone number in the panel instead of waiting for a deploy.
+ * An empty field renders NO link (never a broken `tel:`/`mailto:`).
  *
  * ⚠️ A global's slug must not end in "s": Payload strips it to name the type
  * (`site-settings` → `SiteSetting`).
@@ -16,7 +18,7 @@ export const SiteConfig: GlobalConfig = {
   label: 'Ustawienia serwisu',
   admin: {
     group: 'Ustawienia',
-    description: 'Dane kontaktowe i dane firmy. Pokazują się na całej stronie.',
+    description: 'Dane kontaktowe, zaliczka i dane firmy. Pokazują się na całej stronie.',
   },
   access: {
     read: anyone,
@@ -38,11 +40,30 @@ export const SiteConfig: GlobalConfig = {
       name: 'instagram',
       type: 'text',
       label: 'Instagram (pełny adres)',
+      validate: validateProfileUrl,
     },
     {
       name: 'facebook',
       type: 'text',
       label: 'Facebook (pełny adres)',
+      validate: validateProfileUrl,
+    },
+    {
+      // One for every trip (`lib/deposit.ts`), so it is changed in one place.
+      name: 'depositPercent',
+      type: 'number',
+      label: 'Zaliczka (%)',
+      required: true,
+      min: 0,
+      max: 100,
+      defaultValue: DEFAULT_DEPOSIT_PERCENT,
+      validate: validateDepositPercent,
+      admin: {
+        step: 1,
+        description:
+          'Jedna dla wszystkich wyjazdów: procent ceny razem z dodatkami. Zmiana dotyczy nowych ' +
+          'zapisów, wcześniejsze zachowują swoją kwotę. 0 = bez zaliczki.',
+      },
     },
     {
       // The legal identity of the organiser: the footer, the contract (stage

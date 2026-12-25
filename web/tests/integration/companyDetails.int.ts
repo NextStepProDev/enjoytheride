@@ -87,3 +87,17 @@ test('company details: dashes are dropped, a wrong check digit or postal code is
     assert.ok(!html.includes('register no.'), `${path}: empty register line shown`)
   }
 })
+
+test('site settings: a profile link without https:// is refused, not hidden in silence', async () => {
+  for (const field of ['instagram', 'facebook']) {
+    await assert.rejects(
+      payload.updateGlobal({
+        slug: 'site-config',
+        data: { [field]: 'facebook.com/etr' },
+        overrideAccess: true,
+      }),
+      /pełny adres/,
+      field,
+    )
+  }
+})

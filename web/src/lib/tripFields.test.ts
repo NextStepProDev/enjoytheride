@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
-  validateDeposit,
+  validateMinParticipants,
   validatePlaces,
   validateWholeAmount,
   validateWholeMeasure,
@@ -15,21 +15,20 @@ test('an amount is whole złoty, zero or more; empty is left to `required`', () 
   }
 })
 
-test('the deposit may equal the price but not exceed it', () => {
-  assert.equal(validateDeposit(1000, 4990), true)
-  assert.equal(validateDeposit(4990, 4990), true)
-  assert.match(String(validateDeposit(5000, 4990)), /wyższa niż cena/)
-})
-
-test('a deposit is checked on its own when the price is still empty (a draft)', () => {
-  assert.equal(validateDeposit(1000, null), true)
-  assert.equal(typeof validateDeposit(10.5, null), 'string')
-  assert.equal(validateDeposit(null, 4990), true)
-})
-
 test('places are a whole number, at least one', () => {
   for (const ok of [1, 12, null]) assert.equal(validatePlaces(ok), true)
   for (const bad of [0, -3, 2.5]) assert.equal(typeof validatePlaces(bad), 'string', String(bad))
+})
+
+test('the minimum of participants: optional, whole, never above the places', () => {
+  for (const ok of [null, undefined, '', 1, 8, 12]) {
+    assert.equal(validateMinParticipants(ok, 12), true, String(ok))
+  }
+  for (const bad of [0, -1, 7.5, '8']) {
+    assert.equal(typeof validateMinParticipants(bad, 12), 'string', String(bad))
+  }
+  assert.match(String(validateMinParticipants(13, 12)), /niż liczba miejsc/)
+  assert.equal(validateMinParticipants(8, null), true, 'a draft with no places yet')
 })
 
 test('distance and climbing are whole and never negative', () => {

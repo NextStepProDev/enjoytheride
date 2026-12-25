@@ -1,3 +1,4 @@
+import { depositLabel } from '@/lib/deposit'
 import { formatDateRange, formatPrice } from '@/lib/tripFormat'
 
 /**
@@ -44,6 +45,8 @@ export interface ContractData {
   /** "Rower: M — 600 zł", one line each (`polishExtras`). */
   extras: string[]
   deposit: number
+  /** The percent it was counted with; null on a booking from before the percent. */
+  depositPercent: number | null
   /** When the booking was made — the contract's date. */
   bookedAt: string
   /** The terms of participation accepted, as stored on the booking; null when none were published. */
@@ -111,7 +114,9 @@ export function contractBlocks(data: ContractData): ContractBlock[] {
           : '.'),
     ),
     item(
-      `Zaliczka: ${pln(data.deposit)}, płatna [termin i numer rachunku — do uzupełnienia]. Pozostała kwota: ${pln(rest)}, płatna [termin — do uzupełnienia].`,
+      data.deposit > 0
+        ? `Zaliczka: ${depositLabel('pl', { price: data.price, deposit: data.deposit, percent: data.depositPercent })}, płatna [termin i numer rachunku — do uzupełnienia]. Pozostała kwota: ${pln(rest)}, płatna [termin — do uzupełnienia].`
+        : 'Cena płatna w całości [termin i numer rachunku — do uzupełnienia].',
     ),
     section('§ 4. Dokumenty'),
     item(

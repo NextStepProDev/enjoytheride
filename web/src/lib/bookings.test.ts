@@ -19,6 +19,7 @@ import {
   newBookingStatus,
   normalizeEmail,
   placesLeft,
+  samePerson,
   tripBookingStatus,
   tripWithFreedPlace,
 } from '@/lib/bookings'
@@ -34,6 +35,29 @@ import {
   newsletterConsentText,
   PRIVACY_LINK_TEXT,
 } from '@/lib/consent'
+
+test('one address, two people: told apart by first name and birth date', () => {
+  const anna = { firstName: 'Anna', birthDate: birthDateForStorage('1990-03-01') }
+  for (const again of [
+    { ...anna },
+    { ...anna, firstName: '  ANNA ' },
+    // The panel's picker and older rows write the same day as another instant.
+    { ...anna, birthDate: '1990-02-28T23:00:00.000Z' },
+  ]) {
+    assert.ok(samePerson(anna, again), JSON.stringify(again))
+  }
+  const [zaneta, decomposed] = ['Żaneta', 'Żaneta'.normalize('NFD')]
+  assert.ok(samePerson({ ...anna, firstName: zaneta }, { ...anna, firstName: decomposed }))
+  for (const other of [
+    { ...anna, firstName: 'Piotr' },
+    { ...anna, birthDate: birthDateForStorage('1990-03-02') },
+    // A booking by phone without a birth date: a second row beats a lost person.
+    { ...anna, birthDate: null },
+  ]) {
+    assert.ok(!samePerson(anna, other), JSON.stringify(other))
+  }
+  assert.ok(!samePerson({ firstName: 'Anna' }, { firstName: 'Anna' }), 'neither date known')
+})
 
 test('places are counted: none left means full, whatever the panel says', () => {
   assert.equal(placesLeft(10, 3), 7)

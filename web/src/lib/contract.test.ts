@@ -51,7 +51,8 @@ const data: ContractData = {
   },
   price: 4990,
   extras: [],
-  deposit: 1000,
+  deposit: 1497,
+  depositPercent: 30,
   bookedAt: '2027-01-15T10:00:00.000Z',
   termsVersion: 'wersja 3 z 10.01.2027',
 }
@@ -75,9 +76,19 @@ test('contract: the parties, the trip and the money come from the booking', () =
   assert.match(all, /„Istria — szosa nad Adriatykiem”/)
   assert.match(all, /Termin: 3–10 maja 2027/)
   assert.match(all, /Cena imprezy dla Uczestnika: 4 990 zł/)
-  assert.match(all, /Zaliczka: 1 000 zł.*Pozostała kwota: 3 990 zł/)
+  assert.match(all, /Zaliczka: 30% \(1 497 zł\), płatna.*Pozostała kwota: 3 493 zł/)
   assert.match(all, /Warunki Uczestnictwa w wersji: wersja 3 z 10\.01\.2027/)
   assert.equal(contractBlocks(data)[1]?.kind, 'draft')
+})
+
+test('contract: a booking from before the percent keeps its amount; no deposit, no word of one', () => {
+  const read = (changes: Partial<ContractData>) =>
+    text({ ...data, ...changes }).replace(/\u00A0/g, ' ')
+  const old = read({ deposit: 1000, depositPercent: null })
+  assert.match(old, /Zaliczka: 1 000 zł, płatna.*Pozostała kwota: 3 990 zł/)
+  const none = read({ deposit: 0, depositPercent: 0 })
+  assert.match(none, /Cena płatna w całości \[termin/)
+  assert.doesNotMatch(none, /Zaliczka/)
 })
 
 test('contract: the extras are named in the price, and only when there are some', () => {

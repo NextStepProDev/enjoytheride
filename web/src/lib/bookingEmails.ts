@@ -36,6 +36,7 @@ function emailData(booking: Booking, trip: Trip) {
     price: booking.price ?? trip.price,
     extras: participantExtras(booking.locale, booking.extras),
     deposit: booking.deposit ?? 0,
+    depositPercent: booking.depositPercent,
     waitlist: booking.status === 'waitlist',
   }
 }

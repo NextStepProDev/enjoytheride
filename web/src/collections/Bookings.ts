@@ -4,7 +4,9 @@ import { isAdmin } from '../lib/access'
 import { MAX_LENGTH } from '../lib/bookingForm'
 import { withCurrentLabels } from '../lib/bookedExtras'
 import { resendConfirmation } from '../lib/bookingEmails'
+import { currentDepositPercent } from '../lib/bookingService'
 import { bookingContract } from '../lib/contractService'
+import { depositOf } from '../lib/deposit'
 import {
   BOOKING_SOURCE_OPTIONS,
   BOOKING_STATUS_OPTIONS,
@@ -119,10 +121,10 @@ export const Bookings: CollectionConfig = {
         if (operation === 'update' && data.extras) {
           data.extras = withCurrentLabels(data.extras, originalDoc?.extras)
         }
-        // A booking added in the panel takes the trip's price and deposit,
-        // like one from the form: the contract needs the amounts of the day.
-        // Its extras are in the price, as they are there.
-        if (operation === 'create' && data.trip && (data.price == null || data.deposit == null)) {
+        // A booking added in the panel takes the trip's price, like one from the
+        // form: the contract needs the amounts of the day. Its extras are in the
+        // price, as they are there, and the deposit is a percent of it.
+        if (operation === 'create' && data.trip && data.price == null) {
           const tripId = typeof data.trip === 'object' ? data.trip.id : data.trip
           const trip = await req.payload
             .findByID({
@@ -135,12 +137,15 @@ export const Bookings: CollectionConfig = {
             })
             .catch(() => null)
           if (trip) {
-            data.price ??= (data.extras ?? []).reduce(
+            data.price = (data.extras ?? []).reduce(
               (sum: number, extra: { price?: number | null }) => sum + (extra.price ?? 0),
               trip.price,
             )
-            data.deposit ??= trip.deposit ?? 0
           }
+        }
+        if (operation === 'create' && data.price != null && data.deposit == null) {
+          data.depositPercent = await currentDepositPercent(req.payload, req)
+          data.deposit = depositOf(data.price, data.depositPercent)
         }
         return data
       },
@@ -377,7 +382,7 @@ export const Bookings: CollectionConfig = {
       labels: { singular: 'Dodatek', plural: 'Dodatki' },
       admin: {
         description:
-          'Wybrane przy zapisie, z cenami z tego dnia — są już w polu „Cena”. Dopisujesz albo usuwasz dodatek? Popraw też cenę.',
+          'Wybrane przy zapisie, z cenami z tego dnia — są już w polu „Cena”. Dopisujesz albo usuwasz dodatek? Popraw też cenę i zaliczkę.',
       },
       fields: [
         {
@@ -414,7 +419,7 @@ export const Bookings: CollectionConfig = {
       maxLength: MAX_LENGTH.discountCode,
       admin: {
         description:
-          'Wpisany przez uczestnika. Na razie tylko zapisany — cenę z rabatem ustawiasz ręcznie w polu „Cena” obok.',
+          'Wpisany przez uczestnika. Na razie tylko zapisany — cenę z rabatem i zaliczkę ustawiasz ręcznie w polach obok.',
       },
     },
     {
@@ -527,7 +532,24 @@ export const Bookings: CollectionConfig = {
       type: 'number',
       label: 'Zaliczka (zł)',
       min: 0,
-      admin: { position: 'sidebar', step: 1, description: 'Z chwili zapisu, jak cena.' },
+      admin: {
+        position: 'sidebar',
+        step: 1,
+        description:
+          'Z chwili zapisu: procent ceny razem z dodatkami. Zmieniasz cenę? Popraw też zaliczkę.',
+      },
+    },
+    {
+      // The percent the deposit was counted with; none on bookings from before it.
+      name: 'depositPercent',
+      type: 'number',
+      label: 'Zaliczka (%)',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) => data?.depositPercent != null,
+        description: 'Procent z chwili zapisu. Dzisiejszy ustawiasz w „Ustawieniach serwisu”.',
+      },
     },
     {
       name: 'consentText',

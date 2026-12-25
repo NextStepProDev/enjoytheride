@@ -7,6 +7,7 @@ import type { Dictionary } from '@/i18n/dictionaries/pl'
 import type { BookingState } from '@/lib/bookingAction'
 import { BOOKING_SOURCES } from '@/lib/bookings'
 import { DEFAULT_PHONE_PREFIX, MAX_LENGTH, PHONE_PREFIXES, type TextField } from '@/lib/bookingForm'
+import { depositLabel, depositOf } from '@/lib/deposit'
 import {
   extraField,
   extraLabel,
@@ -94,7 +95,7 @@ export function BookingForm({
   price,
   extras,
   offer,
-  deposit,
+  depositPercent,
   stamp,
 }: {
   t: Texts
@@ -115,10 +116,10 @@ export function BookingForm({
   price: number
   /** What the trip offers, with each charge as the page formats it. */
   extras: (OfferedExtra & { charge: string })[]
-  /** The price and extras shown here, for the server to compare (`offerKey`). */
+  /** The price, deposit and extras shown here, for the server to compare (`offerKey`). */
   offer: string
-  /** As the page formats it; no deposit = null. */
-  deposit: string | null
+  /** Of the sum with the extras; 0 = no deposit. */
+  depositPercent: number
   /** When the page was rendered, signed (`lib/formGuard.ts`). */
   stamp: string
 }) {
@@ -573,10 +574,16 @@ export function BookingForm({
           >
             {formatPrice(lang, total)}
           </dd>
-          {deposit && (
+          {depositPercent > 0 && (
             <>
               <dt className="text-muted">{t.summaryDeposit}</dt>
-              <dd className="text-right font-medium">{deposit}</dd>
+              <dd className="text-right font-medium">
+                {depositLabel(lang, {
+                  price: total,
+                  deposit: depositOf(total, depositPercent),
+                  percent: depositPercent,
+                })}
+              </dd>
             </>
           )}
         </dl>

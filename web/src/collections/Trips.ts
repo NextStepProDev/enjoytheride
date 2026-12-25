@@ -6,7 +6,7 @@ import { exportTripHandler } from '../lib/tripExport'
 import { announceFreedPlace } from '../lib/waitlistNotice'
 import {
   REQUIRED,
-  validateDeposit,
+  validateMinParticipants,
   validatePlaces,
   validateWholeAmount,
   validateWholeMeasure,
@@ -221,46 +221,60 @@ export const Trips: CollectionConfig = {
           label: 'Cena i miejsca',
           fields: [
             {
+              name: 'price',
+              type: 'number',
+              label: 'Cena (zł)',
+              required: true,
+              min: 0,
+              validate: validateWholeAmount,
+              admin: {
+                step: 1,
+                description:
+                  'Cena za osobę, pełne złote. Zaliczkę ustawiasz raz dla wszystkich wyjazdów w „Ustawieniach serwisu”.',
+              },
+            },
+            {
+              // UNUSED since 0.38.0: one percent for every trip replaced it
+              // (`lib/deposit.ts`). Hidden, with its column kept, so that the version
+              // before still works after a rollback; drop both in a later release.
+              // No check either: a hidden field's error would block the save unseen.
+              name: 'deposit',
+              type: 'number',
+              admin: { hidden: true },
+            },
+            {
               type: 'row',
               fields: [
                 {
-                  name: 'price',
+                  name: 'places',
                   type: 'number',
-                  label: 'Cena (zł)',
+                  label: 'Liczba miejsc',
                   required: true,
-                  min: 0,
-                  validate: validateWholeAmount,
+                  min: 1,
+                  validate: validatePlaces,
                   admin: {
                     width: '50%',
                     step: 1,
-                    description: 'Cena za osobę, pełne złote.',
+                    description:
+                      'Ile osób może pojechać łącznie. Nie pokazuje się na stronie; po jej zapełnieniu zapisy idą na listę rezerwową.',
                   },
                 },
                 {
-                  name: 'deposit',
+                  name: 'minParticipants',
                   type: 'number',
-                  label: 'Zaliczka (zł)',
-                  min: 0,
+                  label: 'Minimalna liczba uczestników',
+                  min: 1,
                   validate: (
                     value: unknown,
-                    { siblingData }: { siblingData: { price?: unknown } },
-                  ) => validateDeposit(value, siblingData.price),
+                    { siblingData }: { siblingData: { places?: unknown } },
+                  ) => validateMinParticipants(value, siblingData.places),
                   admin: {
                     width: '50%',
                     step: 1,
-                    description: 'Płatna przy zapisie. Puste = bez zaliczki.',
+                    description: 'Pokazuje się na stronie wyjazdu. Puste = nie pokazuje się.',
                   },
                 },
               ],
-            },
-            {
-              name: 'places',
-              type: 'number',
-              label: 'Liczba miejsc',
-              required: true,
-              min: 1,
-              validate: validatePlaces,
-              admin: { step: 1, description: 'Ile osób może pojechać łącznie.' },
             },
             {
               // Agata's label. "Brak miejsc" is also COUNTED from the bookings
@@ -299,7 +313,7 @@ export const Trips: CollectionConfig = {
         {
           label: 'Dodatki',
           description:
-            'Co uczestnik może dobrać przy zapisie. Cena dodatku dolicza się do ceny wyjazdu; zaliczka się nie zmienia.',
+            'Co uczestnik może dobrać przy zapisie. Cena dodatku dolicza się do ceny wyjazdu, a zaliczka to procent całości.',
           fields: [
             {
               name: 'extras',

@@ -24,12 +24,7 @@ const source = (file: string) =>
   readFileSync(new URL(`../components/pages/${file}`, import.meta.url), 'utf8')
 
 /** The home page `width` px wide — the window without its scrollbar —, `sections` long. */
-function page(
-  width: number,
-  sections = 4,
-  start: number | null = 760,
-  gap = width >= 640 ? 260 : 220,
-): RoadPage {
+function page(width: number, sections = 4, gap = width >= 640 ? 260 : 220): RoadPage {
   const margin = width >= 1280 ? Math.max(48, (width - 1184) / 2) : width >= 640 ? 32 : 20
   const [tall, first] = [width >= 640 ? 560 : 900, margin >= LANE ? 80 : 140]
   const blocks = Array.from({ length: sections }, (_, i) => {
@@ -43,7 +38,6 @@ function page(
     width,
     left: margin,
     right: width - margin,
-    start,
     hero: 900,
     blocks,
     edges: [900, ...band],
@@ -76,27 +70,21 @@ test('road: never closer to a section than its clearance, at any width and lengt
   }
 })
 
-test('road: starts on the rule above the dates and ends on the rule above the footer', () => {
+test('road: comes in under the photo from the edge and ends on the rule above the footer', () => {
   for (const width of WIDTHS) {
     const layout = page(width)
     const points = all(homeRoad(layout))
-    assert.deepEqual(points[0], [layout.left, layout.start])
+    const [x, y] = points[0]!
+    assert.ok(x > width, `${width}: starts on the screen, at ${x}`)
+    assert.ok(y > layout.hero && y < layout.hero + 40, `${width}: starts at ${y}`)
+    // The photo is left alone (Agata, 25.12.2026: nothing repeated on it).
+    assert.ok(
+      points.every((point) => point[1] > layout.hero),
+      `${width}: on the photo`,
+    )
     const end = points[points.length - 1]!
     assert.ok(Math.abs(end[1] - layout.finish) < 1, `${width}: ends at ${end[1]}`)
     assert.ok(end[0] > layout.left && end[0] < layout.right, `${width}: ends off the page`)
-  }
-})
-
-// Mateusz's screenshot, 23.12.2026: the road bent some 20 px before the end of
-// the rule, whose last bit stuck out beside it. The road is 2.4 px thick and
-// the rule 1 px: up to 0.7 px off its middle the road still covers it.
-test('road: covers the rule above the dates to its very end, and bends only there', () => {
-  for (const width of WIDTHS) {
-    const layout = page(width)
-    const points = all(homeRoad(layout))
-    const [x] = points.find(([, y]) => Math.abs(y - layout.start!) > 0.7)!
-    assert.ok(x >= layout.right, `${width}: off the rule ${Math.round(layout.right - x)} px early`)
-    assert.ok(x < layout.right + 30, `${width}: ${Math.round(x - layout.right)} px past its end`)
   }
 })
 
@@ -135,7 +123,7 @@ function closest(points: readonly Point[]): number {
 test('road: never touches itself, not even where a gap is too low for hairpins', () => {
   for (const width of WIDTHS) {
     for (const gap of [undefined, 160, 130, 90, 60]) {
-      for (const piece of homeRoad(page(width, 4, 760, gap))) {
+      for (const piece of homeRoad(page(width, 4, gap))) {
         const least = closest(piece)
         assert.ok(least > 8, `${width}px, gap ${gap}: ${least} px`)
       }
@@ -203,13 +191,6 @@ test('road: shorter with fewer sections, none on an empty page', () => {
   const length = (sections: number) => rideAlong(homeRoad(page(1440, sections))).total
   assert.ok(length(1) < length(2) && length(2) < length(4))
   assert.deepEqual(homeRoad(page(1440, 0)), [])
-})
-
-test('road: without the dates it comes in from the edge of the screen', () => {
-  for (const width of WIDTHS) {
-    const [first] = all(homeRoad(page(width, 2, null)))
-    assert.ok(first![0] > width, `${width}: starts at ${first![0]}`)
-  }
 })
 
 test('pace: from nothing at the top to the whole road at the bottom, never back', () => {

@@ -33,6 +33,10 @@
   --color-line: #d3e2ec;
   --color-muted: #4a5b6c;
   --color-ink: #0a1a2f;
+  /* Darkens the first screen's photo behind its text: no hue of its own. With
+     `ink`, a navy, the whole photo turned blue (Agata, 25.12.2026). Never a
+     surface or a text colour. */
+  --color-shade: #161616;
   --color-accent: #063989;
   --color-accent-dark: #04275f;
   /* Accent TEXT on dark (a photo under the home page's scrim, ink, navy). */
@@ -169,7 +173,7 @@
 }
 
 /* The second action beside `btn`: the same pill, outlined, in the text's own
-   colour — on the home page's photo it is white on the scrim. */
+   colour. */
 @utility btn-outline {
   display: inline-flex;
   align-items: center;
@@ -319,7 +323,7 @@ body:has([data-under-header]) > [data-preview-banner] {
   order: -1;
 }
 
-/* The first screen's photo is darkened with ink in two places: behind the menu
+/* The first screen's photo is darkened (`shade`) in two places: behind the menu
    (`.hero-scrim`) and behind the text (`.hero-ink`); the rest of it keeps its
    own light. Here is only WHERE, in rem from what the ink stands behind, never in
    % of the screen: the text starts halfway down a tall window and right under
@@ -337,7 +341,7 @@ body:has([data-under-header]) > [data-preview-banner] {
    ink. */
 .hero-scrim,
 .hero-ink::before {
-  --full: color-mix(in srgb, var(--color-ink) 68%, transparent);
+  --full: color-mix(in srgb, var(--color-shade) 68%, transparent);
   background: var(--photo-ink, linear-gradient(var(--full), var(--full)))
     var(--photo-focus, center) / cover no-repeat;
 }
@@ -355,12 +359,6 @@ body:has([data-under-header]) > [data-preview-banner] {
 }
 .hero-ink {
   z-index: -10;
-  /* The smallest letters stand at the bottom: a little more under them. */
-  background: radial-gradient(
-    72rem 15rem at 12rem 100%,
-    color-mix(in srgb, var(--color-ink) 20%, transparent) 35%,
-    transparent
-  );
   mask-image: linear-gradient(to bottom, transparent 2.25rem, #000 6rem);
 }
 .hero-ink::before {
@@ -377,8 +375,7 @@ body:has([data-under-header]) > [data-preview-banner] {
       transparent 13.125rem
     );
   }
-  /* From above the heading down, to where its longest line can end — and along
-     the bottom all the way, because the dates may go as far. */
+  /* From above the heading down, to where its longest line can end. */
   .hero-ink[data-photo] {
     --end: calc(max(0rem, 50% - 40rem) + 3rem + 56rem);
   }
@@ -393,20 +390,19 @@ body:has([data-under-header]) > [data-preview-banner] {
         rgb(0 0 0 / 35%) calc(var(--end, 100%) + 9rem),
         rgb(0 0 0 / 8%) calc(var(--end, 100%) + 13.5rem),
         transparent calc(var(--end, 100%) + 17rem)
-      ),
-      linear-gradient(to top, #000 9.5rem, transparent 14rem);
-    mask-composite: intersect, add;
+      );
+    mask-composite: intersect;
   }
 }
 @utility on-hero {
   text-shadow:
-    0 0 20px color-mix(in srgb, var(--color-ink) 60%, transparent),
-    0 0 6px color-mix(in srgb, var(--color-ink) 35%, transparent);
+    0 0 20px color-mix(in srgb, var(--color-shade) 60%, transparent),
+    0 0 6px color-mix(in srgb, var(--color-shade) 35%, transparent);
 }
 @utility on-hero-large {
   text-shadow:
-    0 0 34px color-mix(in srgb, var(--color-ink) 65%, transparent),
-    0 0 14px color-mix(in srgb, var(--color-ink) 50%, transparent);
+    0 0 34px color-mix(in srgb, var(--color-shade) 65%, transparent),
+    0 0 14px color-mix(in srgb, var(--color-shade) 50%, transparent);
 }
 
 /* The ink behind a text on a photo card ("Za nami"): from the first line's top
@@ -458,18 +454,6 @@ body:has([data-under-header]) > [data-preview-banner] {
 }
 .road[data-still] svg[data-dark='true'] .road-ahead {
   opacity: 0.4;
-}
-/* On the first screen the road IS the rule above the dates: once drawn, it
-   takes the rule's place. Both at once were two lines — the white one showed
-   through and ended where the road bends. Brighter here than on the dark
-   band, to divide as well as the rule did. */
-.road svg[data-dark='true']:first-child .road-ahead {
-  opacity: 0.45;
-}
-@media screen {
-  main:has(> .road path) [data-road='rule'] {
-    border-color: transparent;
-  }
 }
 .road-finish {
   fill: var(--color-bg);

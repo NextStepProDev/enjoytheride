@@ -5,14 +5,14 @@ import { homeRoad } from '@/lib/road'
 import { RoadLine, type RoadPlan } from './RoadLine'
 
 /**
- * The mountain road down the home page: it starts as the rule above the next
- * dates, leaves the photo, runs beside each section and goes over to the other
- * side in hairpins between two of them, down to the rule above the footer.
+ * The mountain road down the home page: it comes in under the photo, from the
+ * edge of the screen, runs beside each section and goes over to the other side in
+ * hairpins between two of them, down to the rule above the footer.
  *
- * The page's sections say what they are (`data-road`): `rule` — where it
- * starts, `past` — a frame it goes around, `dark` — a dark background,
- * `finish` — the section on whose upper rule it ends. A section left out for
- * want of content only makes the road shorter.
+ * The page's sections say what they are (`data-road`): `past` — a frame it goes
+ * around, `dark` — a dark background, the first of them the photo, `finish` —
+ * the section on whose upper rule it ends. A section left out for want of
+ * content only makes the road shorter.
  *
  * It stands still (24.12.2026): here it says nothing, and a line drawing itself
  * at every scroll took the eye off the photos and the dates.
@@ -43,7 +43,7 @@ function plan(main: HTMLElement): RoadPlan | null {
   })
   const first = frames[0]
   if (!hero || !first) return null
-  const [rule, end] = [all('rule')[0], all('finish')[0]]
+  const end = all('finish')[0]
   const last = frames[frames.length - 1]!
   const [width, height] = [origin.width, origin.height]
   const bands = [hero, ...dark].flatMap(({ top, bottom }) => [top, bottom])
@@ -59,7 +59,6 @@ function plan(main: HTMLElement): RoadPlan | null {
       width,
       left: first.left - origin.left,
       right: first.right - origin.left,
-      start: rule ? box(rule).top + 0.5 : null,
       hero: hero.bottom,
       blocks: frames,
       edges: edges.slice(1, -1),

@@ -21,7 +21,7 @@ export function formatDateRange(lang: Locale, start: string, end: string): strin
 }
 
 /**
- * The compact form for the home page's strip of dates: numeric in Polish
+ * The compact form for a list of trips to choose from: numeric in Polish
  * ("20–27.03.2027", "28.06–05.07.2027"), a short month in English ("20–27 Mar
  * 2027" — "20/03/2027 – 27/03/2027" reads as a sum). Polish days (rule 25).
  */

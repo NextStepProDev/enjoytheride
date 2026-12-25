@@ -29,7 +29,7 @@ test('a date range in each language', () => {
   )
 })
 
-test('a short date range for the home page strip', () => {
+test('a short date range, for a list of trips to choose from', () => {
   assert.equal(
     formatDateRangeShort('pl', '2027-03-20T12:00:00Z', '2027-03-27T12:00:00Z'),
     '20–27.03.2027',

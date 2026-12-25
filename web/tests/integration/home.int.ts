@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
-
-import { formatDateRangeShort } from '@/lib/tripFormat'
+import { readFileSync } from 'node:fs'
 
 import {
   cleanup,
@@ -111,7 +110,7 @@ test('home: the first screen lies under the header, every other page keeps the b
   }
 })
 
-test('home: the next dates list published trips only', async () => {
+test('home: the coming trips below the photo are the published ones only', async () => {
   const soon = await makeTrip(true, {
     startDate: new Date(Date.now() + 1 * DAY).toISOString(),
     endDate: new Date(Date.now() + 8 * DAY).toISOString(),
@@ -121,15 +120,37 @@ test('home: the next dates list published trips only', async () => {
     endDate: new Date(Date.now() + 8 * DAY).toISOString(),
   })
   const html = await previewHtml('pl')
-  const at = html.indexOf('aria-label="Najbliższe terminy"')
-  assert.notEqual(at, -1, 'no strip of dates')
-  const strip = html.slice(at)
-  assert.ok(strip.includes(`href="/wyjazdy/${soon.slug}"`), 'the published trip is missing')
+  const at = html.indexOf('id="home-upcoming"')
+  assert.notEqual(at, -1, 'no coming trips')
   assert.ok(
-    strip.includes(formatDateRangeShort('pl', soon.startDate, soon.endDate)),
-    'its dates are missing',
+    html.slice(at).includes(`href="/wyjazdy/${soon.slug}"`),
+    'the published trip is missing',
   )
   assert.ok(!html.includes(hidden.slug), 'a draft trip reached the home page')
+})
+
+// Agata, 25.12.2026: the dates and "Dlaczego z nami?" on the photo repeated the
+// cards right below it and the menu above it.
+test('home: one action on the photo, no dates; the reasons come before the people', async () => {
+  const soon = await makeTrip(true, {
+    startDate: new Date(Date.now() + 1 * DAY).toISOString(),
+    endDate: new Date(Date.now() + 8 * DAY).toISOString(),
+  })
+  const html = await previewHtml('pl')
+  const first = html.slice(html.indexOf('data-under-header'), html.indexOf('</section>'))
+  assert.deepEqual(
+    [...first.matchAll(/<a [^>]*href="([^"]*)"/g)].map((match) => match[1]),
+    ['/wyjazdy'],
+  )
+  assert.ok(!first.includes(soon.title!), 'a trip is back on the photo')
+  const page = readFileSync(
+    new URL('../../src/components/pages/HomePage.tsx', import.meta.url),
+    'utf8',
+  )
+  assert.ok(
+    page.indexOf('<WhyUsTeaser') < page.indexOf('<AboutTeaser'),
+    'the order of the sections',
+  )
 })
 
 test('brand: every page has the logo, the favicon and the link preview — subpages too (rule 27)', async () => {
@@ -160,7 +181,6 @@ test('road: the page says where it goes, the server draws nothing (works without
   const html = await previewHtml('pl')
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
   assert.match(main, /<section[^>]*data-road="dark"/, 'the first screen')
-  assert.match(main, /<nav[^>]*data-road="rule"/, 'the rule above the dates, where it starts')
   assert.match(main, /<section[^>]*home-upcoming[^>]*data-road="past"/, 'the trips below it')
   // Still (24.12.2026): the rider and the line drawing itself are a trip's page only.
   assert.match(main, /<div aria-hidden="true" class="road" data-still="true"><\/div>/)

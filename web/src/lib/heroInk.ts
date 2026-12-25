@@ -20,15 +20,15 @@ export interface Raster {
   data: Uint8Array
 }
 
-/** `--color-ink` (`globals.css`). */
-export const INK = { r: 10, g: 26, b: 47 }
+/** `--color-shade` (`globals.css`): neutral, so the photo keeps its own colours. */
+export const INK = { r: 22, g: 22, b: 22 }
 /** The longer side of the photo's small picture, px; so many of them, each way, make a place. */
 export const PICTURE = 240
 export const PLACE = 4
 /** The lightest a place may stay, as a grey: `on-ink` text has 5:1 on it. */
 const LIGHTEST = 103
 /** Never less: under the letters a photo changes, a plain colour does not. */
-const LEAST = 0.2
+const LEAST = 0.1
 
 /** The grey (0–255) as light as a colour: a clear blue is lighter than its numbers look. */
 function greyOf(r: number, g: number, b: number): number {

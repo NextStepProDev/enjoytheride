@@ -37,15 +37,17 @@ const picture = (width: number, height: number, at: (x: number, y: number) => Co
 const plain = (grey: number) => picture(40, 40, () => [grey, grey, grey])
 const shares = (photo: Raster) => Array.from(inkFor(photo).data, (byte) => byte / 255)
 
-test('ink: it is the site’s own ink', () => {
-  assert.deepEqual([INK.r, INK.g, INK.b], token('ink'))
+// Agata, 25.12.2026: with the site's navy `ink` her photo turned blue.
+test('ink: it is `shade`, with no hue of its own', () => {
+  assert.deepEqual([INK.r, INK.g, INK.b], token('shade'))
+  assert.ok(INK.r === INK.g && INK.g === INK.b)
 })
 
 test('ink: a white photo gets the most, a dark one hardly any', () => {
   const [white, road, wood] = [255, 125, 60].map((grey) => Math.max(...shares(plain(grey))))
   assert.ok(white! > 0.6 && white! < 0.72, `white: ${white}`)
   assert.ok(road! < 0.3 && road! >= wood!, `a road: ${road}`)
-  assert.ok(wood! > 0.15 && wood! < 0.25, `a wood: ${wood}`)
+  assert.ok(wood! > 0.05 && wood! < 0.15, `a wood: ${wood}`)
 })
 
 test('ink: text reads in every place of any photo', () => {

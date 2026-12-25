@@ -127,7 +127,6 @@ const en: Dictionary = {
     heading: 'Enjoy the Ride',
     lead: 'Cycling camps and trips across Europe.',
     cta: 'See the trips',
-    nextDates: 'Next dates',
     upcoming: 'Coming up',
     allTrips: 'All trips',
     aboutMore: 'Meet us',

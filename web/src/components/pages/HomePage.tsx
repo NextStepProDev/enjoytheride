@@ -11,8 +11,7 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { getPageContent, getSiteConfig, getUpcomingTrips } from '@/lib/content'
 import { focalPosition, hasRichText, hasText } from '@/lib/pageContent'
 import { photoInk } from '@/lib/photoInk'
-import { alternates, HOME, TRIPS, tripPaths, WHY_US } from '@/lib/seo'
-import { formatDateRangeShort } from '@/lib/tripFormat'
+import { alternates, HOME, TRIPS } from '@/lib/seo'
 
 import { PAGE_FRAME } from '../pageFrame'
 
@@ -22,29 +21,25 @@ import type { PageDefinition } from './pageRoute'
 
 // The site's frame — the heading on the logo's line.
 const WRAP = PAGE_FRAME
-/** Trips in the first screen's strip and in the cards below it. */
+/** Trips in the cards below the first screen. */
 const NEXT = 3
-
-/** The first screen's buttons on a phone: narrower, so that both fit one row. */
-const PHONE_PILL = 'max-sm:flex-auto max-sm:gap-1.5 max-sm:px-3 max-sm:text-[min(15px,3.9vw)]'
 
 /**
  * The home page (18.12.2026, slide 4 of the reference-sites deck): a first
- * screen with the photo (the drone video from mid-January), the heading whose
- * ending is in the accent colour, two actions, and the next dates along its
- * bottom; below it the coming trips as cards, then glimpses of "O nas",
- * "Dlaczego z nami?" and the gallery, and who organises (`HomeSections`).
+ * screen with the photo, the heading whose ending is in the accent colour and
+ * one action; below it the coming trips as cards, then glimpses of "Dlaczego z
+ * nami?", "O nas" and the gallery, and who organises (`HomeSections`). The next
+ * dates and a second button stood on the photo until 25.12.2026: Agata found
+ * them a repetition of the cards right below and of the menu.
  *
  * The first screen fills the window and lies UNDER the header, whose menu
  * stands on the photo in white (23.12.2026): `data-under-header` says so, the
  * rest is in `globals.css`.
  *
- * On a phone all of it fits what Safari leaves visible (24.12.2026): the two
- * buttons share a row and only the NEAREST date shows — the cards with the rest
- * come right below.
+ * On a phone all of it fits what Safari leaves visible (24.12.2026).
  *
  * Down the page stands a mountain road (`HomeRoad`, 23.12.2026), which reads
- * from `data-road` where it starts, what it goes around and where it ends.
+ * from `data-road` what it goes around and where it ends.
  *
  * Under the photo lies the brand: navy with the white logo drawn large —
  * what shows until the photo is in, and a calm frame while it loads. The
@@ -129,40 +124,9 @@ export const homePage: PageDefinition = {
               <p className="on-hero max-w-2xl text-[17px] text-on-ink max-sm:leading-normal sm:text-xl">
                 {lead}
               </p>
-              <div className="flex flex-wrap gap-2.5 sm:gap-3.5">
-                <Link href={localePath(lang, TRIPS[lang])} className={`btn-sky ${PHONE_PILL}`}>
-                  {t.home.cta} →
-                </Link>
-                <Link
-                  href={localePath(lang, WHY_US[lang])}
-                  className={`btn-outline on-hero ${PHONE_PILL}`}
-                >
-                  {t.nav.whyUs}
-                </Link>
-              </div>
-              {trips.length > 0 && (
-                <nav
-                  data-road="rule"
-                  aria-label={t.home.nextDates}
-                  className="on-hero border-t border-white/30 pt-4 sm:mt-6 sm:pt-5"
-                >
-                  <ul className="flex flex-col gap-4 sm:flex-row sm:gap-14">
-                    {trips.map((trip, index) => (
-                      <li key={trip.id} className={index > 0 ? 'max-sm:hidden' : undefined}>
-                        <Link
-                          href={localePath(lang, tripPaths(trip.slug)[lang])}
-                          className="group flex flex-col gap-1"
-                        >
-                          <span className="eyebrow text-on-ink">{trip.title}</span>
-                          <span className="font-display text-[22px] font-bold group-hover:text-accent-light sm:text-[26px]">
-                            {formatDateRangeShort(lang, trip.startDate, trip.endDate)}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              )}
+              <Link href={localePath(lang, TRIPS[lang])} className="btn-sky self-start">
+                {t.home.cta} →
+              </Link>
             </div>
           </div>
         </section>
@@ -191,8 +155,8 @@ export const homePage: PageDefinition = {
           </section>
         )}
 
-        <AboutTeaser lang={lang} page={about} />
         <WhyUsTeaser lang={lang} page={whyUs} />
+        <AboutTeaser lang={lang} page={about} />
         <GalleryStrip lang={lang} tiles={tiles} />
         <TrustStrip lang={lang} config={config} guarantee={hasRichText(guarantee?.content)} />
         <HomeRoad />

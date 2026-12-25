@@ -131,7 +131,6 @@ const pl = {
     heading: 'Enjoy the Ride',
     lead: 'Obozy i wyjazdy kolarskie po Europie.',
     cta: 'Zobacz wyjazdy',
-    nextDates: 'Najbliższe terminy',
     upcoming: 'Najbliższe wyjazdy',
     allTrips: 'Wszystkie wyjazdy',
     aboutMore: 'Poznaj nas',

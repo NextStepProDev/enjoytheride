@@ -87,7 +87,7 @@ test('contrast: the ink behind the first screen’s text holds on a white photo'
   const page = read('pages/HomePage.tsx')
   const full = Number(/--full: color-mix\([^)]*\) (\d+)%, transparent\)/.exec(css)?.[1]) / 100
   const channel = (at: number) =>
-    Math.round(255 - (255 - parseInt(color('ink').slice(at, at + 2), 16)) * full)
+    Math.round(255 - (255 - parseInt(color('shade').slice(at, at + 2), 16)) * full)
   const behind = `#${[1, 3, 5].map((at) => channel(at).toString(16).padStart(2, '0')).join('')}`
   const ratio = contrast(color('on-ink'), behind)
   assert.ok(ratio >= 4.5, `the full ink: ${ratio.toFixed(2)}:1`)

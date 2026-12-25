@@ -218,8 +218,6 @@ export interface RoadPage {
   /** The edges of the frame's content (`PAGE_FRAME`). */
   left: number
   right: number
-  /** The rule above the next dates, where the road begins; none without trips. */
-  start: number | null
   /** The bottom edge of the first screen. */
   hero: number
   /** The contents the road passes, from the top: the space BETWEEN them is free. */
@@ -277,23 +275,10 @@ function finish(
 }
 
 /** The heights where the road keeps still, see `finish`. */
-const calmAt = (page: RoadPage, reach: number) => [
-  ...(page.start === null ? [] : [{ at: page.start, reach }]),
-  ...page.edges.map((at) => ({ at, reach: 32 })),
-]
+const calmAt = (page: RoadPage) => page.edges.map((at) => ({ at, reach: 32 }))
 
 const edgeIn = (edges: readonly number[], top: number, bottom: number) =>
   edges.find((edge) => edge > top && edge < bottom)
-
-/**
- * The corner where the road leaves a rule: `run` px past the rule's end, with
- * the radius that begins the bend exactly AT the end. Begun any earlier, the
- * last bit of the rule stuck out beside the road.
- */
-function offRule(end: number, y: number, run: number, to: Point): Knot {
-  const turn = Math.atan2(to[1] - y, to[0] - end - run)
-  return [end + run, y, run / Math.tan(turn / 2)]
-}
 
 function openRoad(page: RoadPage, seed: number, margin: number): Point[] {
   const { left, right, blocks } = page
@@ -307,18 +292,8 @@ function openRoad(page: RoadPage, seed: number, margin: number): Point[] {
   const knots: Knot[] = []
   let side = 1
 
-  if (page.start === null) {
-    // No dates, no rule to start on: in from the edge of the screen.
-    knots.push([page.width + OFF_SCREEN, page.hero + 20, 0], [middle(1), page.hero + 24, 40])
-  } else {
-    const bend: Point = [middle(1) + half * 0.8, page.start + 58]
-    knots.push(
-      [left, page.start, 0],
-      offRule(right, page.start, 14, bend),
-      [...bend, 60],
-      [middle(1) - half * 0.2, page.hero + 6, 60],
-    )
-  }
+  // In from the edge of the screen, right under the photo.
+  knots.push([page.width + OFF_SCREEN, page.hero + 20, 0], [middle(1), page.hero + 24, 40])
 
   /** Down the margin beside a section: calm bends, and hairpins where there is room. */
   const lane = (top: number, bottom: number) => {
@@ -374,7 +349,7 @@ function openRoad(page: RoadPage, seed: number, margin: number): Point[] {
   // The end: onto the rule above the footer and along it to the other side.
   const ring = side > 0 ? left + RING : right - RING
   knots.push([middle(side), page.finish, 46], [ring, page.finish, 0])
-  return finish(knots, slope(random, SWAY), [...calmAt(page, 120), { at: page.finish, reach: 110 }])
+  return finish(knots, slope(random, SWAY), [...calmAt(page), { at: page.finish, reach: 110 }])
 }
 
 /**
@@ -386,18 +361,18 @@ function roadOffScreen(page: RoadPage, seed: number): Point[][] {
   const { left, right, width, blocks } = page
   const random = generator(seed)
   const ground = slope(random, SWAY)
-  const calm = calmAt(page, 60)
+  const calm = calmAt(page)
   const pieces: Point[][] = []
   let side = 1
   /** Down the free space between two sections, from one edge of the screen to the other. */
-  const gap = (top: number, bottom: number, before: Knot[] = []): Knot[] => {
+  const gap = (top: number, bottom: number): Knot[] => {
     const [from, to] = side > 0 ? [right, left] : [left, right]
     const [enter, leave] =
       side > 0 ? [width + OFF_SCREEN, -OFF_SCREEN] : [-OFF_SCREEN, width + OFF_SCREEN]
     const [out, back] = [top + CLEARANCE + 14, bottom - CLEARANCE - 14]
     const edge = edgeIn(page.edges, out, back)
     const knots: Knot[] = [
-      ...(before.length > 0 ? before : ([[enter, out - 5, 0]] as Knot[])),
+      [enter, out - 5, 0],
       ...pass(random, {
         from,
         to,
@@ -412,24 +387,7 @@ function roadOffScreen(page: RoadPage, seed: number): Point[][] {
     side = -side
     return knots
   }
-  const first = blocks[0]!
-  if (page.start === null) {
-    pieces.push(finish(gap(page.hero, first.top), ground, calm))
-  } else {
-    // Off the rule and down the photo's edge, beside the dates.
-    const edge = (width + right) / 2
-    pieces.push(
-      finish(
-        gap(page.hero, first.top, [
-          [left, page.start, 0],
-          offRule(right, page.start, edge - right, [edge, page.hero]),
-          [edge - 1, page.hero + 6, 22],
-        ]),
-        ground,
-        calm,
-      ),
-    )
-  }
+  pieces.push(finish(gap(page.hero, blocks[0]!.top), ground, calm))
   blocks.slice(1).forEach((block, i) => {
     pieces.push(finish(gap(blocks[i]!.bottom, block.top), ground, calm))
   })

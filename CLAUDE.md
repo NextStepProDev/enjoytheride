@@ -38,8 +38,8 @@ Grotesque on 18.12.2026, after the reference sites the owner picked), text in
 Inter, small labels in JetBrains Mono. Done in code: tokens
 (`app/(frontend)/globals.css`), header with the phone menu, footer, trip card,
 list and page, home page (18.12.2026; its photo lies under the header since
-23.12.2026, the drone video replaces it mid-January; below the trips,
-glimpses of "O nas", "Dlaczego z nami?" and the gallery, and a trust strip —
+23.12.2026; below the trips, glimpses of "Dlaczego z nami?", "O nas" and the
+gallery — her order, 25.12.2026 — and a trust strip —
 `components/pages/HomeSections.tsx`, each left out when its page is empty; a
 mountain road stands between them, 23.12.2026; the strip waits for the
 register number or a published guarantee, `lib/trustStrip.ts`), the two
@@ -882,7 +882,8 @@ The palette in ONE place, `@theme` in `app/(frontend)/globals.css`:
 it 10.7:1); **sky = `sky`/`accent-light`, the brand's accent** (accent text and the
 `btn-sky` button ON DARK, the contents' mark) — never text on light; on sky
 the text is `ink`. Base: `bg` `#F5F9FC`, `surface` `#E6F4FB`, `line`
-`#D3E2EC`, `muted` `#4A5B6C`, `ink` `#0A1A2F`. **Every pair is checked by
+`#D3E2EC`, `muted` `#4A5B6C`, `ink` `#0A1A2F`; `shade`
+`#161616` only darkens the first screen's photo. **Every pair is checked by
 `lib/contrast.test.ts`**, which reads the `@theme` block — change a colour,
 run `npm test`. Radii: 6 px photos and cards, 10 px form fields, full pills
 for buttons and labels. Utilities: `eyebrow` (the monospaced uppercase
@@ -932,9 +933,12 @@ in `globals.css` do the rest without a script: `under-header:` is the layout
 px a visitor's larger font left a light strip above the photo), `on-photo:`
 the colours, off while the phone menu is open. In the panel's preview the
 banner moves above the header. On a phone all of it fits what Safari leaves
-visible (24.12.2026, 0.35.1; it took 809–921 px of some 550–760): the buttons share
-a row and only the nearest date shows — measure again at 375×553, 393×659 and
-440×763 before adding anything there. The ink over the photo is laid in two places,
+visible (24.12.2026, some 550–760 px) — measure again at 375×553, 393×659 and
+440×763 before adding anything there. On the photo stand the heading, one line
+and ONE button (25.12.2026): the next dates and "Dlaczego z nami?" repeated the
+cards right below and the menu — Agata's remark, do not bring them back. The
+ink is `shade`, a neutral grey: with the navy `ink` the whole photo turned blue
+(hers too). It is laid over the photo in two places,
 behind the menu (`.hero-scrim`) and behind the text (`.hero-ink`), each in rem
 from what it stands behind, never in % of the screen: hung on the window's
 height it left the heading on the bare photo in a low window (1366×640). HOW
@@ -957,15 +961,15 @@ rider — at its head; the road ahead is barely there. The days stand OPEN and
 each has as many hairpins as it climbs (one per 300 m). On the home page it
 stands STILL (24.12.2026, `still` on `RoadLine`): the whole road at once,
 pale, no rider. There it says nothing, and a line drawing itself at every
-scroll took the eye off the photos and the dates. It starts as the rule above
-the next dates (the rule itself hides once the road is drawn, and the road
-bends only past its end — two lines there came apart), runs beside the
-sections in the page's margin, goes over to the other side in hairpins between
+scroll took the eye off the photos and the dates. It comes in from the screen's
+edge right under the photo (25.12.2026; until then it began as the rule above the
+dates that stood there), runs beside the sections in the page's margin, goes over
+to the other side in hairpins between
 them and ends above the footer. The geometry is pure and tested
 (`lib/road.ts`), `components/RoadLine.tsx` draws and moves it, `HomeRoad.tsx`
 and `ProgrammeRoad.tsx` measure the page.
 - **Never under a text**: at least 14 px (`CLEARANCE`) from every section's
-  frame. A section says what it is with `data-road` (`dark`, `rule`, `past`,
+  frame. A section says what it is with `data-road` (`dark`, `past`,
   `finish`): a NEW section on the home page needs `past`, or the road runs
   across it (`road.test.ts` is red then), and `ROAD_GAP` above it, the room
   for the hairpins.

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { cleanup, http, makeTrip, payload, tag, test } from './harness'
 
 /**
- * The header (`SiteHeader`, `HeaderNav`) and the page behind its "Zapisz się",
- * `/zapisy` ↔ `/en/book` (`components/pages/ChooseTripPage.tsx`).
+ * The header (`SiteHeader`, `HeaderNav`): "Zapisz się", the logo, the flags and the
+ * networks' icons. Read on `/kontakt`, which is rendered on every request: most
+ * other pages come from a cache made before the test.
  */
 
 const DAY = 86_400_000
@@ -28,12 +29,12 @@ const linksSaying = (html: string, label: string) =>
 
 test('header: "Zapisz się" leads to the list, on a bookable trip to its form', async () => {
   const [open, past] = [await makeTrip(true, inDays(20, 27)), await makeTrip(true, inDays(-9, -2))]
-  assert.deepEqual(linksSaying((await page('/kontakt')).header, 'Zapisz się'), ['/zapisy'])
-  assert.deepEqual(linksSaying((await page('/en/contact')).header, 'Book now'), ['/en/book'])
+  assert.deepEqual(linksSaying((await page('/kontakt')).header, 'Zapisz się'), ['/wyjazdy'])
+  assert.deepEqual(linksSaying((await page('/en/contact')).header, 'Book now'), ['/en/trips'])
 
   const trip = await page(`/wyjazdy/${open.slug}`)
   assert.deepEqual(linksSaying(trip.header, 'Zapisz się'), [
-    '/zapisy',
+    '/wyjazdy',
     `/wyjazdy/${open.slug}/zapis`,
   ])
   // The page's own mark shows the second link instead of the first (`globals.css`).
@@ -41,8 +42,8 @@ test('header: "Zapisz się" leads to the list, on a bookable trip to its form', 
   const finished = await page(`/wyjazdy/${past.slug}`)
   assert.doesNotMatch(finished.main, /data-bookable/, 'a finished trip has no form')
 
-  // While booking: gone, a click would lose the form.
-  for (const path of ['/zapisy', `/wyjazdy/${open.slug}/zapis`]) {
+  // Gone on the list, where it would do nothing, and on a form, which it would lose.
+  for (const path of ['/wyjazdy', `/wyjazdy/${open.slug}/zapis`]) {
     assert.deepEqual(linksSaying((await page(path)).header, 'Zapisz się'), [], path)
   }
 })
@@ -59,7 +60,9 @@ test('header: one "Zapisz się" at a time — the trip page’s mark picks it, w
   // Both rules must ask for the attribute this page has: renamed on one side only,
   // the bar would show two buttons, or none.
   const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((l) => l[1]!)
-  const css = (await Promise.all(sheets.map(async (path) => (await http(path)).text()))).join('')
+  const files = await Promise.all(sheets.map((path) => http(path)))
+  assert.ok(files.length > 0 && files.every((file) => file.ok), 'the server has no stylesheets')
+  const css = (await Promise.all(files.map((file) => file.text()))).join('')
   for (const name of ['on-bookable', 'not-on-bookable']) {
     // The whole rule: the mark stands before the class in one, after it in the other.
     const rule = css.match(new RegExp(`[^{}]*\\.${name}\\\\:hidden[^{}]*\\{[^}]*\\}`))?.[0] ?? ''
@@ -70,7 +73,7 @@ test('header: one "Zapisz się" at a time — the trip page’s mark picks it, w
 
 test('header: the logo as drawn on light pages, the white one on the photo', async () => {
   // In the header itself: the footer has the white one too.
-  const { header } = await page('/zapisy')
+  const { header } = await page('/kontakt')
   const logo = (file: string) =>
     new RegExp(`<img alt="Enjoy the Ride"[^>]*class="([^"]*)"[^>]*src="/logo/${file}"`).exec(header)
   assert.ok(logo('logo-color.svg')?.[1]?.split(' ').includes('on-photo:hidden'))
@@ -78,10 +81,10 @@ test('header: the logo as drawn on light pages, the white one on the photo', asy
 })
 
 test('header: the flag of the other language, named for screen readers', async () => {
-  const [pl, en] = [await page('/zapisy'), await page('/en/book')]
-  assert.match(pl.header, /<a [^>]*aria-label="English"[^>]*href="\/en\/book"/)
+  const [pl, en] = [await page('/kontakt'), await page('/en/contact')]
+  assert.match(pl.header, /<a [^>]*aria-label="English"[^>]*href="\/en\/contact"/)
   assert.match(pl.header, /src="\/images\/flag-gb\.svg"/)
-  assert.match(en.header, /<a [^>]*aria-label="Polski"[^>]*href="\/zapisy"/)
+  assert.match(en.header, /<a [^>]*aria-label="Polski"[^>]*href="\/kontakt"/)
   assert.match(en.header, /src="\/images\/flag-pl\.svg"/)
   for (const flag of ['gb', 'pl']) {
     const file = await http(`/images/flag-${flag}.svg`)
@@ -98,7 +101,7 @@ test('header: a network’s icon only once its link is in the panel, in a new ta
     await set({ instagram: before.instagram ?? null, facebook: before.facebook ?? null })
   })
   await set({ instagram: `https://www.instagram.com/${tag}/`, facebook: null })
-  const one = (await page('/zapisy')).header
+  const one = (await page('/kontakt')).header
   assert.match(
     one,
     new RegExp(
@@ -107,42 +110,11 @@ test('header: a network’s icon only once its link is in the panel, in a new ta
   )
   assert.ok(!one.includes('Facebook'), 'an icon that leads nowhere')
   await set({ facebook: `https://www.facebook.com/${tag}` })
-  assert.ok((await page('/zapisy')).header.includes(`https://www.facebook.com/${tag}`))
+  assert.ok((await page('/kontakt')).header.includes(`https://www.facebook.com/${tag}`))
 })
 
-test('choose a trip: the ones to book now, each leading to its form', async () => {
-  const [open, full] = [await makeTrip(true, inDays(30, 37)), await makeTrip(true, inDays(40, 47))]
-  const [started, draft] = [
-    await makeTrip(true, inDays(-1, 5)),
-    await makeTrip(false, inDays(9, 9)),
-  ]
-  await payload.update({
-    collection: 'trips',
-    id: full.id,
-    data: { bookingStatus: 'full', _status: 'published' },
-    overrideAccess: true,
-  })
-  const { html, main } = await page('/zapisy')
-  assert.match(html, /<meta name="robots" content="noindex, follow"/)
-  assert.equal(html.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1')
-  const row = (slug: string) =>
-    main.split('<li').find((item) => item.includes(`href="/wyjazdy/${slug}/zapis"`))
-  assert.ok(row(open.slug)?.includes('Zapisz się →'))
-  assert.ok(row(full.slug)?.includes('Brak miejsc'))
-  assert.ok(row(full.slug)?.includes('Lista rezerwowa →'), 'a full trip takes a waiting list')
-  // By the whole address: "…-1" is a part of "…-12".
-  assert.equal(row(started.slug), undefined, 'a trip that has started is closed')
-  assert.equal(row(draft.slug), undefined, 'a draft trip')
-  const at = (slug: string) => main.indexOf(`/${slug}/zapis"`)
-  assert.ok(at(open.slug) < at(full.slug), 'the soonest first')
-
-  // Not translated yet, so not offered in English — and each address in its own language only.
-  assert.ok(!(await page('/en/book')).main.includes(`/${open.slug}/book"`))
-  assert.equal((await http('/en/zapisy')).status, 404)
-  assert.equal((await http('/book')).status, 404)
-  assert.ok(!(await (await http('/sitemap.xml')).text()).includes('/zapisy'))
-
-  // The closed form shows the way to the open ones.
-  const closed = (await page(`/wyjazdy/${started.slug}/zapis`)).main
-  assert.match(closed, /<a [^>]*href="\/zapisy"/)
+test('header: a closed form leads back to the list of trips', async () => {
+  const started = await makeTrip(true, inDays(-1, 5))
+  const { main } = await page(`/wyjazdy/${started.slug}/zapis`)
+  assert.match(main, /<a [^>]*href="\/wyjazdy"[^>]*>Zobacz inne wyjazdy/)
 })

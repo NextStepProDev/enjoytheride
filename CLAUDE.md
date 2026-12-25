@@ -931,13 +931,14 @@ width allows — with a visitor's larger font the bar overflowed): the tagline
 must be read, and the photo's start and its ink follow it. The menu stands in
 the middle whatever is beside it (a grid) and folds below `nav` (68rem),
 measured with both icons in both languages.
-- **"Zapisz się"** is in the bar at every width. It leads to `/zapisy` ↔
-  `/en/book` (`ChooseTripPage`: the trips to book now, each row to its form;
-  `force-dynamic`, noindex, not in `TRANSLATED_PAGES`), and on a trip's page
-  straight to its form. An address cannot tell a finished trip, a draft or a
-  404, so the PAGE says it (`data-bookable`) and `on-bookable:` picks one of the
-  two links, with no script. On the list and on a form it is gone: a click would
-  lose a half-filled form (`bookingTargets`, `lib/seo.ts`).
+- **"Zapisz się"** is in the bar at every width. It leads to "Wyjazdy", and on a
+  trip's page straight to its form. A page of its own with bare rows of dates
+  (`/zapisy`) was tried and dropped the same day (Mateusz): people choose with
+  the photos and details in view. An address cannot tell a finished trip, a draft
+  or a 404, so the PAGE says it (`data-bookable`) and `on-bookable:` picks one of
+  the two links, with no script. It is gone on the list, where it would do
+  nothing, and on a form, which a click would lose (`bookingTargets`,
+  `lib/seo.ts`).
 - **Flags** instead of "English": files in `public/images/` (never emoji:
   Windows has no flags), the language's name for screen readers.
 - **Instagram and Facebook** as small marks in a new tab (`SocialIcons`), on a

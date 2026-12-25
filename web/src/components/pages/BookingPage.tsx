@@ -24,11 +24,11 @@ import { offeredExtras, offerKey } from '@/lib/extras'
 import { hasText } from '@/lib/pageContent'
 import { startOfPolishDay } from '@/lib/polishDay'
 import {
-  BOOKING,
   bookingPaths,
   PRIVACY_POLICY,
   STANDARD_INFORMATION_FORM,
   TERMS_OF_PARTICIPATION,
+  TRIPS,
   tripPaths,
 } from '@/lib/seo'
 import { formatDateRange, formatPrice } from '@/lib/tripFormat'
@@ -97,7 +97,7 @@ export function bookingRoute(only: Locale) {
             {started ? (
               <div className="mt-10 flex flex-col items-start gap-5 rounded-card bg-surface p-6 text-lg">
                 <p>{t.booking.closed}</p>
-                <Link href={localePath(lang, BOOKING[lang])} className="btn text-base">
+                <Link href={localePath(lang, TRIPS[lang])} className="btn text-base">
                   {t.booking.others} →
                 </Link>
               </div>

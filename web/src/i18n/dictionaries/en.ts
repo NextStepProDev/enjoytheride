@@ -161,11 +161,7 @@ const en: Dictionary = {
   booking: {
     cta: 'Book now',
     ctaWaitlist: 'Join the waiting list',
-    choose: 'Choose your trip',
-    chooseLead: 'Pick a date and its booking form will open.',
-    chooseTitle: 'Book a trip',
-    waitlist: 'Waiting list',
-    others: 'See the trips you can book',
+    others: 'See other trips',
     title: 'Book the trip',
     lead: 'One person = one booking. Travelling as two? Each of you fills in the form — name each other under “Who are you travelling with”.',
     full: 'All places are taken — your booking will go on the waiting list. When a place frees up, we will get in touch.',

@@ -35,13 +35,6 @@ export function tripPaths(slug: string): LocalizedPaths {
   return { pl: `${TRIPS.pl}/${slug}`, en: `${TRIPS.en}/${slug}` }
 }
 
-/**
- * The trips one can book now, each leading to its form: where the header's
- * "Zapisz się" sends a visitor who has not chosen a trip. Not in
- * `TRANSLATED_PAGES`: noindex, so not in the sitemap either.
- */
-export const BOOKING: LocalizedPaths = { pl: '/zapisy', en: '/book' }
-
 /** A trip's booking form (stage 2) — not in the sitemap (noindex). */
 export function bookingPaths(slug: string): LocalizedPaths {
   return { pl: `${TRIPS.pl}/${slug}/zapis`, en: `${TRIPS.en}/${slug}/book` }
@@ -125,16 +118,17 @@ function readPath(pathname: string) {
 }
 
 /**
- * Where the header's "Zapisz się" leads from `pathname`. `choose`: the list of
- * trips, null where the visitor is booking already — on the list and on a form,
- * whose half-filled fields a click would lose. `trip`: on a trip's page, its
- * form; the page itself says whether it can be booked (`data-bookable`), because
- * an address cannot tell a finished trip, or one that does not exist.
+ * Where the header's "Zapisz się" leads from `pathname`. `list`: "Wyjazdy", where
+ * one chooses with the photos and details in view; null on the list itself (the
+ * button would do nothing) and on a form, whose half-filled fields a click would
+ * lose. `trip`: on a trip's page, its form; the page itself says whether it can be
+ * booked (`data-bookable`), because an address cannot tell a finished trip, or one
+ * that does not exist.
  */
-export function bookingTargets(pathname: string): { choose: string | null; trip: string | null } {
+export function bookingTargets(pathname: string): { list: string | null; trip: string | null } {
   const { lang, inside, slug, form } = readPath(pathname)
   return {
-    choose: form || inside === BOOKING[lang] ? null : localePath(lang, BOOKING[lang]),
+    list: form || inside === TRIPS[lang] ? null : localePath(lang, TRIPS[lang]),
     trip: slug && !form ? localePath(lang, bookingPaths(slug)[lang]) : null,
   }
 }
@@ -150,7 +144,7 @@ export function bookingTargets(pathname: string): { choose: string | null; trip:
  */
 export function translatedPath(pathname: string, target: Locale): string {
   const { lang, inside, slug, form } = readPath(pathname)
-  const page = [...TRANSLATED_PAGES, BOOKING].find((paths) => paths[lang] === inside)
+  const page = TRANSLATED_PAGES.find((paths) => paths[lang] === inside)
   if (page) return localePath(target, page[target])
   if (!slug) return localePath(target, '/')
   return localePath(target, (form ? bookingPaths : tripPaths)(slug)[target])

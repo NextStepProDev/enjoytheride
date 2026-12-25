@@ -206,11 +206,7 @@ const pl = {
   booking: {
     cta: 'Zapisz się',
     ctaWaitlist: 'Zapisz się na listę rezerwową',
-    choose: 'Wybierz wyjazd',
-    chooseLead: 'Po wybraniu terminu otworzy się formularz zapisu.',
-    chooseTitle: 'Zapisy',
-    waitlist: 'Lista rezerwowa',
-    others: 'Zobacz, na co możesz się zapisać',
+    others: 'Zobacz inne wyjazdy',
     title: 'Zapis na wyjazd',
     lead: 'Jedna osoba = jeden zapis. Jedziecie we dwoje? Każdy wypełnia formularz osobno — wpiszcie się nawzajem w „Z kim jedziesz”.',
     full: 'Wszystkie miejsca są zajęte — zapis trafi na listę rezerwową. Gdy zwolni się miejsce, odezwiemy się.',

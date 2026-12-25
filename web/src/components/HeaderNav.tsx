@@ -21,16 +21,17 @@ function isCurrent(pathname: string, href: string): boolean {
  * the page of a trip one can book, straight to its form: both links are in the
  * HTML and the page's own mark (`data-bookable`, `globals.css`) picks one, so a
  * finished trip, a draft or a 404 leads to the list and never to a dead end.
- * Gone while someone is booking: a click would lose a half-filled form.
+ * Gone on the list, where it would do nothing, and on a form, where a click would
+ * lose what is half filled in.
  */
 function BookButton({ pathname, label }: { pathname: string; label: string }) {
-  const { choose, trip } = bookingTargets(pathname)
+  const { list, trip } = bookingTargets(pathname)
   const look =
     'btn min-h-11 px-[min(1rem,4vw)] text-[15px] whitespace-nowrap sm:px-6 sm:text-base on-photo:bg-sky on-photo:text-ink on-photo:hover:bg-white on-photo:text-shadow-none'
-  if (!choose) return null
+  if (!list) return null
   return (
     <>
-      <Link href={choose} className={`${look} ${trip ? 'on-bookable:hidden' : ''}`}>
+      <Link href={list} className={`${look} ${trip ? 'on-bookable:hidden' : ''}`}>
         {label}
       </Link>
       {trip && (

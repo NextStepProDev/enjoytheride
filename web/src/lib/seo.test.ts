@@ -50,31 +50,22 @@ test("a trip's page switches to the same trip in the other language", () => {
 })
 
 test('"Zapisz się" leads to the list of trips, on a trip’s page to its form too', () => {
-  for (const path of ['/', '/faq', '/wyjazdy', '/pl/o-nas', '/nie-ma-takiej', '/wyjazdy/a/b']) {
-    assert.deepEqual(bookingTargets(path), { choose: '/zapisy', trip: null }, path)
+  for (const path of ['/', '/faq', '/pl/o-nas', '/nie-ma-takiej', '/wyjazdy/a/b']) {
+    assert.deepEqual(bookingTargets(path), { list: '/wyjazdy', trip: null }, path)
   }
-  assert.deepEqual(bookingTargets('/en/about'), { choose: '/en/book', trip: null })
-  assert.deepEqual(bookingTargets('/wyjazdy/dolomity-2027'), {
-    choose: '/zapisy',
-    trip: '/wyjazdy/dolomity-2027/zapis',
-  })
-  assert.deepEqual(bookingTargets('/pl/wyjazdy/dolomity-2027/'), {
-    choose: '/zapisy',
-    trip: '/wyjazdy/dolomity-2027/zapis',
-  })
+  assert.deepEqual(bookingTargets('/en/about'), { list: '/en/trips', trip: null })
+  for (const path of ['/wyjazdy/dolomity-2027', '/pl/wyjazdy/dolomity-2027/']) {
+    const targets = { list: '/wyjazdy', trip: '/wyjazdy/dolomity-2027/zapis' }
+    assert.deepEqual(bookingTargets(path), targets, path)
+  }
   assert.equal(bookingTargets('/en/trips/dolomity-2027').trip, '/en/trips/dolomity-2027/book')
 })
 
-test('"Zapisz się" is gone while someone is booking: a click would lose the form', () => {
-  for (const path of ['/zapisy', '/en/book', '/wyjazdy/x/zapis', '/en/trips/x/book']) {
-    assert.deepEqual(bookingTargets(path), { choose: null, trip: null }, path)
+test('"Zapisz się" is gone on the list itself and on a form, which a click would lose', () => {
+  const gone = ['/wyjazdy', '/pl/wyjazdy', '/en/trips', '/wyjazdy/x/zapis', '/en/trips/x/book']
+  for (const path of gone) {
+    assert.deepEqual(bookingTargets(path), { list: null, trip: null }, path)
   }
-})
-
-test('the list of trips to book switches language, and stays out of the sitemap', () => {
-  assert.equal(translatedPath('/zapisy', 'en'), '/en/book')
-  assert.equal(translatedPath('/en/book', 'pl'), '/zapisy')
-  assert.ok(!TRANSLATED_PAGES.some((page) => page.pl === '/zapisy'))
 })
 
 test('the switch tolerates the internal /pl prefix', () => {

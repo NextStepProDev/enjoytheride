@@ -76,8 +76,8 @@ test('header: the logo as drawn on light pages, the white one on the photo', asy
   const { header } = await page('/kontakt')
   const logo = (file: string) =>
     new RegExp(`<img alt="Enjoy the Ride"[^>]*class="([^"]*)"[^>]*src="/logo/${file}"`).exec(header)
-  assert.ok(logo('logo-color.svg')?.[1]?.split(' ').includes('on-photo:hidden'))
-  assert.ok(logo('logo-white.svg')?.[1]?.split(' ').includes('not-on-photo:hidden'))
+  assert.ok(logo('original-color.svg')?.[1]?.split(' ').includes('on-photo:hidden'))
+  assert.ok(logo('original-white.svg')?.[1]?.split(' ').includes('not-on-photo:hidden'))
 })
 
 test('header: the flag of the other language, named for screen readers', async () => {

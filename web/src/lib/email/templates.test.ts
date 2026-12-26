@@ -123,12 +123,12 @@ test('every email is headed by the logo from our own site, its alt the brand', (
     const { html, text } = renderEmail({ lang: 'pl', heading: 'Cześć', paragraphs: ['Treść.'] })
     assert.match(
       html,
-      /<img src="https:\/\/enjoy-the-ride\.example\/logo\/email\.png" width="160" height="113" alt="Enjoy the Ride"/,
+      /<img src="https:\/\/enjoy-the-ride\.example\/logo\/original-color\.png" width="170" height="122" alt="Enjoy the Ride"/,
     )
-    // On the logo's sky; actions in navy.
-    assert.match(html, /background:#0bc0f5/)
+    // The logo brings its own sky ground.
+    assert.doesNotMatch(html, /#0bc0f5/, 'a ground of ours around the logo')
     // The text part carries no image, only words.
-    assert.ok(!text.includes('email.png'))
+    assert.ok(!text.includes('original-color.png'))
   } finally {
     if (before === undefined) delete process.env.PUBLIC_URL
     else process.env.PUBLIC_URL = before

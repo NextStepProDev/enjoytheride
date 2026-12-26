@@ -44,10 +44,11 @@ export function SiteHeader({ lang }: { lang: Locale }) {
         {/* The grid keeps the menu in the middle whatever is beside it, so it does not
             jump where "Zapisz się" is gone. The whole height of the bar is the link:
             the logo's thin letters leave much empty space, and a pointer just off
-            them found nothing to click (19.12.2026). */}
+            them found nothing to click (19.12.2026). The logo is her file, ground and
+            margin included: no padding or colour of ours around it. */}
         <Link
           href={localePath(lang)}
-          className="flex shrink-0 origin-left items-center self-stretch justify-self-start bg-sky px-2 select-none sm:px-2.5 on-photo:bg-transparent on-photo:px-0"
+          className="flex shrink-0 origin-left items-center self-stretch justify-self-start select-none"
           draggable={false}
         >
           {(['color', 'white'] as const).map((version) => (
@@ -60,7 +61,7 @@ export function SiteHeader({ lang }: { lang: Locale }) {
               unoptimized
               loading="eager"
               draggable={false}
-              className={`h-[calc(var(--header-height)-1rem)] w-auto max-w-none ${version === 'white' ? 'not-on-photo:hidden' : 'on-photo:hidden'}`}
+              className={`h-(--header-height) w-auto max-w-none ${version === 'white' ? 'not-on-photo:hidden' : 'on-photo:hidden'}`}
             />
           ))}
         </Link>

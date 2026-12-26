@@ -457,8 +457,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
     No justified text — the editor has no alignment tool, and its headings
     start at H2 (`payload.config.ts`), so a text never adds a second `<h1>`.
     Styling of rich text: `.rich-text` in `globals.css`. (32)
-27. **The OG image is a plain file** (`public/logo/og.png`, the logo on
-    sky, set in `[lang]/layout.tsx` — 18.12.2026); a per-page image (a
+27. **The OG image is a plain file** (`public/logo/original-link.png`, the logo
+    whole on white, set in `[lang]/layout.tsx` — 26.12.2026); a per-page image (a
     trip's photo) would go through an ordinary route
     `app/(frontend)/og/route.tsx`, never the `opengraph-image.tsx`
     convention — that one lost `og:image` on some subpages. A page that sets
@@ -498,8 +498,7 @@ Carried over from `abcwspinania` (its rule number in brackets):
     summary): the logo has no warning colour, and a navy message read as
     ordinary text — a refused contact form looked as if nothing had happened
     (19.12.2026). Places Tailwind does not reach repeat the hex with a pointer to `globals.css`:
-    the emails (`lib/email/layout.ts`), the panel's logo badge
-    (`components/admin/BrandGraphics.tsx`), the manifest and `themeColor`.
+    the emails (`lib/email/layout.ts`), the manifest and `themeColor`.
 35. **Headings take the display face from the base layer** (`h1`–`h4` in
     `globals.css`); a component sets only size and leading.
 36. **The header's current-page mark compares `visiblePath(usePathname())`**:
@@ -899,15 +898,18 @@ Carried over from `abcwspinania` (its rule number in brackets):
 
 ## Design tokens
 
-**Agata's logo** (18.12.2026): sky `#0BC0F5`, navy `#063989`, white. The
-originals (SVG, PDF, PNG, favicons) are in `design/logo/` at the repository
-root — not in the image; the served variants in `web/public/logo/`, listed in
-`lib/brandAssets.ts`: `logo-color.svg` (white letters, navy tagline — on sky,
-as drawn: the header, the panel), `logo-white.svg` (on navy and photos), PNGs
-for emails (Gmail shows no SVG), the contract and the link preview. The SVGs are the original drawing with
-only the fills and the `viewBox` changed (three groups: "ENJOY THE",
-"RIDE!", the tagline); the PNGs were rendered from them in headless
-Chromium (the contract's from `design/logo/derived/logo-navy-full.svg`). A new drawing = new file names (rule 29: a week's cache).
+**Agata's logo** (18.12.2026): sky `#0BC0F5`, navy `#063989`, white. **It is not
+ours to change** (26.12.2026, Mateusz): the site serves HER files byte for byte —
+`web/public/logo/original-*`, copies of `design/logo/`, listed in
+`lib/brandAssets.ts` and compared by `brandAssets.test.ts`. The sky ground and its
+margin are part of the logo: the code used to draw a ground of its own around the
+bare letters, wider than hers, and a recoloured navy logo stood on the contract. No
+padding, crop, corners or colour of ours: the header, the panel's login and the
+contract take the file with the ground, the footer and photos the white one.
+Emails and the link preview too: her PNG with the ground on plain white, never on a
+sky field of ours (the preview, `original-link.png`, is 1200 × 630, the logo whole and
+only made smaller, or Facebook would cut it). No faded or turned logo as a decoration.
+A new drawing = new file names (rule 29: a week's cache).
 
 The palette in ONE place, `@theme` in `app/(frontend)/globals.css`:
 **navy = `accent`, the colour of action** (buttons, links, focus — white on
@@ -939,8 +941,8 @@ links below it.
 Signature touches: a dark footer (`ink`, the white logo, sky only as
 accents) that the page meets with rounded corners — after b-bike and
 Boneshakers, the sites Agata likes; a sky footer under a hand-drawn wave
-was tried and read as twee (18.12.2026); the home page's first screen on navy with
-the white logo drawn large behind (until the photo/video covers it); the
+was tried and read as twee (18.12.2026); the home page's first screen on plain
+navy until the photo covers it; the
 heading's accent words in sky, with no underline (decided 19.12.2026) — Agata's
 own field, three words at most (`lib/headingAccent.ts`, 24.12.2026: a whole blue
 line is no accent; "the last two words" by code would cut "where the sun is");
@@ -956,8 +958,8 @@ measured pixels after hydration, so the passes stay that close at any
 width.
 
 **The header** (Agata's remarks, 25.12.2026; `SiteHeader`, `HeaderNav`): her logo
-as drawn, TAGLINE and all, white on its own sky block the whole height of the
-bar; on the home page's photo the white one, no block. Our navy version without
+file, TAGLINE, sky ground and all, the whole height of the bar;
+on the home page's photo her white one, no ground. Our navy version without
 the tagline is gone — do not recolour her logo. The bar's height is one
 variable, `--header-height` (`globals.css`; 104 px, on a phone 88 or what its
 width allows — with a visitor's larger font the bar overflowed): the tagline

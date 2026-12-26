@@ -14,7 +14,7 @@ import { BRAND } from '@/lib/site'
  *
  * Fonts are read from `process.cwd()`, not from the source tree: in the
  * standalone image the compiled code lives elsewhere (CLAUDE.md, rule 15).
- * The logo (navy, `public/logo/contract.png`) heads the first page, at the
+ * The logo (Agata's own file, `public/logo/original-color.png`) heads the first page, at the
  * left, 110 pt wide.
  * The organiser's stamp and signature come from the panel ("Umowy",
  * `globals/ContractConfig.ts`) — never from the repository, which is public.
@@ -38,7 +38,7 @@ function assetFiles() {
     readFile(path.join(process.cwd(), 'public/fonts/Inter-Bold.ttf')),
     // A literal path, like the fonts': a variable makes Turbopack trace the
     // whole project into the server bundle (build warning, 18.12.2026).
-    readFile(path.join(process.cwd(), 'public/logo/contract.png')),
+    readFile(path.join(process.cwd(), 'public/logo/original-color.png')),
   ]).catch((error) => {
     assets = null
     throw error

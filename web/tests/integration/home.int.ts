@@ -155,15 +155,19 @@ test('brand: every page has the logo, the favicon and the link preview — subpa
   for (const path of ['/', '/faq', '/en/trips', '/polityka-prywatnosci']) {
     const html = await (await http(path)).text()
     const head = html.slice(0, html.indexOf('</head>'))
-    assert.match(head, /<meta property="og:image" content="https?:\/\/[^"]+\/logo\/og\.png"/, path)
+    assert.match(
+      head,
+      /<meta property="og:image" content="https?:\/\/[^"]+\/logo\/original-link\.png"/,
+      path,
+    )
     assert.match(head, /<link rel="icon" href="\/icon\.png[^"]*"/, path)
     assert.match(head, /<link rel="apple-touch-icon" href="\/apple-icon\.png[^"]*"/, path)
     assert.match(head, /<meta name="theme-color" content="#0bc0f5"/, path)
-    // The logo as drawn on the header's sky block; the white one on photos and the footer.
-    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/logo-color\.svg"/, path)
-    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/logo-white\.svg"/, path)
+    // The logo as drawn in the header; the white one on photos and the footer.
+    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/original-color\.svg"/, path)
+    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/original-white\.svg"/, path)
   }
-  const logo = await http('/logo/logo-color.svg')
+  const logo = await http('/logo/original-color.svg')
   assert.equal(logo.status, 200)
   assert.match(logo.headers.get('content-type') ?? '', /image\/svg\+xml/)
   const manifest = await (await http('/manifest.webmanifest')).json()

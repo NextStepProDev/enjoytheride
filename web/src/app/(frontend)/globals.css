@@ -345,52 +345,29 @@ body:has([data-under-header]) > [data-preview-banner] {
   order: -1;
 }
 
-/* The first screen's photo is darkened (`shade`) in two places: behind the menu
-   (`.hero-scrim`) and behind the text (`.hero-ink`); the rest of it keeps its
-   own light. Here is only WHERE, in rem from what the ink stands behind, never in
-   % of the screen: the text starts halfway down a tall window and right under
-   the menu in a low one, where a scrim hung on the height left the heading on
-   the bare photo (23.12.2026). The letters add a soft shadow of their own.
+/* The first screen's photo is darkened (`shade`) behind the menu only
+   (`.hero-scrim`), in rem from the header, never in % of the screen. The heading
+   and the line under it carry a halo of their own instead (`on-photo-heading`,
+   `on-photo-text`): any patch laid behind them showed as a box on the photo
+   (Mateusz, 26.12.2026).
 
-   HOW MUCH, the photo says itself, place by place (`--photo-ink`, a tiny
-   picture from `lib/heroInk.ts`): one ink for any photo had to be the one a white
-   photo needs, and hers looked like dusk (24.12.2026). With no photo, or one
-   that cannot be read, it is that full ink, and all the way across.
+   HOW MUCH behind the menu, the photo says itself, place by place
+   (`--photo-ink`, a tiny picture from `lib/heroInk.ts`): one ink for any photo
+   had to be the one a white photo needs, and hers looked like dusk (24.12.2026).
+   With no photo, or one that cannot be read, it is that full ink.
 
-   Together they hold on ANY photo Agata uploads: on a plain white one the menu
-   and the small text have at least 4.5:1, the heading 3:1 (large text) —
-   measured from the pixels; `contrast.test.ts` and `heroInk.test.ts` guard the
-   ink. */
-.hero-scrim,
-.hero-ink::before {
+   It holds on ANY photo Agata uploads: on a plain white one the menu and the
+   small text have at least 4.5:1, the heading 3:1 (large text) — measured from
+   the pixels; `contrast.test.ts` and `heroInk.test.ts` guard the numbers. */
+.hero-scrim {
   --full: color-mix(in srgb, var(--color-shade) 68%, transparent);
   background: var(--photo-ink, linear-gradient(var(--full), var(--full)))
     var(--photo-focus, center) / cover no-repeat;
-}
-.hero-scrim {
   mask-image: linear-gradient(
     to bottom,
     #000 calc(var(--header-height) - 0.75rem),
     transparent calc(var(--header-height) + 3rem)
   );
-}
-/* The ink and the text share one cell. Neither is `relative`: the ink takes the
-   whole SCREEN's box, like the photo it was read from, and `.hero-ink` cuts it. */
-.hero-text {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-.hero-text > * {
-  grid-area: 1 / 1;
-}
-.hero-ink {
-  z-index: -10;
-  mask-image: linear-gradient(to bottom, transparent 2.25rem, #000 6rem);
-}
-.hero-ink::before {
-  content: '';
-  position: absolute;
-  inset: 0;
 }
 @media (width >= 40rem) {
   .hero-scrim {
@@ -401,34 +378,30 @@ body:has([data-under-header]) > [data-preview-banner] {
       transparent calc(var(--header-height) + 7rem)
     );
   }
-  /* From above the heading down, to where its longest line can end. */
-  .hero-ink[data-photo] {
-    --end: calc(max(0rem, 50% - 40rem) + 3rem + 56rem);
-  }
-  .hero-ink {
-    margin-top: -13.75rem;
-    mask-image:
-      linear-gradient(to bottom, transparent, rgb(0 0 0 / 15%) 12.375rem, #000 23.625rem),
-      linear-gradient(
-        to right,
-        #000 var(--end, 100%),
-        rgb(0 0 0 / 76%) calc(var(--end, 100%) + 4rem),
-        rgb(0 0 0 / 35%) calc(var(--end, 100%) + 9rem),
-        rgb(0 0 0 / 8%) calc(var(--end, 100%) + 13.5rem),
-        transparent calc(var(--end, 100%) + 17rem)
-      );
-    mask-composite: intersect;
-  }
 }
+/* Letters that already stand on ink: the menu, a finished trip's name. */
 @utility on-hero {
   text-shadow:
     0 0 20px color-mix(in srgb, var(--color-shade) 60%, transparent),
     0 0 6px color-mix(in srgb, var(--color-shade) 35%, transparent);
 }
-@utility on-hero-large {
+/* The heading and the line under it stand on the bare photo: the ink is a halo
+   around the letters themselves, so it is as long as the words, in any window. */
+@utility on-photo-text {
+  --halo: color-mix(in srgb, var(--color-shade) 80%, transparent);
   text-shadow:
-    0 0 34px color-mix(in srgb, var(--color-shade) 65%, transparent),
-    0 0 14px color-mix(in srgb, var(--color-shade) 50%, transparent);
+    0 0 2px var(--halo),
+    0 0 4px var(--halo),
+    0 0 8px var(--halo),
+    0 0 14px var(--halo);
+}
+@utility on-photo-heading {
+  --halo: color-mix(in srgb, var(--color-shade) 70%, transparent);
+  text-shadow:
+    0 0 0.04em var(--halo),
+    0 0 0.1em var(--halo),
+    0 0 0.2em var(--halo),
+    0 0 0.36em color-mix(in srgb, var(--color-shade) 50%, transparent);
 }
 
 /* The ink behind a text on a photo card ("Za nami"): from the first line's top

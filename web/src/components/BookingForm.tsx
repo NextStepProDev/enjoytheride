@@ -105,7 +105,6 @@ export function BookingForm({
   waitlist,
   depositPercent,
   stamp,
-  formHref,
 }: {
   t: Texts
   tooManyAttempts: string
@@ -133,8 +132,6 @@ export function BookingForm({
   depositPercent: number
   /** When the page was rendered, signed (`lib/formGuard.ts`). */
   stamp: string
-  /** This form's own page, for the next participant. */
-  formHref: string
 }) {
   const [state, formAction, pending] = useActionState(action, { status: 'idle' })
   const summaryRef = useRevealOnError(state.status === 'error', state)
@@ -160,13 +157,6 @@ export function BookingForm({
       <FormDone>
         <h2 className="text-[28px] leading-tight">{t.doneTitle}</h2>
         <p className="mt-4 text-lg">{t.done.replace('{email}', state.email)}</p>
-        <p className="mt-8 font-medium">{t.addLead}</p>
-        {/* A plain link on purpose: a fresh page brings an empty form, a new
-            time stamp and today's price. A <Link> to the same address would
-            leave this answer standing. */}
-        <a href={formHref} className="btn mt-4 text-base">
-          {t.add}
-        </a>
       </FormDone>
     )
   }

@@ -570,12 +570,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
       got the thank-you and no booking. An unknown birth date is never the same:
       a second row beats a lost person. The email is normalised IN the service
       (the query compares exactly).
-    - **"Dodaj kolejnego uczestnika"** (25.12.2026): a button on the thank-you,
-      leading to the same form, EMPTY — nothing carried over, each person their
-      own booking and consents. A plain `<a>`, not a `<Link>`: only a fresh page
-      brings a new time stamp and today's price, and a `<Link>` to the same
-      address would leave the answer standing. `bookingAllowed()` lets six
-      through in a row, then one every 10 minutes.
+    - **No "add another participant" button** (Agata, 26.12.2026): it was built
+      on 25.12.2026 (#79) and removed before it went live. The lead above the
+      form says that each person fills in their own.
     - **Price, deposit and its percent are copied onto the booking** at booking
       (and by the hook for one added in the panel): the contract shows what
       this person agreed to, not today's price.
@@ -996,15 +993,16 @@ visible (24.12.2026, some 550–760 px) — measure again at 375×553, 393×659 
 and ONE button (25.12.2026): the next dates and "Dlaczego z nami?" repeated the
 cards right below and the menu — Agata's remark, do not bring them back. The
 ink is `shade`, a neutral grey: with the navy `ink` the whole photo turned blue
-(hers too). It is laid over the photo in two places,
-behind the menu (`.hero-scrim`) and behind the text (`.hero-ink`), each in rem
-from what it stands behind, never in % of the screen: hung on the window's
-height it left the heading on the bare photo in a low window (1366×640). HOW
-MUCH ink, the photo says itself, place by place (24.12.2026, `lib/heroInk.ts`,
-`lib/photoInk.ts` — a tiny picture in the page's HTML, `--photo-ink`): one ink
-for any photo had to be the one a white photo needs, and under it Agata's looked
-like dusk. No photo, or one that cannot be read, gets that full ink. With
-the letters' soft shadow (`on-hero`, `on-hero-large`) it must hold on ANY
+(hers too). It is laid over the photo behind the menu only (`.hero-scrim`), in
+rem from the header, never in % of the screen. HOW MUCH, the photo says itself,
+place by place (24.12.2026, `lib/heroInk.ts`, `lib/photoInk.ts` — a tiny picture
+in the page's HTML, `--photo-ink`): one ink for any photo had to be the one a
+white photo needs, and under it Agata's looked like dusk. No photo, or one that
+cannot be read, gets that full ink. **The heading and the line under it have a
+halo around the letters** (`on-photo-heading`, `on-photo-text`, 26.12.2026), as
+long as the words are: a dark patch behind them, however soft, showed as a box
+and darkened the photo where nothing stood — do not bring it back (Mateusz).
+With the menu's own soft shadow (`on-hero`) all of it must hold on ANY
 photo, because Agata uploads it: on a plain white one the menu and the small
 text have at least 4.5:1, the heading 3:1 (large text). `contrast.test.ts` and
 `heroInk.test.ts` guard the ink; the whole was measured from the pixels, because a test cannot

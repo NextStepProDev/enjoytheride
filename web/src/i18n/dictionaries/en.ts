@@ -164,7 +164,7 @@ const en: Dictionary = {
     ctaWaitlist: 'Join the waiting list',
     others: 'See other trips',
     title: 'Book the trip',
-    lead: 'One person = one booking. Travelling together? Once you send this, you can add another participant — name each other under “Who are you travelling with”.',
+    lead: 'One person = one booking. Travelling as two? Each of you fills in the form — name each other under “Who are you travelling with”.',
     full: 'All places are taken — your booking will go on the waiting list. When a place frees up, we will get in touch.',
     closed: 'Bookings for this trip are closed.',
     back: 'Back to the trip',
@@ -269,9 +269,6 @@ const en: Dictionary = {
     failed: 'The booking could not be sent. Please try again in a moment or write to us.',
     doneTitle: 'Thank you — booking received!',
     done: 'We have sent a confirmation to {email}. Cannot see it? Check your spam folder, or reply to it once it arrives.',
-    addLead:
-      'Is someone travelling with you? Each participant has their own booking and gives their own consents.',
-    add: 'Add another participant',
   },
   newsletter: {
     heading: 'Newsletter',

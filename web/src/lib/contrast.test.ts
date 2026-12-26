@@ -75,16 +75,14 @@ test('contrast: sky is never a text colour on light — the reason it is decorat
 
 /**
  * The first screen's photo is Agata's, so its text must read even on a white
- * one. How much ink a photo gets: `heroInk.test.ts`; here is the full ink, for no
- * photo or one that cannot be read, and WHERE the ink lies. It is tied to the
- * TEXT, in rem: hung on the window's height (until 23.12.2026) it left the
- * heading on the bare photo in a low window. Only the ink is counted; the sky
- * words need the letters' shadow too, and that is measured from the pixels
- * (`CLAUDE.md`, "Design tokens").
+ * one. Behind the menu lies ink (how much a photo gets: `heroInk.test.ts`; here
+ * the full one); the heading and the line under it have a halo around their
+ * letters. What a halo gives can only be measured from the pixels (`CLAUDE.md`,
+ * "Design tokens"): on white, 26.12.2026, the sky words had 3.7:1 of the 3 they
+ * need and the line 4.9:1 of 4.5. Weaker than here = measure again.
  */
-test('contrast: the ink behind the first screen’s text holds on a white photo', () => {
-  const read = (file: string) => readFileSync(join(process.cwd(), 'src/components', file), 'utf8')
-  const page = read('pages/HomePage.tsx')
+test('contrast: the first screen’s text holds on a white photo', () => {
+  const page = readFileSync(join(process.cwd(), 'src/components/pages/HomePage.tsx'), 'utf8')
   const full = Number(/--full: color-mix\([^)]*\) (\d+)%, transparent\)/.exec(css)?.[1]) / 100
   const channel = (at: number) =>
     Math.round(255 - (255 - parseInt(color('shade').slice(at, at + 2), 16)) * full)
@@ -92,22 +90,17 @@ test('contrast: the ink behind the first screen’s text holds on a white photo'
   const ratio = contrast(color('on-ink'), behind)
   assert.ok(ratio >= 4.5, `the full ink: ${ratio.toFixed(2)}:1`)
 
-  // All of it from above the heading down, on a phone and wide.
-  const paddings = /"hero-ink"[^`]*`[^`]*\bpt-(\d+)[^`]*\bsm:pt-(\d+)/.exec(page)
-  const inks = [...css.matchAll(/\.hero-ink \{([^}]*)\}/g)].map((match) => match[1]!)
-  assert.ok(paddings && inks.length === 2, 'the ink behind the text, for a phone and wide')
-  for (const [wide, ink] of inks.entries()) {
-    const heading: number =
-      Number(/margin-top: -([\d.]+)rem/.exec(ink)?.[1] ?? 0) + Number(paddings[wide + 1]) / 4
-    const from = Number(/to bottom,[^;]*?#000 ([\d.]+)rem\)/.exec(ink)?.[1])
-    assert.ok(from <= heading, `${wide ? 'wide' : 'phone'}: all of it from ${from}, not ${heading}`)
+  for (const [name, least] of [
+    ['on-photo-heading', 70],
+    ['on-photo-text', 80],
+  ] as const) {
+    const halo = new RegExp(`@utility ${name} \\{([^}]*)\\}`).exec(css)?.[1] ?? ''
+    const share = Number(/--halo: color-mix\([^)]*\) (\d+)%, transparent\)/.exec(halo)?.[1])
+    assert.ok(share >= least, `${name}: ${share}%`)
+    assert.ok(halo.match(/var\(--halo\)/g)!.length >= 3, `${name}: a layer is gone`)
   }
-  // And to the end of the heading's longest line: the frame's edge, its padding, the width.
-  const end = /\.hero-ink\[data-photo\] \{\s*--end: ([^;]+);/.exec(css)?.[1]
-  assert.equal(end, 'calc(max(0rem, 50% - 40rem) + 3rem + 56rem)')
-  assert.match(inks[1]!, /to right,\s*#000 var\(--end, 100%\)/)
-  assert.match(read('pageFrame.ts'), /'mx-auto w-full max-w-7xl px-5 sm:px-8 xl:px-12'/)
-  assert.match(page, /<h1 className="[^"]*\bmax-w-4xl\b/)
+  assert.match(page, /<h1 className="on-photo-heading /)
+  assert.match(page, /<p className="on-photo-text /)
 })
 
 test('contrast: a name on a finished trip’s photo holds on a white one', () => {

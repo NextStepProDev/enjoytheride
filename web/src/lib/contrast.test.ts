@@ -94,6 +94,7 @@ test('contrast: the first screen’s text holds on a white photo', () => {
 
   for (const [name, least] of [
     ['on-photo-heading', FULL_HALO.heading],
+    ['on-photo-accent', FULL_HALO.accent],
     ['on-photo-text', FULL_HALO.text],
   ] as const) {
     const halo = new RegExp(`@utility ${name} \\{([^}]*)\\}`).exec(css)?.[1] ?? ''
@@ -104,6 +105,7 @@ test('contrast: the first screen’s text holds on a white photo', () => {
     assert.ok(halo.match(/var\(--halo\)/g)!.length >= 3, `${name}: a layer is gone`)
   }
   assert.match(page, /<h1 className="on-photo-heading /)
+  assert.match(page, /<span className="on-photo-accent /)
   assert.match(page, /<p className="on-photo-text /)
 })
 

@@ -87,18 +87,18 @@ test('ink: a bright sky does not darken the wood under it', () => {
 })
 
 test('halo: as light as the photo lets it be, the full one on white', () => {
-  const halo = (photo: Raster) => haloFor(inkFor(photo))
-  assert.deepEqual(halo(plain(255)), FULL_HALO)
-  for (const grey of [0, 60, 125, 200]) assert.deepEqual(halo(plain(grey)), LIGHT_HALO)
-  // Between them it grows: 235 was measured to need 60% and 73%.
-  const pale = halo(plain(235))
-  assert.ok(pale.heading >= 60 && pale.heading < 70 && pale.text >= 73 && pale.text < 80)
-  assert.deepEqual(halo(picture(3, 2, () => [255, 255, 255])), FULL_HALO, 'a tiny photo')
+  assert.deepEqual(haloFor(plain(255)), FULL_HALO)
+  for (const grey of [0, 60, 125, 175]) assert.deepEqual(haloFor(plain(grey)), LIGHT_HALO)
+  // Between them it grows; measured on 205 and 235, what they need at least.
+  const [pale, paler] = [haloFor(plain(205)), haloFor(plain(235))]
+  assert.ok(pale.accent >= 50 && pale.text >= 60 && pale.heading >= 35)
+  assert.ok(paler.accent >= 60 && paler.text >= 73 && paler.accent < FULL_HALO.accent)
+  assert.deepEqual(haloFor(picture(3, 2, () => [255, 255, 255])), FULL_HALO, 'a tiny photo')
 })
 
 test('halo: a bright sky or a line on the road does not count, a white patch does', () => {
   const on = (white: (x: number, y: number) => boolean) =>
-    haloFor(inkFor(picture(180, 120, (x, y) => (white(x, y) ? [255, 255, 255] : [70, 70, 70]))))
+    haloFor(picture(180, 120, (x, y) => (white(x, y) ? [255, 255, 255] : [70, 70, 70])))
   assert.deepEqual(
     on((_, y) => y < 28),
     LIGHT_HALO,
@@ -116,6 +116,14 @@ test('halo: a bright sky or a line on the road does not count, a white patch doe
 test('halo: a tall photo framed at its top puts the text on the sky', () => {
   // A wide window then shows only the upper part: the words stand above its third.
   const photo = picture(90, 120, (_, y) => (y < 40 ? [255, 255, 255] : [70, 70, 70]))
-  assert.deepEqual(haloFor(inkFor(photo), 0), FULL_HALO)
-  assert.deepEqual(haloFor(inkFor(photo), 100), LIGHT_HALO)
+  assert.deepEqual(haloFor(photo, 0), FULL_HALO)
+  assert.deepEqual(haloFor(photo, 100), LIGHT_HALO)
+})
+
+test('halo: a few pale stones do not make a light patch', () => {
+  // One place in six white: counted like the ink, by the lightest, it was a white wall.
+  const stones = picture(180, 120, (x, y) =>
+    x % 12 < 4 && y % 8 < 4 ? [255, 255, 255] : [110, 110, 110],
+  )
+  assert.deepEqual(haloFor(stones), LIGHT_HALO)
 })

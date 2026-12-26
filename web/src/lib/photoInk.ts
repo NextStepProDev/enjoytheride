@@ -32,7 +32,8 @@ export async function photoInk(
       .toColourspace('srgb')
       .raw()
       .toBuffer({ resolveWithObject: true })
-    const ink = inkFor({ width: info.width, height: info.height, data })
+    const photo = { width: info.width, height: info.height, data }
+    const ink = inkFor(photo)
     const png = await sharp({
       create: { width: ink.width, height: ink.height, channels: 3, background: INK },
     })
@@ -43,7 +44,7 @@ export async function photoInk(
       .toBuffer()
     return {
       picture: `data:image/png;base64,${png.toString('base64')}`,
-      halo: haloFor(ink, media.focalY ?? 50),
+      halo: haloFor(photo, media.focalY ?? 50),
     }
   } catch (error) {
     console.warn(`The first screen's photo gets the full ink, ${name} cannot be read:`, error)

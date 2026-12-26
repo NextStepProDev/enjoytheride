@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { INK, inkFor, PLACE, type Raster } from './heroInk'
+import { FULL_HALO, haloFor, INK, inkFor, LIGHT_HALO, PLACE, type Raster } from './heroInk'
 
 const css = readFileSync(join(process.cwd(), 'src/app/(frontend)/globals.css'), 'utf8')
 type Colour = [number, number, number]
@@ -84,4 +84,38 @@ test('ink: a bright sky does not darken the wood under it', () => {
   const row = (at: number) => data[at * width + Math.floor(width / 2)]! / 255
   assert.ok(row(2) > 0.55, `the sky: ${row(2)}`)
   assert.ok(row(height - 3) < 0.25, `the wood: ${row(height - 3)}`)
+})
+
+test('halo: as light as the photo lets it be, the full one on white', () => {
+  const halo = (photo: Raster) => haloFor(inkFor(photo))
+  assert.deepEqual(halo(plain(255)), FULL_HALO)
+  for (const grey of [0, 60, 125, 200]) assert.deepEqual(halo(plain(grey)), LIGHT_HALO)
+  // Between them it grows: 235 was measured to need 60% and 73%.
+  const pale = halo(plain(235))
+  assert.ok(pale.heading >= 60 && pale.heading < 70 && pale.text >= 73 && pale.text < 80)
+  assert.deepEqual(halo(picture(3, 2, () => [255, 255, 255])), FULL_HALO, 'a tiny photo')
+})
+
+test('halo: a bright sky or a line on the road does not count, a white patch does', () => {
+  const on = (white: (x: number, y: number) => boolean) =>
+    haloFor(inkFor(picture(180, 120, (x, y) => (white(x, y) ? [255, 255, 255] : [70, 70, 70]))))
+  assert.deepEqual(
+    on((_, y) => y < 28),
+    LIGHT_HALO,
+  ) // the sky, above the text
+  assert.deepEqual(
+    on((_, y) => y === 90),
+    LIGHT_HALO,
+  )
+  assert.deepEqual(
+    on((x, y) => x < 80 && y > 75 && y < 105),
+    FULL_HALO,
+  )
+})
+
+test('halo: a tall photo framed at its top puts the text on the sky', () => {
+  // A wide window then shows only the upper part: the words stand above its third.
+  const photo = picture(90, 120, (_, y) => (y < 40 ? [255, 255, 255] : [70, 70, 70]))
+  assert.deepEqual(haloFor(inkFor(photo), 0), FULL_HALO)
+  assert.deepEqual(haloFor(inkFor(photo), 100), LIGHT_HALO)
 })

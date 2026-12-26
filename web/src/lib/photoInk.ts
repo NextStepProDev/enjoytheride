@@ -5,17 +5,20 @@ import sharp from 'sharp'
 
 import type { Media } from '@/payload-types'
 
-import { INK, inkFor, PICTURE } from './heroInk'
+import { type Halo, haloFor, INK, inkFor, PICTURE } from './heroInk'
 
 /**
- * The ink a photo needs behind text (`lib/heroInk.ts`) as a tiny picture in the
+ * The ink a photo needs behind the menu (`lib/heroInk.ts`) as a tiny picture in the
  * page's own HTML: some 3 KB, laid over the photo with the same `cover` and
- * focal point. No request of its own, so the text never waits for it.
+ * focal point. No request of its own, so the text never waits for it. With it, how
+ * strong a halo the heading needs.
  *
  * Null when there is no photo or its file cannot be read: the page then lays
- * the full ink, the one for any photo.
+ * the full ink and halo, the ones for any photo.
  */
-export async function photoInk(media: Media | number | null | undefined): Promise<string | null> {
+export async function photoInk(
+  media: Media | number | null | undefined,
+): Promise<{ picture: string; halo: Halo } | null> {
   if (!media || typeof media === 'number') return null
   const name = media.sizes?.medium?.filename ?? media.filename
   if (!name) return null
@@ -38,7 +41,10 @@ export async function photoInk(media: Media | number | null | undefined): Promis
       })
       .png({ compressionLevel: 9 })
       .toBuffer()
-    return `data:image/png;base64,${png.toString('base64')}`
+    return {
+      picture: `data:image/png;base64,${png.toString('base64')}`,
+      halo: haloFor(ink, media.focalY ?? 50),
+    }
   } catch (error) {
     console.warn(`The first screen's photo gets the full ink, ${name} cannot be read:`, error)
     return null

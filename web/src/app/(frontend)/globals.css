@@ -386,9 +386,10 @@ body:has([data-under-header]) > [data-preview-banner] {
     0 0 6px color-mix(in srgb, var(--color-shade) 35%, transparent);
 }
 /* The heading and the line under it stand on the bare photo: the ink is a halo
-   around the letters themselves, so it is as long as the words, in any window. */
+   around the letters themselves, so it is as long as the words, in any window.
+   How strong, the photo says (`haloFor`, `lib/heroInk.ts`); here the full one. */
 @utility on-photo-text {
-  --halo: color-mix(in srgb, var(--color-shade) 80%, transparent);
+  --halo: color-mix(in srgb, var(--color-shade) var(--halo-text, 80%), transparent);
   text-shadow:
     0 0 2px var(--halo),
     0 0 4px var(--halo),
@@ -396,12 +397,12 @@ body:has([data-under-header]) > [data-preview-banner] {
     0 0 14px var(--halo);
 }
 @utility on-photo-heading {
-  --halo: color-mix(in srgb, var(--color-shade) 70%, transparent);
+  --halo: color-mix(in srgb, var(--color-shade) var(--halo-heading, 70%), transparent);
   text-shadow:
     0 0 0.04em var(--halo),
     0 0 0.1em var(--halo),
     0 0 0.2em var(--halo),
-    0 0 0.36em color-mix(in srgb, var(--color-shade) 50%, transparent);
+    0 0 0.36em color-mix(in srgb, var(--color-shade) 35%, transparent);
 }
 
 /* The ink behind a text on a photo card ("Za nami"): from the first line's top

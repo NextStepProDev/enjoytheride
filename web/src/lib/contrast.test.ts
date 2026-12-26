@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { FULL_HALO } from './heroInk'
+import { AT_HEADING, FULL_GROUND } from './heroInk'
 
 /**
  * The palette's contrast, read from the `@theme` block of `globals.css` —
@@ -78,10 +78,8 @@ test('contrast: sky is never a text colour on light — the reason it is decorat
 /**
  * The first screen's photo is Agata's, so its text must read even on a white
  * one. Behind the menu lies ink (how much a photo gets: `heroInk.test.ts`; here
- * the full one); the heading and the line under it have a halo around their
- * letters. What a halo gives can only be measured from the pixels (`CLAUDE.md`,
- * "Design tokens"): on white, 26.12.2026, the sky words had 3.5:1 of the 3 they
- * need and the line 4.9:1 of 4.5. Weaker than here = measure again.
+ * the full one); behind the heading, the line and the button a gradient rises from
+ * the bottom. On a real photo measure from the pixels (`CLAUDE.md`, "Design tokens").
  */
 test('contrast: the first screen’s text holds on a white photo', () => {
   const page = readFileSync(join(process.cwd(), 'src/components/pages/HomePage.tsx'), 'utf8')
@@ -92,21 +90,18 @@ test('contrast: the first screen’s text holds on a white photo', () => {
   const ratio = contrast(color('on-ink'), behind)
   assert.ok(ratio >= 4.5, `the full ink: ${ratio.toFixed(2)}:1`)
 
-  for (const [name, least] of [
-    ['on-photo-heading', FULL_HALO.heading],
-    ['on-photo-accent', FULL_HALO.accent],
-    ['on-photo-text', FULL_HALO.text],
-  ] as const) {
-    const halo = new RegExp(`@utility ${name} \\{([^}]*)\\}`).exec(css)?.[1] ?? ''
-    const share = Number(
-      /--halo: color-mix\(.*var\(--halo-\w+, (\d+)%\), transparent\)/.exec(halo)?.[1],
-    )
-    assert.ok(share === least, `${name}: ${share}%`)
-    assert.ok(halo.match(/var\(--halo\)/g)!.length >= 3, `${name}: a layer is gone`)
-  }
-  assert.match(page, /<h1 className="on-photo-heading /)
-  assert.match(page, /<span className="on-photo-accent /)
-  assert.match(page, /<p className="on-photo-text /)
+  const ground = /\.hero-ground \{([^}]*)\}/.exec(css)?.[1] ?? ''
+  assert.match(ground, new RegExp(`opacity: var\\(--photo-ground, ${FULL_GROUND}%\\)`))
+  assert.match(ground, /background: var\(--color-shade\)/)
+  // From the text's first line down (its top padding) it is never less than this.
+  const steps = [...ground.matchAll(/rgb\(0 0 0 \/ (\d+)%\) calc\(var\(--rise\) \* ([\d.]+)\)/g)]
+  assert.equal(steps.length, 5)
+  const [, share, at] = steps.at(-1)!
+  assert.ok(Number(share) / 100 === AT_HEADING && Number(at) <= 1.05, `${share}% at ${at}`)
+  assert.match(page, /\{photo && <div className="hero-ground" \/>\}/)
+  // `--rise` is that padding: pt-24 on a phone, pt-44 from `sm`.
+  assert.match(page, /pt-24 pb-6 [^"`]*sm:pt-44/)
+  assert.deepEqual(css.match(/--rise: \d+rem/g), ['--rise: 6rem', '--rise: 11rem'])
 })
 
 test('contrast: a name on a finished trip’s photo holds on a white one', () => {

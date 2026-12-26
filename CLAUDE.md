@@ -1000,15 +1000,16 @@ rem from the header, never in % of the screen. HOW MUCH, the photo says itself,
 place by place (24.12.2026, `lib/heroInk.ts`, `lib/photoInk.ts` — a tiny picture
 in the page's HTML, `--photo-ink`): one ink for any photo had to be the one a
 white photo needs, and under it Agata's looked like dusk. No photo, or one that
-cannot be read, gets that full ink. **The heading and the line under it have a
-halo around the letters** (`on-photo-heading`, `on-photo-text`, 26.12.2026), as
-long as the words are: a dark patch behind them, however soft, showed as a box
-and darkened the photo where nothing stood — do not bring it back (Mateusz).
-The halo is as strong as the photo needs too (`haloFor`): the full one looked
-artificial on Agata's. It goes by the lightest patch, as large as a few words,
-below the upper third of what the window shows (the focal point counts). The sky
-words have a stronger one of their own (`on-photo-accent`): on her photo they
-have 3.2:1 of the 3 they need, so there is no room to lighten it further.
+cannot be read, gets that full ink. **Behind the heading, the line and the button ONE
+gradient rises from the photo's bottom** (`.hero-ground`, 26.12.2026), as wide as the
+screen, so no edge shows, and faded out above the heading. Do not bring back a dark
+patch behind the words (it showed as a box) or a halo around the letters (it looked
+artificial) — Mateusz. How strong, the photo says too (`groundFor`): by the lightest
+patch, as large as a few words, below the upper third of what the window shows (the
+focal point counts), never under 64%: there the small text has its 4.5:1 even on the
+white line of Agata's road. The sky words, where they cross that line or the pale
+verge, have only some 2:1 there (their other letters more than 3): 3:1 everywhere
+would take 74% and make the photo dusk — a choice, not an oversight.
 With the menu's own soft shadow (`on-hero`) all of it must hold on ANY
 photo, because Agata uploads it: on a plain white one the menu and the small
 text have at least 4.5:1, the heading 3:1 (large text). `contrast.test.ts` and

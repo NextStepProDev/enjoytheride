@@ -236,16 +236,28 @@ test('bookings: past the places a booking goes on the waiting list, and the trip
   assert.ok(page.includes('Brak miejsc'), 'the label is not counted')
   assert.ok(page.includes('Zapisz się na listę rezerwową'), 'the button does not say waiting list')
 
-  // A cancellation gives the place back.
-  const [taken] = await bookingsOf(trip.id)
-  await payload.update({
-    collection: 'bookings',
-    id: taken!.id,
-    data: { status: 'cancelled' },
-    overrideAccess: true,
-  })
+  // A cancellation gives the place back — to the one who waits, not to a stranger.
+  const [taken, waiting] = await bookingsOf(trip.id)
+  const cancel = (id: number) =>
+    payload.update({
+      collection: 'bookings',
+      id,
+      data: { status: 'cancelled' },
+      overrideAccess: true,
+    })
+  await cancel(taken!.id)
   const third = await book(trip.id)
-  assert.equal(third.kind === 'created' && third.status, 'new')
+  assert.equal(third.kind === 'created' && third.status, 'waitlist', 'jumped the queue')
+  const shown = async () =>
+    (await (await http(`/wyjazdy/${trip.slug}`)).text()).split('</main>')[0]!
+  assert.ok((await shown()).includes('Zapisz się na listę rezerwową'), 'the page offers the place')
+
+  // Nobody waits any more: open again, by itself.
+  await cancel(waiting!.id)
+  await cancel(third.kind === 'created' ? third.booking.id : 0)
+  assert.ok(!(await shown()).includes('Zapisz się na listę rezerwową'), 'still closed')
+  const fourth = await book(trip.id)
+  assert.equal(fourth.kind === 'created' && fourth.status, 'new')
 })
 
 test('bookings: five people at once for the last place — one gets it', async () => {

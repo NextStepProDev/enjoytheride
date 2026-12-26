@@ -62,18 +62,21 @@ test('one address, two people: told apart by first name and birth date', () => {
 test('places are counted: none left means full, whatever the panel says', () => {
   assert.equal(placesLeft(10, 3), 7)
   assert.equal(placesLeft(10, 12), 0, 'never below zero')
-  assert.equal(tripBookingStatus('open', 10, 10), 'full')
-  assert.equal(tripBookingStatus('last_places', 10, 11), 'full')
-  assert.equal(tripBookingStatus('open', 10, 9), 'open')
-  assert.equal(tripBookingStatus('last_places', 10, 2), 'last_places', 'Agata’s label stays')
-  assert.equal(tripBookingStatus('full', 10, 0), 'full', 'Agata may close a trip by hand')
-  assert.equal(tripBookingStatus(null, 10, 0), 'open')
+  assert.equal(tripBookingStatus('open', 10, 10, 0), 'full')
+  assert.equal(tripBookingStatus('last_places', 10, 11, 0), 'full')
+  assert.equal(tripBookingStatus('open', 10, 9, 0), 'open')
+  assert.equal(tripBookingStatus('last_places', 10, 2, 0), 'last_places', 'Agata’s label stays')
+  assert.equal(tripBookingStatus('full', 10, 0, 0), 'full', 'Agata may close a trip by hand')
+  assert.equal(tripBookingStatus(null, 10, 0, 0), 'open')
 })
 
 test('a new booking gets a place or the waiting list', () => {
-  assert.equal(newBookingStatus('open', 2, 1), 'new')
-  assert.equal(newBookingStatus('open', 2, 2), 'waitlist')
-  assert.equal(newBookingStatus('full', 20, 0), 'waitlist')
+  assert.equal(newBookingStatus('open', 2, 1, 0), 'new')
+  assert.equal(newBookingStatus('open', 2, 2, 0), 'waitlist')
+  assert.equal(newBookingStatus('full', 20, 0, 0), 'waitlist')
+  // A free place belongs to those who already wait.
+  assert.equal(newBookingStatus('open', 2, 1, 1), 'waitlist')
+  assert.equal(tripBookingStatus('last_places', 10, 2, 1), 'full')
 })
 
 test('an email is compared in lower case, trimmed', () => {

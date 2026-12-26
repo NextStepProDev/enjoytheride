@@ -78,6 +78,7 @@ test('waitlist: a cancellation or a deletion on a full trip tells Agata who wait
       /1\. na liście: Celina Rezerwowa, \+48 600 000 \d{3}, .*\n2\. na liście: Damian/,
     )
     assert.match(first.text, new RegExp(`/admin/collections/trips/${trip.id}`))
+    assert.match(first.text, /ustaw status „rezygnacja”/, 'how the trip opens again')
 
     // Along the path, or the waiting list itself moving: nothing new.
     from = outbox.length

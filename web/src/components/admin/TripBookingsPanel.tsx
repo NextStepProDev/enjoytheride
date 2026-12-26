@@ -68,6 +68,13 @@ export function TripBookingsPanel() {
           {' · '}rezygnacje: {counts.cancelled}
         </p>
       )}
+      {counts && counts.waitlist > 0 && counts.taken < places && (
+        <p style={{ marginBottom: 8 }}>
+          Jest wolne miejsce, ale ktoś czeka na liście rezerwowej, więc strona pokazuje „Brak
+          miejsc”, a nowe osoby trafiają na koniec listy. Osobie z listy ustaw status „zgłoszony”
+          albo „rezygnacja”. Gdy nikt nie będzie czekał, zapisy otworzą się same.
+        </p>
+      )}
       <p style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
         <a
           href={`${api}/trips/${id}/export`}

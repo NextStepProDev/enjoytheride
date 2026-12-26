@@ -397,7 +397,16 @@ body:has([data-under-header]) > [data-preview-banner] {
     0 0 14px var(--halo);
 }
 @utility on-photo-heading {
-  --halo: color-mix(in srgb, var(--color-shade) var(--halo-heading, 70%), transparent);
+  --halo: color-mix(in srgb, var(--color-shade) var(--halo-heading, 55%), transparent);
+  text-shadow:
+    0 0 0.04em var(--halo),
+    0 0 0.1em var(--halo),
+    0 0 0.2em var(--halo),
+    0 0 0.36em color-mix(in srgb, var(--color-shade) 22%, transparent);
+}
+/* Its sky words: darker than white, so they need more. */
+@utility on-photo-accent {
+  --halo: color-mix(in srgb, var(--color-shade) var(--halo-accent, 70%), transparent);
   text-shadow:
     0 0 0.04em var(--halo),
     0 0 0.1em var(--halo),

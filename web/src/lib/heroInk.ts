@@ -40,9 +40,9 @@ function greyOf(r: number, g: number, b: number): number {
 }
 const INK_GREY = greyOf(INK.r, INK.g, INK.b)
 
-export function inkFor({ width, height, data }: Raster): Raster {
+/** Each place is as light as its lightest pixel: a white line on a road counts. */
+function placesOf({ width, height, data }: Raster) {
   const [columns, rows] = [Math.ceil(width / PLACE), Math.ceil(height / PLACE)]
-  // Each place is as light as its lightest pixel: a white line on a road counts.
   const lightest = new Float32Array(columns * rows)
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
@@ -52,6 +52,11 @@ export function inkFor({ width, height, data }: Raster): Raster {
       lightest[place] = Math.max(lightest[place]!, grey)
     }
   }
+  return { columns, rows, lightest }
+}
+
+export function inkFor(photo: Raster): Raster {
+  const { columns, rows, lightest } = placesOf(photo)
   const needed = lightest.map((grey) =>
     Math.max(LEAST, grey > LIGHTEST ? (grey - LIGHTEST) / (grey - INK_GREY) : 0),
   )
@@ -74,16 +79,18 @@ export function inkFor({ width, height, data }: Raster): Raster {
   return { width: columns, height: rows, data: Uint8Array.from(ink, (one) => Math.ceil(one * 255)) }
 }
 
-/** How strong the halo around the letters is, in %: `--halo-heading`, `--halo-text`. */
+/** How strong the halo around the letters is, in %: `--halo-heading` and so on. */
 export interface Halo {
   heading: number
+  /** The sky words: darker than white, so they need more. */
+  accent: number
   text: number
 }
 /** On a white photo, and the one in `globals.css` when no photo can be read. */
-export const FULL_HALO: Halo = { heading: 70, text: 80 }
+export const FULL_HALO: Halo = { heading: 55, accent: 70, text: 80 }
 /** Up to `PALE`, a light grey, this much is enough (measured from the pixels, 26.12.2026). */
-export const LIGHT_HALO: Halo = { heading: 50, text: 65 }
-const PALE = 205
+export const LIGHT_HALO: Halo = { heading: 35, accent: 45, text: 55 }
+const PALE = 180
 
 /**
  * The halo around the heading and the line under it (26.12.2026): the full one
@@ -91,29 +98,26 @@ const PALE = 205
  * whole text, so it goes by the lightest PATCH, as large as a few words, where
  * the text can stand: below the upper third of what the window shows. That is the
  * whole height of the photo on a phone and, in a window twice as wide as high, a
- * band of it around the focal point (`focalY`, in %). A thin white line on a road
- * is no patch.
+ * band of it around the focal point (`focalY`, in %). A patch is as light as its
+ * places are on average: a line on a road or a few pale stones do not make one.
  */
-export function haloFor({ width, height, data }: Raster, focalY = 50): Halo {
-  const band = Math.min(1, width / height / 2)
+export function haloFor(photo: Raster, focalY = 50): Halo {
+  const { columns, rows, lightest } = placesOf(photo)
+  const band = Math.min(1, photo.width / photo.height / 2)
   const from = Math.min(1 / 3, (focalY / 100) * (1 - band) + band / 3)
-  const [across, down] = [Math.ceil(width / 3), Math.ceil(height / 8)]
-  let most = 0
-  for (let top = Math.floor(height * from); top <= height - down; top += 1) {
-    for (let left = 0; left <= width - across; left += 1) {
+  const [across, down] = [Math.ceil(columns / 3), Math.ceil(rows / 8)]
+  let grey = 0
+  for (let top = Math.floor(rows * from); top <= rows - down; top += 1) {
+    for (let left = 0; left <= columns - across; left += 1) {
       let sum = 0
       for (let y = top; y < top + down; y += 1) {
-        for (let x = left; x < left + across; x += 1) sum += data[y * width + x]!
+        for (let x = left; x < left + across; x += 1) sum += lightest[y * columns + x]!
       }
-      most = Math.max(most, sum / (across * down * 255))
+      grey = Math.max(grey, sum / (across * down))
     }
   }
-  // Back from the ink to the grey that needs it.
-  const grey = (LIGHTEST - most * INK_GREY) / (1 - most)
   const share = Math.min(1, Math.max(0, (grey - PALE) / (255 - PALE)))
-  const between = (from: number, to: number) => Math.ceil(from + (to - from) * share)
-  return {
-    heading: between(LIGHT_HALO.heading, FULL_HALO.heading),
-    text: between(LIGHT_HALO.text, FULL_HALO.text),
-  }
+  const at = (part: keyof Halo) =>
+    Math.ceil(LIGHT_HALO[part] + (FULL_HALO[part] - LIGHT_HALO[part]) * share)
+  return { heading: at('heading'), accent: at('accent'), text: at('text') }
 }

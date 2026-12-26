@@ -1004,8 +1004,9 @@ long as the words are: a dark patch behind them, however soft, showed as a box
 and darkened the photo where nothing stood — do not bring it back (Mateusz).
 The halo is as strong as the photo needs too (`haloFor`): the full one looked
 artificial on Agata's. It goes by the lightest patch, as large as a few words,
-below the upper third of what the window shows (the focal point counts); up to a
-light grey 50% and 65% are enough.
+below the upper third of what the window shows (the focal point counts). The sky
+words have a stronger one of their own (`on-photo-accent`): on her photo they
+have 3.2:1 of the 3 they need, so there is no room to lighten it further.
 With the menu's own soft shadow (`on-hero`) all of it must hold on ANY
 photo, because Agata uploads it: on a plain white one the menu and the small
 text have at least 4.5:1, the heading 3:1 (large text). `contrast.test.ts` and

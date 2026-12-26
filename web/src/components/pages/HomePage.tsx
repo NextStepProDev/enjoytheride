@@ -88,6 +88,7 @@ export const homePage: PageDefinition = {
               ? ({
                   '--photo-ink': `url("${ink.picture}")`,
                   '--halo-heading': `${ink.halo.heading}%`,
+                  '--halo-accent': `${ink.halo.accent}%`,
                   '--halo-text': `${ink.halo.text}%`,
                   '--photo-focus': focalPosition(photo),
                 } as CSSProperties)
@@ -115,7 +116,9 @@ export const homePage: PageDefinition = {
                   {heading}
                   {heading && accent && ' '}
                   {/* `inline-block`: the coloured words stay on one line while they fit. */}
-                  {accent && <span className="inline-block text-accent-light">{accent}</span>}
+                  {accent && (
+                    <span className="on-photo-accent inline-block text-accent-light">{accent}</span>
+                  )}
                 </>
               ) : (
                 t.home.heading

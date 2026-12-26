@@ -347,9 +347,7 @@ body:has([data-under-header]) > [data-preview-banner] {
 
 /* The first screen's photo is darkened (`shade`) behind the menu only
    (`.hero-scrim`), in rem from the header, never in % of the screen. The heading
-   and the line under it carry a halo of their own instead (`on-photo-heading`,
-   `on-photo-text`): any patch laid behind them showed as a box on the photo
-   (Mateusz, 26.12.2026).
+   and the line under it stand on a gradient of their own (`.hero-ground`).
 
    HOW MUCH behind the menu, the photo says itself, place by place
    (`--photo-ink`, a tiny picture from `lib/heroInk.ts`): one ink for any photo
@@ -385,33 +383,34 @@ body:has([data-under-header]) > [data-preview-banner] {
     0 0 20px color-mix(in srgb, var(--color-shade) 60%, transparent),
     0 0 6px color-mix(in srgb, var(--color-shade) 35%, transparent);
 }
-/* The heading and the line under it stand on the bare photo: the ink is a halo
-   around the letters themselves, so it is as long as the words, in any window.
-   How strong, the photo says (`haloFor`, `lib/heroInk.ts`); here the full one. */
-@utility on-photo-text {
-  --halo: color-mix(in srgb, var(--color-shade) var(--halo-text, 80%), transparent);
-  text-shadow:
-    0 0 2px var(--halo),
-    0 0 4px var(--halo),
-    0 0 8px var(--halo),
-    0 0 14px var(--halo);
+/* Behind the heading, the line and the button: one gradient rising from the photo's
+   bottom, as wide as the screen, so it has no edge to be seen (26.12.2026; a patch
+   showed as a box, a halo around the letters looked artificial — Mateusz). It is
+   as tall as the text with the room above it (`--rise`, the text's top padding),
+   where it fades out. How strong, the photo says (`groundFor`, `lib/heroInk.ts`);
+   here the full one. */
+.hero-ground {
+  --rise: 6rem;
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  opacity: var(--photo-ground, 80%);
+  background: var(--color-shade);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 7%) calc(var(--rise) * 0.2),
+    rgb(0 0 0 / 25%) calc(var(--rise) * 0.42),
+    rgb(0 0 0 / 52%) calc(var(--rise) * 0.66),
+    rgb(0 0 0 / 76%) calc(var(--rise) * 0.88),
+    rgb(0 0 0 / 86%) calc(var(--rise) * 1.05),
+    #000
+  );
 }
-@utility on-photo-heading {
-  --halo: color-mix(in srgb, var(--color-shade) var(--halo-heading, 55%), transparent);
-  text-shadow:
-    0 0 0.04em var(--halo),
-    0 0 0.1em var(--halo),
-    0 0 0.2em var(--halo),
-    0 0 0.36em color-mix(in srgb, var(--color-shade) 22%, transparent);
-}
-/* Its sky words: darker than white, so they need more. */
-@utility on-photo-accent {
-  --halo: color-mix(in srgb, var(--color-shade) var(--halo-accent, 70%), transparent);
-  text-shadow:
-    0 0 0.04em var(--halo),
-    0 0 0.1em var(--halo),
-    0 0 0.2em var(--halo),
-    0 0 0.36em color-mix(in srgb, var(--color-shade) 35%, transparent);
+@media (width >= 40rem) {
+  .hero-ground {
+    --rise: 11rem;
+  }
 }
 
 /* The ink behind a text on a photo card ("Za nami"): from the first line's top

@@ -84,9 +84,7 @@ export const homePage: PageDefinition = {
             photo && ink
               ? ({
                   '--photo-ink': `url("${ink.picture}")`,
-                  '--halo-heading': `${ink.halo.heading}%`,
-                  '--halo-accent': `${ink.halo.accent}%`,
-                  '--halo-text': `${ink.halo.text}%`,
+                  '--photo-ground': `${ink.ground}%`,
                   '--photo-focus': focalPosition(photo),
                 } as CSSProperties)
               : undefined
@@ -94,30 +92,31 @@ export const homePage: PageDefinition = {
         >
           <div className="absolute inset-0 -z-10">
             <CoverImage media={photo} size="original" sizes="100vw" priority />
-            {/* Ink behind the menu; the text below has a halo around its letters. */}
+            {/* Ink behind the menu; `hero-ground` below rises behind the text. */}
             <div className="hero-scrim absolute inset-0" />
           </div>
-          <div className={`${WRAP} flex flex-col gap-5 pt-24 pb-6 sm:gap-6 sm:pt-44 sm:pb-14`}>
-            <h1 className="on-photo-heading max-w-4xl text-[min(40px,10vw)] leading-[1.02] sm:text-[64px] lg:text-[80px]">
-              {heading || accent ? (
-                <>
-                  {heading}
-                  {heading && accent && ' '}
-                  {/* `inline-block`: the coloured words stay on one line while they fit. */}
-                  {accent && (
-                    <span className="on-photo-accent inline-block text-accent-light">{accent}</span>
-                  )}
-                </>
-              ) : (
-                t.home.heading
-              )}
-            </h1>
-            <p className="on-photo-text max-w-2xl text-[17px] text-on-ink max-sm:leading-normal sm:text-xl">
-              {lead}
-            </p>
-            <Link href={localePath(lang, TRIPS[lang])} className="btn-sky self-start">
-              {t.home.cta} →
-            </Link>
+          <div className="relative">
+            {photo && <div className="hero-ground" />}
+            <div className={`${WRAP} flex flex-col gap-5 pt-24 pb-6 sm:gap-6 sm:pt-44 sm:pb-14`}>
+              <h1 className="max-w-4xl text-[min(40px,10vw)] leading-[1.02] sm:text-[64px] lg:text-[80px]">
+                {heading || accent ? (
+                  <>
+                    {heading}
+                    {heading && accent && ' '}
+                    {/* `inline-block`: the coloured words stay on one line while they fit. */}
+                    {accent && <span className="inline-block text-accent-light">{accent}</span>}
+                  </>
+                ) : (
+                  t.home.heading
+                )}
+              </h1>
+              <p className="max-w-2xl text-[17px] text-on-ink max-sm:leading-normal sm:text-xl">
+                {lead}
+              </p>
+              <Link href={localePath(lang, TRIPS[lang])} className="btn-sky self-start">
+                {t.home.cta} →
+              </Link>
+            </div>
           </div>
         </section>
 

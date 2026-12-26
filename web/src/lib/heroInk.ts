@@ -1,5 +1,5 @@
 /**
- * How much ink the first screen's photo needs behind text, place by place.
+ * How much ink the first screen's photo needs behind the menu, place by place.
  *
  * The text must read on ANY photo Agata uploads. One ink for all of them has to
  * be the one a white photo needs, and under it her roads, hills and woods
@@ -9,8 +9,9 @@
  * them stays lighter than a white photo does under the full ink.
  *
  * Pure: a small picture of the photo in, a smaller one of the ink out, in the
- * photo's own shape. Read and drawn in `lib/photoInk.ts`; WHERE the menu and the
- * text stand is in `globals.css` (`.hero-scrim`, `.hero-ink`).
+ * photo's own shape. Read and drawn in `lib/photoInk.ts`; WHERE the menu stands
+ * is in `globals.css` (`.hero-scrim`). The heading and its line have a halo
+ * around the letters instead (26.12.2026).
  */
 
 /** Row by row: the photo in RGB, three bytes a pixel; the ink's opacity, one byte a place. */

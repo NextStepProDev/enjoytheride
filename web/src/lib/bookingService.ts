@@ -96,6 +96,21 @@ export async function takenPlaces(
   return totalDocs
 }
 
+/** How many people wait for a place on the trip — `req` as above. */
+export async function waitingPeople(
+  payload: Payload,
+  tripId: number,
+  req?: Partial<PayloadRequest>,
+): Promise<number> {
+  const { totalDocs } = await payload.count({
+    collection: 'bookings',
+    where: { and: [{ trip: { equals: tripId } }, { status: { equals: 'waitlist' } }] },
+    req,
+    overrideAccess: true,
+  })
+  return totalDocs
+}
+
 /** Today's deposit, from "Ustawienia serwisu" — a booking keeps it with its amount. */
 export async function currentDepositPercent(
   payload: Payload,
@@ -209,6 +224,7 @@ export async function createBooking(payload: Payload, input: BookingInput): Prom
       trip.bookingStatus,
       trip.places,
       await takenPlaces(payload, trip.id, req),
+      await waitingPeople(payload, trip.id, req),
     )
 
     const { values } = input

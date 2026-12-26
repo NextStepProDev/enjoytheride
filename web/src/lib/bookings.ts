@@ -80,13 +80,18 @@ type TripBookingStatus = 'open' | 'last_places' | 'full'
  * own "Brak miejsc" also closes the trip (a group she fills by phone), and
  * "Ostatnie miejsca" stays hers to set — a number that suits one trip of
  * eight places says nothing about one of thirty.
+ *
+ * While somebody WAITS the trip stays full too (26.12.2026): a freed place is
+ * theirs to be offered first, and a stranger booking in that hour took it. It
+ * opens again when Agata has given the waiting people a place or a cancellation.
  */
 export function tripBookingStatus(
   manual: TripBookingStatus | null | undefined,
   places: number,
   taken: number,
+  waiting: number,
 ): TripBookingStatus {
-  if (placesLeft(places, taken) === 0) return 'full'
+  if (placesLeft(places, taken) === 0 || waiting > 0) return 'full'
   return manual ?? 'open'
 }
 
@@ -95,8 +100,9 @@ export function newBookingStatus(
   manual: TripBookingStatus | null | undefined,
   places: number,
   taken: number,
+  waiting: number,
 ): BookingStatus {
-  return tripBookingStatus(manual, places, taken) === 'full' ? 'waitlist' : 'new'
+  return tripBookingStatus(manual, places, taken, waiting) === 'full' ? 'waitlist' : 'new'
 }
 
 /**

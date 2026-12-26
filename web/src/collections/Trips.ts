@@ -278,7 +278,8 @@ export const Trips: CollectionConfig = {
             },
             {
               // Agata's label. "Brak miejsc" is also COUNTED from the bookings
-              // (`tripBookingStatus`): none left shows it whatever is set here.
+              // (`tripBookingStatus`): none left, or somebody waiting, shows it whatever is
+              // set here.
               // NOT `status`: its enum would be `enum_trips_status`, the name
               // Payload already gives the drafts' `_status` (17.12.2026, the
               // generated migration reused it — ALTER with DEFAULT 'open' fails).
@@ -292,7 +293,10 @@ export const Trips: CollectionConfig = {
                 { label: 'Ostatnie miejsca', value: 'last_places' },
                 { label: 'Brak miejsc', value: 'full' },
               ],
-              admin: { description: 'Etykieta na zdjęciu wyjazdu.' },
+              admin: {
+                description:
+                  'Etykieta na zdjęciu wyjazdu. Gdy miejsca się skończą albo ktoś czeka na liście rezerwowej, strona sama pokazuje „Brak miejsc”.',
+              },
             },
             {
               name: 'included',

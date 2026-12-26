@@ -41,8 +41,9 @@ export async function announceFreedPlace(
     // A trip already over has no place to give (rule 25: Polish days).
     if (Date.parse(trip.endDate) < startOfPolishDay(new Date()).getTime()) return
     const taken = await takenPlaces(payload, tripId, req)
-    // Agata's own "Brak miejsc" keeps the trip closed: nothing to announce.
-    if (tripBookingStatus(trip.bookingStatus, trip.places, taken) === 'full') return
+    // Agata's own "Brak miejsc" keeps the trip closed: nothing to announce. Those
+    // who wait close it for new bookings only — here they are the reason to write.
+    if (tripBookingStatus(trip.bookingStatus, trip.places, taken, 0) === 'full') return
     const { docs: waiting } = await payload.find({
       collection: 'bookings',
       where: { and: [{ trip: { equals: tripId } }, { status: { equals: 'waitlist' } }] },

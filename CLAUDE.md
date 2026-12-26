@@ -545,7 +545,10 @@ Carried over from `abcwspinania` (its rule number in brackets):
       (zgłoszony, zaliczka wpłacona, opłacony). None left = "Brak miejsc" on
       the site and new bookings go on the waiting list, whatever the panel's
       `bookingStatus` says; Agata's own "Brak miejsc" closes a trip too,
-      "Ostatnie miejsca" stays hers (`tripBookingStatus`). Lists are ISR, so
+      "Ostatnie miejsca" stays hers (`tripBookingStatus`). **While somebody waits, the trip
+      stays full** (26.12.2026, Mateusz): a freed place goes to the waiting list
+      first, so new bookings join its end until Agata gives everyone waiting a place
+      or a cancellation; her email and the "Zapisy" tab say so. Lists are ISR, so
       their label lags up to 5 minutes; the trip page and the form count live.
       When the places run out while somebody fills in the form, they are told and
       send again (`WAITLIST_FIELD`, a hidden field, 25.12.2026): before, the page

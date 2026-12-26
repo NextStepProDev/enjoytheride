@@ -346,7 +346,7 @@ export interface Trip {
    */
   minParticipants?: number | null;
   /**
-   * Etykieta na zdjęciu wyjazdu.
+   * Etykieta na zdjęciu wyjazdu. Gdy miejsca się skończą albo ktoś czeka na liście rezerwowej, strona sama pokazuje „Brak miejsc”.
    */
   bookingStatus: 'open' | 'last_places' | 'full';
   /**

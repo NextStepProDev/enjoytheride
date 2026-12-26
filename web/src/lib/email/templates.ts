@@ -426,6 +426,7 @@ export function placeFreedEmail(data: PlaceFreedData): Email {
       paragraphs: [
         'Na tym wyjeździe jest wolne miejsce, a na liście rezerwowej czekają osoby — w kolejności zapisu. Nikt nie jest przesuwany sam: wybierz, kogo wpisać, i zmień tej osobie status z „lista rezerwowa” na „zgłoszony”.',
         'Zmiana statusu nie wysyła uczestnikowi maila — daj tej osobie znać sama (telefon albo odpowiedź na jej mail).',
+        'Dopóki ktoś czeka, strona pokazuje „Brak miejsc”, a nowe osoby trafiają na koniec listy. Kto już nie chce jechać, temu ustaw status „rezygnacja” — gdy lista będzie pusta, zapisy na wolne miejsca otworzą się same.',
       ],
       details,
       action: { label: 'Otwórz wyjazd w panelu', href: data.panelUrl },

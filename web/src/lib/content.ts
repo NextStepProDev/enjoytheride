@@ -3,7 +3,7 @@ import config from '@payload-config'
 import { cache } from 'react'
 
 import type { Locale } from '@/i18n/config'
-import { takenPlaces } from '@/lib/bookingService'
+import { takenPlaces, waitingPeople } from '@/lib/bookingService'
 import { tripBookingStatus } from '@/lib/bookings'
 import { DEFAULT_DEPOSIT_PERCENT } from '@/lib/deposit'
 import { startOfPolishDay } from '@/lib/polishDay'
@@ -58,19 +58,23 @@ export function getSiteConfig(locale: Locale): Promise<SiteConfig> {
 }
 
 /**
- * The label each trip shows, with its places COUNTED: no place left is
- * "Brak miejsc" whatever the panel says (`tripBookingStatus`). One count per
- * trip — the offer is a handful of trips. The bookings themselves never reach
- * a page: only the number.
+ * The label each trip shows, with its places COUNTED: no place left, or
+ * somebody waiting for one, is "Brak miejsc" whatever the panel says
+ * (`tripBookingStatus`). Two counts per trip — the offer is a handful of
+ * trips. The bookings themselves never reach a page: only the label.
  */
 async function withCountedPlaces(
   payload: Awaited<ReturnType<typeof getPayload>>,
   trips: Trip[],
 ): Promise<Trip[]> {
-  const taken = await Promise.all(trips.map((trip) => takenPlaces(payload, trip.id)))
+  const counts = await Promise.all(
+    trips.map((trip) =>
+      Promise.all([takenPlaces(payload, trip.id), waitingPeople(payload, trip.id)]),
+    ),
+  )
   return trips.map((trip, index) => ({
     ...trip,
-    bookingStatus: tripBookingStatus(trip.bookingStatus, trip.places, taken[index]!),
+    bookingStatus: tripBookingStatus(trip.bookingStatus, trip.places, ...counts[index]!),
   }))
 }
 

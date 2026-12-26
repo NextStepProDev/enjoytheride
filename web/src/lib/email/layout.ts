@@ -58,7 +58,6 @@ export interface RenderedEmail {
 // The site's palette (`app/(frontend)/globals.css`): navy, ink, sky.
 export const ACCENT = '#063989'
 export const INK = '#0a1a2f'
-const SKY = '#0bc0f5'
 const SURFACE = '#e6f4fb'
 const MUTED = '#4a5b6c'
 const LINE = '#d3e2ec'
@@ -114,7 +113,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden">${escapeHt
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${SURFACE}">
 <tr><td align="center" style="padding:24px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid ${LINE};border-radius:8px">
-<tr><td style="padding:22px 28px;background:${SKY};border-radius:8px 8px 0 0"><img src="${escapeHtml(publicUrl() + EMAIL_LOGO.path)}" width="${EMAIL_LOGO.width}" height="${EMAIL_LOGO.height}" alt="${escapeHtml(BRAND)}" style="display:block;border:0;outline:none;font-weight:bold;font-size:20px;color:${INK}"></td></tr>
+<tr><td style="padding:28px 28px 0"><img src="${escapeHtml(publicUrl() + EMAIL_LOGO.path)}" width="${EMAIL_LOGO.width}" height="${EMAIL_LOGO.height}" alt="${escapeHtml(BRAND)}" style="display:block;border:0;outline:none;font-weight:bold;font-size:20px;color:${INK}"></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:${INK}">${escapeHtml(heading)}</h1>
 ${callout ? `<p style="margin:0 0 18px;padding:12px 14px;border:2px solid ${ACCENT};border-radius:6px;font-weight:bold">${multiline(callout)}</p>` : ''}

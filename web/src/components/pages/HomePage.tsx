@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 
@@ -6,7 +5,6 @@ import { CoverImage } from '@/components/CoverImage'
 import { HomeRoad } from '@/components/HomeRoad'
 import { TripCard } from '@/components/TripCard'
 import { localePath } from '@/i18n/config'
-import { LOGO } from '@/lib/brandAssets'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPageContent, getSiteConfig, getUpcomingTrips } from '@/lib/content'
 import { focalPosition, hasRichText, hasText } from '@/lib/pageContent'
@@ -41,8 +39,7 @@ const NEXT = 3
  * Down the page stands a mountain road (`HomeRoad`, 23.12.2026), which reads
  * from `data-road` what it goes around and where it ends.
  *
- * Under the photo lies the brand: navy with the white logo drawn large —
- * what shows until the photo is in, and a calm frame while it loads. The
+ * Under the photo lies plain navy: what shows until the photo is in. The
  * accent words are the logo's sky — with no underline: the subpages' hand-
  * drawn line stays theirs (decided 19.12.2026).
  *
@@ -96,15 +93,6 @@ export const homePage: PageDefinition = {
           }
         >
           <div className="absolute inset-0 -z-10">
-            <Image
-              src={LOGO.white.src}
-              width={LOGO.white.width}
-              height={LOGO.white.height}
-              alt=""
-              unoptimized
-              loading="eager"
-              className="absolute -top-[4%] -right-[12%] h-auto w-[min(95vw,1100px)] max-w-none rotate-[-6deg] opacity-[0.13]"
-            />
             <CoverImage media={photo} size="original" sizes="100vw" priority />
             {/* Ink behind the menu; the text below has a halo around its letters. */}
             <div className="hero-scrim absolute inset-0" />

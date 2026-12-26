@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="web/public/logo/logo-white.svg">
-  <img src="design/logo/derived/logo-navy-full.svg" alt="Enjoy the Ride — wyjazdy rowerowe" width="280">
-</picture>
+<img src="web/public/logo/original-color.svg" alt="Enjoy the Ride — wyjazdy rowerowe" width="280">
 
 <br><br>
 

@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
+import { FULL_HALO } from './heroInk'
+
 /**
  * The palette's contrast, read from the `@theme` block of `globals.css` —
  * the one place colours live. A new accent (or a new logo) changes that
@@ -78,7 +80,7 @@ test('contrast: sky is never a text colour on light — the reason it is decorat
  * one. Behind the menu lies ink (how much a photo gets: `heroInk.test.ts`; here
  * the full one); the heading and the line under it have a halo around their
  * letters. What a halo gives can only be measured from the pixels (`CLAUDE.md`,
- * "Design tokens"): on white, 26.12.2026, the sky words had 3.7:1 of the 3 they
+ * "Design tokens"): on white, 26.12.2026, the sky words had 3.5:1 of the 3 they
  * need and the line 4.9:1 of 4.5. Weaker than here = measure again.
  */
 test('contrast: the first screen’s text holds on a white photo', () => {
@@ -91,12 +93,14 @@ test('contrast: the first screen’s text holds on a white photo', () => {
   assert.ok(ratio >= 4.5, `the full ink: ${ratio.toFixed(2)}:1`)
 
   for (const [name, least] of [
-    ['on-photo-heading', 70],
-    ['on-photo-text', 80],
+    ['on-photo-heading', FULL_HALO.heading],
+    ['on-photo-text', FULL_HALO.text],
   ] as const) {
     const halo = new RegExp(`@utility ${name} \\{([^}]*)\\}`).exec(css)?.[1] ?? ''
-    const share = Number(/--halo: color-mix\([^)]*\) (\d+)%, transparent\)/.exec(halo)?.[1])
-    assert.ok(share >= least, `${name}: ${share}%`)
+    const share = Number(
+      /--halo: color-mix\(.*var\(--halo-\w+, (\d+)%\), transparent\)/.exec(halo)?.[1],
+    )
+    assert.ok(share === least, `${name}: ${share}%`)
     assert.ok(halo.match(/var\(--halo\)/g)!.length >= 3, `${name}: a layer is gone`)
   }
   assert.match(page, /<h1 className="on-photo-heading /)

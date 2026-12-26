@@ -11,7 +11,7 @@
  * Pure: a small picture of the photo in, a smaller one of the ink out, in the
  * photo's own shape. Read and drawn in `lib/photoInk.ts`; WHERE the menu stands
  * is in `globals.css` (`.hero-scrim`). The heading and its line have a halo
- * around the letters instead (26.12.2026).
+ * around the letters instead, as strong as `haloFor` says (26.12.2026).
  */
 
 /** Row by row: the photo in RGB, three bytes a pixel; the ink's opacity, one byte a place. */
@@ -72,4 +72,48 @@ export function inkFor({ width, height, data }: Raster): Raster {
   const most = around(needed, (near) => Math.max(...near))
   const ink = around(most, (near) => near.reduce((sum, one) => sum + one, 0) / near.length)
   return { width: columns, height: rows, data: Uint8Array.from(ink, (one) => Math.ceil(one * 255)) }
+}
+
+/** How strong the halo around the letters is, in %: `--halo-heading`, `--halo-text`. */
+export interface Halo {
+  heading: number
+  text: number
+}
+/** On a white photo, and the one in `globals.css` when no photo can be read. */
+export const FULL_HALO: Halo = { heading: 70, text: 80 }
+/** Up to `PALE`, a light grey, this much is enough (measured from the pixels, 26.12.2026). */
+export const LIGHT_HALO: Halo = { heading: 50, text: 65 }
+const PALE = 205
+
+/**
+ * The halo around the heading and the line under it (26.12.2026): the full one
+ * looked artificial on a photo that does not need it. A shadow is one for the
+ * whole text, so it goes by the lightest PATCH, as large as a few words, where
+ * the text can stand: below the upper third of what the window shows. That is the
+ * whole height of the photo on a phone and, in a window twice as wide as high, a
+ * band of it around the focal point (`focalY`, in %). A thin white line on a road
+ * is no patch.
+ */
+export function haloFor({ width, height, data }: Raster, focalY = 50): Halo {
+  const band = Math.min(1, width / height / 2)
+  const from = Math.min(1 / 3, (focalY / 100) * (1 - band) + band / 3)
+  const [across, down] = [Math.ceil(width / 3), Math.ceil(height / 8)]
+  let most = 0
+  for (let top = Math.floor(height * from); top <= height - down; top += 1) {
+    for (let left = 0; left <= width - across; left += 1) {
+      let sum = 0
+      for (let y = top; y < top + down; y += 1) {
+        for (let x = left; x < left + across; x += 1) sum += data[y * width + x]!
+      }
+      most = Math.max(most, sum / (across * down * 255))
+    }
+  }
+  // Back from the ink to the grey that needs it.
+  const grey = (LIGHTEST - most * INK_GREY) / (1 - most)
+  const share = Math.min(1, Math.max(0, (grey - PALE) / (255 - PALE)))
+  const between = (from: number, to: number) => Math.ceil(from + (to - from) * share)
+  return {
+    heading: between(LIGHT_HALO.heading, FULL_HALO.heading),
+    text: between(LIGHT_HALO.text, FULL_HALO.text),
+  }
 }

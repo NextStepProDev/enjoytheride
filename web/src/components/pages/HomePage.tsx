@@ -86,7 +86,9 @@ export const homePage: PageDefinition = {
           style={
             photo && ink
               ? ({
-                  '--photo-ink': `url("${ink}")`,
+                  '--photo-ink': `url("${ink.picture}")`,
+                  '--halo-heading': `${ink.halo.heading}%`,
+                  '--halo-text': `${ink.halo.text}%`,
                   '--photo-focus': focalPosition(photo),
                 } as CSSProperties)
               : undefined

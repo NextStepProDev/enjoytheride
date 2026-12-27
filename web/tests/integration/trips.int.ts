@@ -92,14 +92,15 @@ test('trips: the panel refuses a minimum above the places and a fractional price
     payload.update({ collection: 'trips', id: trip.id, data: { places: 0 }, overrideAccess: true }),
     /Liczba miejsc/,
   )
-  // The old amount, hidden since 0.38.0, must not stop a save nobody could explain.
-  const { deposit, price } = await payload.update({
-    collection: 'trips',
-    id: trip.id,
-    data: { deposit: 6000, price: 500 },
-    overrideAccess: true,
-  })
-  assert.deepEqual([deposit, price], [6000, 500])
+})
+
+// One percent for every trip since 0.38.0. The old amounts stay in the database until
+// the column goes, and the public API handed them out: a figure nobody asks for any more.
+test('trips: the old deposit amount is gone from the public API', async () => {
+  const trip = await makeTrip(true)
+  const { docs } = await (await http(`/api/trips?where[slug][equals]=${trip.slug}`)).json()
+  assert.equal(docs[0]?.price, 4990)
+  assert.ok(!('deposit' in docs[0]))
 })
 
 test('trips: the sitemap lists a trip only in the languages it is translated into', async () => {

@@ -94,8 +94,8 @@ test('trips: the panel refuses a minimum above the places and a fractional price
   )
 })
 
-// One percent for every trip since 0.38.0. The old amounts stay in the database until
-// the column goes, and the public API handed them out: a figure nobody asks for any more.
+// One percent for every trip since 0.38.0: the amount each trip once had is gone, and
+// the public API must not hand out a second figure beside the percent.
 test('trips: the old deposit amount is gone from the public API', async () => {
   const trip = await makeTrip(true)
   const { docs } = await (await http(`/api/trips?where[slug][equals]=${trip.slug}`)).json()

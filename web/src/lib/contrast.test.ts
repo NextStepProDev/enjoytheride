@@ -77,19 +77,12 @@ test('contrast: sky is never a text colour on light — the reason it is decorat
 
 /**
  * The first screen's photo is Agata's, so its text must read even on a white
- * one. Behind the menu lies ink (how much a photo gets: `heroInk.test.ts`; here
- * the full one); behind the heading, the line and the button a gradient rises from
- * the bottom. On a real photo measure from the pixels (`CLAUDE.md`, "Design tokens").
+ * one: behind the heading, the line and the button a gradient rises from the
+ * bottom (how strong: `heroInk.test.ts`). On a real photo measure from the pixels
+ * (`CLAUDE.md`, "Design tokens").
  */
 test('contrast: the first screen’s text holds on a white photo', () => {
   const page = readFileSync(join(process.cwd(), 'src/components/pages/HomePage.tsx'), 'utf8')
-  const full = Number(/--full: color-mix\([^)]*\) (\d+)%, transparent\)/.exec(css)?.[1]) / 100
-  const channel = (at: number) =>
-    Math.round(255 - (255 - parseInt(color('shade').slice(at, at + 2), 16)) * full)
-  const behind = `#${[1, 3, 5].map((at) => channel(at).toString(16).padStart(2, '0')).join('')}`
-  const ratio = contrast(color('on-ink'), behind)
-  assert.ok(ratio >= 4.5, `the full ink: ${ratio.toFixed(2)}:1`)
-
   const ground = /\.hero-ground \{([^}]*)\}/.exec(css)?.[1] ?? ''
   assert.match(ground, new RegExp(`opacity: var\\(--photo-ground, ${FULL_GROUND}%\\)`))
   assert.match(ground, /background: var\(--color-shade\)/)

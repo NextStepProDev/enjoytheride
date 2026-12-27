@@ -26,8 +26,7 @@ function isCurrent(pathname: string, href: string): boolean {
  */
 function BookButton({ pathname, label }: { pathname: string; label: string }) {
   const { list, trip } = bookingTargets(pathname)
-  const look =
-    'btn min-h-11 px-[min(1rem,4vw)] text-[15px] whitespace-nowrap sm:px-6 sm:text-base on-photo:bg-sky on-photo:text-ink on-photo:hover:bg-white on-photo:text-shadow-none'
+  const look = 'btn min-h-11 px-[min(1rem,4vw)] text-[15px] whitespace-nowrap sm:px-6 sm:text-base'
   if (!list) return null
   return (
     <>
@@ -99,7 +98,7 @@ export function HeaderNav({
               <Link
                 href={link.href}
                 aria-current={link.current ? 'page' : undefined}
-                className="inline-flex min-h-11 items-center px-2.5 text-base font-medium whitespace-nowrap xl:px-3.5 xl:text-[17px] hover:text-accent-dark aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)] on-photo:hover:text-accent-light"
+                className="inline-flex min-h-11 items-center px-2.5 text-base font-medium whitespace-nowrap xl:px-3.5 xl:text-[17px] hover:text-accent-dark aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)]"
               >
                 {link.label}
               </Link>
@@ -138,7 +137,7 @@ export function HeaderNav({
         id={panelId}
         aria-label={label}
         hidden={!open}
-        className="absolute inset-x-0 top-full border-b border-line bg-bg px-5 pt-2 pb-7 sm:px-8 nav:hidden"
+        className="absolute inset-x-0 top-full border-b border-line bg-white px-5 pt-2 pb-7 sm:px-8 nav:hidden"
       >
         <ul>
           {items.map((link) => (

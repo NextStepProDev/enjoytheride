@@ -92,12 +92,12 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
         <div className="flex items-center gap-5 lg:flex-col lg:items-start lg:gap-3">
           <Link href={localePath(lang)} className="block w-fit shrink-0">
             <Image
-              src={LOGO.white.src}
-              width={LOGO.white.width}
-              height={LOGO.white.height}
+              src={LOGO.src}
+              width={LOGO.width}
+              height={LOGO.height}
               alt={BRAND}
               unoptimized
-              className="h-auto w-32 lg:w-40"
+              className="h-auto w-40 lg:w-[190px]"
             />
           </Link>
           <p className="max-w-[20ch] text-[15px] text-on-ink-muted">{t.footer.tagline}</p>

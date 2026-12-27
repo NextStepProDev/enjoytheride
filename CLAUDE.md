@@ -37,15 +37,15 @@ colours of **Agata's logo** (sky and navy — "Design tokens" below); headings i
 Grotesque on 18.12.2026, after the reference sites the owner picked), text in
 Inter, small labels in JetBrains Mono. Done in code: tokens
 (`app/(frontend)/globals.css`), header with the phone menu, footer, trip card,
-list and page, home page (18.12.2026; its photo lies under the header since
-23.12.2026; below the trips, glimpses of "Dlaczego z nami?", "O nas" and the
+list and page, home page (18.12.2026; its photo begins under
+the white header; below the trips, glimpses of "Dlaczego z nami?", "O nas" and the
 gallery — her order, 25.12.2026 — and a trust strip —
 `components/pages/HomeSections.tsx`, each left out when its page is empty; a
 mountain road stands between them, 23.12.2026; the strip waits for the
 register number or a published guarantee, `lib/trustStrip.ts`), the two
 turned photos on "O nas" (18.12.2026). Still a
 placeholder: the other content pages' own layouts. The logo (18.12.2026) is
-in the header, the dark footer, the home page's first screen, emails, the
+in the header, the dark footer, emails, the
 panel, the contract PDF, the favicons and the link preview.
 
 The project was drawn from a prompt that did not know the code: where it
@@ -457,8 +457,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
     No justified text — the editor has no alignment tool, and its headings
     start at H2 (`payload.config.ts`), so a text never adds a second `<h1>`.
     Styling of rich text: `.rich-text` in `globals.css`. (32)
-27. **The OG image is a plain file** (`public/logo/original-link.png`, the logo
-    whole on white, set in `[lang]/layout.tsx` — 26.12.2026); a per-page image (a
+27. **The OG image is a plain file** (`public/logo/gradient-link.png`, the logo
+    whole on white, set in `[lang]/layout.tsx` — 27.12.2026); a per-page image (a
     trip's photo) would go through an ordinary route
     `app/(frontend)/og/route.tsx`, never the `opengraph-image.tsx`
     convention — that one lost `og:image` on some subpages. A page that sets
@@ -901,18 +901,19 @@ Carried over from `abcwspinania` (its rule number in brackets):
 
 ## Design tokens
 
-**Agata's logo** (18.12.2026): sky `#0BC0F5`, navy `#063989`, white. **It is not
-ours to change** (26.12.2026, Mateusz): the site serves HER files byte for byte —
-`web/public/logo/original-*`, copies of `design/logo/`, listed in
-`lib/brandAssets.ts` and compared by `brandAssets.test.ts`. The sky ground and its
-margin are part of the logo: the code used to draw a ground of its own around the
-bare letters, wider than hers, and a recoloured navy logo stood on the contract. No
-padding, crop, corners or colour of ours: the header, the panel's login and the
-contract take the file with the ground, the footer and photos the white one.
-Emails and the link preview too: her PNG with the ground on plain white, never on a
-sky field of ours (the preview, `original-link.png`, is 1200 × 630, the logo whole and
-only made smaller, or Facebook would cut it). No faded or turned logo as a decoration.
-A new drawing = new file names (rule 29: a week's cache).
+**Agata's logo** (her new one, 27.12.2026): "ENJOY THE RIDE!" in a gradient from navy
+to sky on white, with no tagline. **One and the same everywhere**, her wish: the
+header, the dark footer (there on its white ground), the panel, the contract, emails,
+the link preview. White letters only where she has compared both and chosen them.
+**It is not ours to change** (26.12.2026, Mateusz): the site serves HER files byte for
+byte — `web/public/logo/gradient*`, copies of `design/logo/`, listed in
+`lib/brandAssets.ts` and compared by `brandAssets.test.ts`. No padding, crop, corners
+or colour of ours; no faded or turned logo as a decoration. The link preview
+(`gradient-link.png`, 1200 × 630) holds it whole on white, only made smaller, or
+Facebook would cut it. A new drawing = new file names (rule 29: a week's cache);
+`email.png` and `original-color.png` stay for the emails already sent.
+The site's sky `#0BC0F5` and navy `#063989` are the first logo's; the new one's blues
+(`#00AEEF`, `#2D388A`) are close, not the same, and the palette was left as it is.
 
 The palette in ONE place, `@theme` in `app/(frontend)/globals.css`:
 **navy = `accent`, the colour of action** (buttons, links, focus — white on
@@ -941,7 +942,7 @@ the node object — `lib/richTextConverters.ts`, rendered through Payload in
 its test). Ids drop the number, so adding a section does not break the
 links below it.
 
-Signature touches: a dark footer (`ink`, the white logo, sky only as
+Signature touches: a dark footer (`ink`, sky only as
 accents) that the page meets with rounded corners — after b-bike and
 Boneshakers, the sites Agata likes; a sky footer under a hand-drawn wave
 was tried and read as twee (18.12.2026); the home page's first screen on plain
@@ -960,13 +961,11 @@ seeded with its text (`lib/handStroke.ts`). `HandLine` draws it in the
 measured pixels after hydration, so the passes stay that close at any
 width.
 
-**The header** (Agata's remarks, 25.12.2026; `SiteHeader`, `HeaderNav`): her logo
-file, TAGLINE, sky ground and all, the whole height of the bar;
-on the home page's photo her white one, no ground. Our navy version without
-the tagline is gone — do not recolour her logo. The bar's height is one
-variable, `--header-height` (`globals.css`; 104 px, on a phone 88 or what its
-width allows — with a visitor's larger font the bar overflowed): the tagline
-must be read, and the photo's start and its ink follow it. The menu stands in
+**The header** (Agata's remarks, 25–27.12.2026; `SiteHeader`, `HeaderNav`): a white
+bar on every page, the home page too, with her logo on four fifths of its height. The
+bar's height is one variable, `--header-height` (`globals.css`; 104 px, on a phone 88
+or what its width allows — with a visitor's larger font the bar overflowed), and the
+home page's first screen fills the rest of the window. The menu stands in
 the middle whatever is beside it (a grid) and folds below `nav` (68rem),
 measured with both icons in both languages.
 - **"Zapisz się"** is in the bar at every width. It leads to "Wyjazdy", and on a
@@ -983,41 +982,31 @@ measured with both icons in both languages.
   phone in the open menu; an empty field in "Ustawienia serwisu" = no icon.
 - Covered by `tests/integration/header.int.ts` and `lib/seo.test.ts`.
 
-**The home page's first screen lies UNDER the header** (23.12.2026; every
-other page keeps the light bar): the photo starts at the window's top edge,
-the menu stands on it in white and leaves with the page — nothing sticks,
-nothing shrinks on scroll (a photo that shrank was tried and dropped). The
-screen says so itself, `data-under-header` on its section, and two variants
-in `globals.css` do the rest without a script: `under-header:` is the layout
-(the header's negative margin = its own height, in rem like the header — in
-px a visitor's larger font left a light strip above the photo), `on-photo:`
-the colours, off while the phone menu is open. In the panel's preview the
-banner moves above the header. On a phone all of it fits what Safari leaves
-visible (24.12.2026, some 550–760 px) — measure again at 375×553, 393×659 and
-440×763 before adding anything there. On the photo stand the heading, one line
-and ONE button (25.12.2026): the next dates and "Dlaczego z nami?" repeated the
-cards right below and the menu — Agata's remark, do not bring them back. The
-ink is `shade`, a neutral grey: with the navy `ink` the whole photo turned blue
-(hers too). It is laid over the photo behind the menu only (`.hero-scrim`), in
-rem from the header, never in % of the screen. HOW MUCH, the photo says itself,
-place by place (24.12.2026, `lib/heroInk.ts`, `lib/photoInk.ts` — a tiny picture
-in the page's HTML, `--photo-ink`): one ink for any photo had to be the one a
-white photo needs, and under it Agata's looked like dusk. No photo, or one that
-cannot be read, gets that full ink. **Behind the heading, the line and the button ONE
+**The home page's first screen begins under the white header** (27.12.2026) and fills
+the rest of the window. From 23.12.2026 the photo lay under the menu, with ink
+behind it: a logo in a gradient cannot stand on a photo. Nothing sticks,
+nothing shrinks on scroll (a photo that shrank was tried and dropped). On a phone all
+of it fits what Safari leaves visible (some 550–760 px) — measure again at 320×568,
+375×553, 393×659 and 440×763 before adding anything there. On the photo stand the
+heading, one line and ONE button (25.12.2026): the next dates and "Dlaczego z nami?"
+repeated the cards right below and the menu — Agata's remark, do not bring them back.
+The ink is `shade`, a neutral grey: with the navy `ink` the whole photo turned blue.
+**Behind the heading, the line and the button ONE
 gradient rises from the photo's bottom** (`.hero-ground`, 26.12.2026), as wide as the
 screen, so no edge shows, and faded out above the heading. Do not bring back a dark
 patch behind the words (it showed as a box) or a halo around the letters (it looked
-artificial) — Mateusz. How strong, the photo says too (`groundFor`): by the lightest
+artificial) — Mateusz. How strong, the photo says (`groundFor`, `lib/heroInk.ts`, read
+by `lib/photoGround.ts`): by the lightest
 patch, as large as a few words, below the upper third of what the window shows (the
 focal point counts), never under 64%: there the small text has its 4.5:1 even on the
-white line of Agata's road. The sky words, where they cross that line or the pale
+white line of Agata's road. No photo that can be read = the full one, 80%. The sky
+words, where they cross that line or the pale
 verge, have only some 2:1 there (their other letters more than 3): 3:1 everywhere
 would take 74% and make the photo dusk — a choice, not an oversight.
-With the menu's own soft shadow (`on-hero`) all of it must hold on ANY
-photo, because Agata uploads it: on a plain white one the menu and the small
-text have at least 4.5:1, the heading 3:1 (large text). `contrast.test.ts` and
-`heroInk.test.ts` guard the ink; the whole was measured from the pixels, because a test cannot
-see a photo — so after a change to the scrim, the header or the text's place
+It must hold on ANY photo, because Agata uploads it: on a plain white one the small
+text has at least 4.5:1, the heading 3:1 (large text). `contrast.test.ts` and
+`heroInk.test.ts` guard the gradient; the whole was measured from the pixels, because a
+test cannot see a photo — so after a change to the gradient or the text's place
 measure again, on a white photo, in low and tall windows from 360 to 2560 px,
 with a one-word heading and a three-line one. The focus ring is white there
 (`--focus`).

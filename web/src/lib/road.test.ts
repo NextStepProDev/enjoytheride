@@ -181,7 +181,7 @@ test('road: every section of the home page says that the road goes around it', (
     // With the frame inside it: a dark band is one mark, the text in it another.
     (file) => source(file).match(/<section[^>]*>(\s*<div[^>]*>)?/g) ?? [],
   )
-  const below = sections.filter((tag) => !tag.includes('data-under-header'))
+  const below = sections.filter((tag) => !tag.includes('100svh'))
   assert.equal(sections.length - below.length, 1, 'the first screen')
   assert.ok(below.length >= 5, `only ${below.length} sections found`)
   for (const tag of below) assert.match(tag, /data-road="(past|finish)"/, tag)

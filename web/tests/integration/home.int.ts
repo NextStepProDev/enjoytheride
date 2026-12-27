@@ -98,16 +98,11 @@ test('home: with nothing written in a language the site name stands in', async (
   assert.ok(html.includes('Cycling camps and trips across Europe.'), 'no fallback line')
 })
 
-test('home: the first screen lies under the header, every other page keeps the bar', async () => {
-  const mark = /<section[^>]*data-under-header=""/
+// Agata, 27.12.2026: the logo in its gradient on a white bar, on the home page too.
+test('home: the photo begins under the white bar and fills the rest of the window', async () => {
   const home = await previewHtml('pl')
-  assert.match(home, mark, 'the photo no longer starts at the top of the window')
-  // The preview's banner is lifted above the header by this mark (globals.css).
-  assert.match(home, /<div[^>]*data-preview-banner=""/, 'the banner would lie under the menu')
-  for (const path of ['/wyjazdy', '/en/trips', '/faq', '/kontakt']) {
-    const html = await (await http(path)).text()
-    assert.ok(!mark.test(html), `${path}: its heading would lie under the menu`)
-  }
+  assert.match(home, /<header class="[^"]*\bbg-white\b/)
+  assert.match(home, /<section[^>]*min-h-\[calc\(100svh-var\(--header-height\)-1px\)\]/)
 })
 
 test('home: the coming trips below the photo are the published ones only', async () => {
@@ -135,7 +130,7 @@ test('home: one action on the photo, no dates; the reasons come before the peopl
     endDate: new Date(Date.now() + 8 * DAY).toISOString(),
   })
   const html = await previewHtml('pl')
-  const first = html.slice(html.indexOf('data-under-header'), html.indexOf('</section>'))
+  const first = html.slice(html.indexOf('data-road="dark"'), html.indexOf('</section>'))
   assert.deepEqual(
     [...first.matchAll(/<a [^>]*href="([^"]*)"/g)].map((match) => match[1]),
     ['/wyjazdy'],
@@ -157,21 +152,19 @@ test('brand: every page has the logo, the favicon and the link preview — subpa
     const head = html.slice(0, html.indexOf('</head>'))
     assert.match(
       head,
-      /<meta property="og:image" content="https?:\/\/[^"]+\/logo\/original-link\.png"/,
+      /<meta property="og:image" content="https?:\/\/[^"]+\/logo\/gradient-link\.png"/,
       path,
     )
     assert.match(head, /<link rel="icon" href="\/icon\.png[^"]*"/, path)
     assert.match(head, /<link rel="apple-touch-icon" href="\/apple-icon\.png[^"]*"/, path)
     assert.match(head, /<meta name="theme-color" content="#0bc0f5"/, path)
-    // The logo as drawn in the header; the white one on photos and the footer.
-    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/original-color\.svg"/, path)
-    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/original-white\.svg"/, path)
+    assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/gradient\.svg"/, path)
   }
-  const logo = await http('/logo/original-color.svg')
+  const logo = await http('/logo/gradient.svg')
   assert.equal(logo.status, 200)
   assert.match(logo.headers.get('content-type') ?? '', /image\/svg\+xml/)
   const manifest = await (await http('/manifest.webmanifest')).json()
-  assert.equal(manifest.icons[0].src, '/logo/icon-196.png')
+  assert.equal(manifest.icons[0].src, '/logo/gradient-icon-196.png')
   assert.equal((await http(manifest.icons[0].src)).status, 200)
 })
 

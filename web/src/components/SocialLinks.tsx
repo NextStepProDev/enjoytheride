@@ -84,7 +84,7 @@ export async function SocialIcons({ lang, className }: { lang: Locale; className
             rel="noopener"
             aria-label={`${name} (${t.nav.newTab})`}
             title={name}
-            className="flex h-11 w-10 items-center justify-center text-muted hover:text-accent-dark on-photo:text-white on-photo:hover:text-accent-light"
+            className="flex h-11 w-10 items-center justify-center text-muted hover:text-accent-dark"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
               <path fill="currentColor" d={GLYPH[name]} />

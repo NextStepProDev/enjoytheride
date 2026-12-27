@@ -71,13 +71,10 @@ test('header: one "Zapisz się" at a time — the trip page’s mark picks it, w
   }
 })
 
-test('header: the logo as drawn on light pages, the white one on the photo', async () => {
-  // In the header itself: the footer has the white one too.
-  const { header } = await page('/kontakt')
-  const logo = (file: string) =>
-    new RegExp(`<img alt="Enjoy the Ride"[^>]*class="([^"]*)"[^>]*src="/logo/${file}"`).exec(header)
-  assert.ok(logo('original-color.svg')?.[1]?.split(' ').includes('on-photo:hidden'))
-  assert.ok(logo('original-white.svg')?.[1]?.split(' ').includes('not-on-photo:hidden'))
+test('header: one logo, the same as in the footer', async () => {
+  const { html } = await page('/kontakt')
+  const logos = [...html.matchAll(/<img alt="Enjoy the Ride"[^>]*src="([^"]*)"/g)].map((l) => l[1])
+  assert.deepEqual(logos, ['/logo/gradient.svg', '/logo/gradient.svg'])
 })
 
 test('header: the flag of the other language, named for screen readers', async () => {

@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: { params: LangParams }): Prom
     metadataBase: new URL(SITE_URL),
     title: { default: t.meta.title, template: `%s | ${BRAND}` },
     description: t.meta.description,
-    // The logo on sky for every shared link; a page with its own photo (a
+    // The logo on white for every shared link; a page with its own photo (a
     // trip) may set its own later. A plain file, not `opengraph-image.tsx`
     // (rule 27: that convention lost `og:image` on some subpages).
     openGraph: {
@@ -72,7 +72,7 @@ export async function generateMetadata({ params }: { params: LangParams }): Prom
   }
 }
 
-/** The browser's bar on phones in the logo's sky. */
+/** The browser's bar on phones in the site's sky. */
 export const viewport: Viewport = { themeColor: '#0bc0f5' }
 
 export default async function RootLayout({

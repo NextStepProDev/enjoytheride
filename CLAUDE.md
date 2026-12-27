@@ -893,12 +893,9 @@ Carried over from `abcwspinania` (its rule number in brackets):
       percent does not give (corrected by hand, or from before) is shown alone.
     - The percent is in `offerKey`: changed while a form was open, it is shown
       first, nothing booked.
-    - ⚠️ **The old amount on a trip left the code in 0.41.1; its columns are still in
-      the database** (`trips.deposit`, `_trips_v.version_deposit`), because the versions
-      before read them and a rollback must work. Drop them in a release AFTER 0.41.1 is
-      live: the next `migrate:create` writes that drop by itself, whatever it was
-      made for. If 0.41.1 is not live yet, take the drop out and write it by hand later:
-      the snapshot saved with that migration will not ask for it again.
+    - The old amount on each trip is gone: from the code in 0.41.1, its two columns in
+      0.41.2 (27.12.2026). ⚠️ A rollback from there goes to 0.41.1 at the furthest: the
+      versions before read the columns, and every page with trips would come up empty.
     - Covered by `lib/deposit.test.ts` and `bookings.int.ts` ("deposit: …").
 
 ## Design tokens

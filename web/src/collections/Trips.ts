@@ -234,15 +234,6 @@ export const Trips: CollectionConfig = {
               },
             },
             {
-              // UNUSED since 0.38.0: one percent for every trip replaced it
-              // (`lib/deposit.ts`). Hidden, with its column kept, so that the version
-              // before still works after a rollback; drop both in a later release.
-              // No check either: a hidden field's error would block the save unseen.
-              name: 'deposit',
-              type: 'number',
-              admin: { hidden: true },
-            },
-            {
               type: 'row',
               fields: [
                 {

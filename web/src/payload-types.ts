@@ -336,7 +336,6 @@ export interface Trip {
    * Cena za osobę, pełne złote. Zaliczkę ustawiasz raz dla wszystkich wyjazdów w „Ustawieniach serwisu”.
    */
   price: number;
-  deposit?: number | null;
   /**
    * Ile osób może pojechać łącznie. Nie pokazuje się na stronie; po jej zapełnieniu zapisy idą na listę rezerwową.
    */
@@ -993,7 +992,6 @@ export interface TripsSelect<T extends boolean = true> {
   kind?: T;
   description?: T;
   price?: T;
-  deposit?: T;
   places?: T;
   minParticipants?: T;
   bookingStatus?: T;

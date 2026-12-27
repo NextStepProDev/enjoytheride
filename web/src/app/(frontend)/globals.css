@@ -1,15 +1,7 @@
 @import 'tailwindcss';
 
-/* The home page's first screen lies UNDER the header: the photo starts at the
-   window's top edge and the menu stands on it in white, with no bar of its
-   own. The screen says so itself (`data-under-header`), so no script is
-   needed and every other page keeps the light bar. `under-header` is the
-   layout, `on-photo` the colours: with the phone menu open the header is the
-   light bar again, but the page must not jump. */
-@custom-variant under-header (body:has([data-under-header]) &);
 /* The footer's rounded edge under a page that ends on a pale band. */
 @custom-variant under-band (body:has([data-band-end]) &);
-@custom-variant on-photo (body:has([data-under-header]):not(:has(header [aria-expanded='true'])) &);
 
 /* The page of a trip one can book now: the header's "Zapisz się" leads to its
    form instead of the list of trips (`components/HeaderNav.tsx`). */
@@ -69,10 +61,10 @@
   --breakpoint-nav: 68rem;
 }
 
-/* The header's height: tall enough for the logo's tagline to be read. The home
-   page's photo starts under it and darkens behind it (`.hero-scrim`). On a phone
-   never more than its width allows: with a visitor's larger font the logo, the
-   button and the menu pushed the page sideways. */
+/* The header's height: the logo takes four fifths of it, and the home page's
+   first screen fills the rest of the window. On a phone never more than its width
+   allows: with a visitor's larger font the logo, the button and the menu pushed the
+   page sideways. */
 :root {
   --header-height: min(5.5rem, 24.5vw);
 }
@@ -335,49 +327,7 @@
   }
 }
 
-/* In the panel's preview the banner stands above the header: between the two
-   it would lie under the white menu. */
-body:has([data-under-header]):has(> [data-preview-banner]) {
-  display: flex;
-  flex-direction: column;
-}
-body:has([data-under-header]) > [data-preview-banner] {
-  order: -1;
-}
-
-/* The first screen's photo is darkened (`shade`) behind the menu only
-   (`.hero-scrim`), in rem from the header, never in % of the screen. The heading
-   and the line under it stand on a gradient of their own (`.hero-ground`).
-
-   HOW MUCH behind the menu, the photo says itself, place by place
-   (`--photo-ink`, a tiny picture from `lib/heroInk.ts`): one ink for any photo
-   had to be the one a white photo needs, and hers looked like dusk (24.12.2026).
-   With no photo, or one that cannot be read, it is that full ink.
-
-   It holds on ANY photo Agata uploads: on a plain white one the menu and the
-   small text have at least 4.5:1, the heading 3:1 (large text) — measured from
-   the pixels; `contrast.test.ts` and `heroInk.test.ts` guard the numbers. */
-.hero-scrim {
-  --full: color-mix(in srgb, var(--color-shade) 68%, transparent);
-  background: var(--photo-ink, linear-gradient(var(--full), var(--full)))
-    var(--photo-focus, center) / cover no-repeat;
-  mask-image: linear-gradient(
-    to bottom,
-    #000 calc(var(--header-height) - 0.75rem),
-    transparent calc(var(--header-height) + 3rem)
-  );
-}
-@media (width >= 40rem) {
-  .hero-scrim {
-    mask-image: linear-gradient(
-      to bottom,
-      #000 calc(var(--header-height) - 0.75rem),
-      rgb(0 0 0 / 35%) calc(var(--header-height) + 3rem),
-      transparent calc(var(--header-height) + 7rem)
-    );
-  }
-}
-/* Letters that already stand on ink: the menu, a finished trip's name. */
+/* Letters that already stand on ink: a finished trip's name. */
 @utility on-hero {
   text-shadow:
     0 0 20px color-mix(in srgb, var(--color-shade) 60%, transparent),

@@ -3,16 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import {
-  AT_HEADING,
-  FULL_GROUND,
-  groundFor,
-  INK,
-  inkFor,
-  LIGHT_GROUND,
-  PLACE,
-  type Raster,
-} from './heroInk'
+import { AT_HEADING, FULL_GROUND, groundFor, INK, LIGHT_GROUND, type Raster } from './heroInk'
 
 const css = readFileSync(join(process.cwd(), 'src/app/(frontend)/globals.css'), 'utf8')
 type Colour = [number, number, number]
@@ -28,14 +19,6 @@ const luminance = (colour: Colour) => {
   }) as Colour
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
-/** The first screen's small text on a colour of the photo, with the ink over it. */
-const reads = (photo: Colour, ink: number) => {
-  const behind = photo.map(
-    (value, i) => value * (1 - ink) + [INK.r, INK.g, INK.b][i]! * ink,
-  ) as Colour
-  return (luminance(token('on-ink')) + 0.05) / (luminance(behind) + 0.05)
-}
-
 const picture = (width: number, height: number, at: (x: number, y: number) => Colour): Raster => ({
   width,
   height,
@@ -44,55 +27,11 @@ const picture = (width: number, height: number, at: (x: number, y: number) => Co
   ),
 })
 const plain = (grey: number) => picture(40, 40, () => [grey, grey, grey])
-const shares = (photo: Raster) => Array.from(inkFor(photo).data, (byte) => byte / 255)
 
 // Agata, 25.12.2026: with the site's navy `ink` her photo turned blue.
 test('ink: it is `shade`, with no hue of its own', () => {
   assert.deepEqual([INK.r, INK.g, INK.b], token('shade'))
   assert.ok(INK.r === INK.g && INK.g === INK.b)
-})
-
-test('ink: a white photo gets the most, a dark one hardly any', () => {
-  const [white, road, wood] = [255, 125, 60].map((grey) => Math.max(...shares(plain(grey))))
-  assert.ok(white! > 0.6 && white! < 0.72, `white: ${white}`)
-  assert.ok(road! < 0.3 && road! >= wood!, `a road: ${road}`)
-  assert.ok(wood! > 0.05 && wood! < 0.15, `a wood: ${wood}`)
-})
-
-test('ink: text reads in every place of any photo', () => {
-  // A small generator, so a failure repeats itself.
-  let seed = 11
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const any = (): Colour => [random() * 255, random() * 255, random() * 255]
-  const photos = [
-    picture(90, 60, any), // noise: a bright pixel beside a dark one
-    picture(90, 61, (x) => (x % 23 ? [30, 40, 30] : [255, 255, 255])), // thin white lines
-    picture(61, 90, (x, y) => [x * 4, y * 2.8, 255 - x * 4]), // clear colours
-    picture(90, 60, (x, y) => (((x >> 3) + (y >> 3)) % 2 ? [250, 250, 240] : [10, 10, 10])),
-    picture(3, 2, () => [255, 220, 0]), // smaller than one place
-  ]
-  for (const [which, photo] of photos.entries()) {
-    const ink = inkFor(photo)
-    assert.equal(ink.data.length, ink.width * ink.height)
-    for (let y = 0; y < photo.height; y += 1) {
-      for (let x = 0; x < photo.width; x += 1) {
-        const at = (y * photo.width + x) * 3
-        const colour = Array.from(photo.data.slice(at, at + 3)) as Colour
-        const place = Math.floor(y / PLACE) * ink.width + Math.floor(x / PLACE)
-        const ratio = reads(colour, ink.data[place]! / 255)
-        assert.ok(ratio >= 4.5, `photo ${which}, ${x}×${y}, ${colour}: ${ratio.toFixed(2)}:1`)
-      }
-    }
-  }
-})
-
-test('ink: a bright sky does not darken the wood under it', () => {
-  // One ink for the whole photo did, and made it look like dusk.
-  const photo = picture(120, 120, (_, y) => (y < 60 ? [225, 235, 245] : [60, 70, 50]))
-  const { width, height, data } = inkFor(photo)
-  const row = (at: number) => data[at * width + Math.floor(width / 2)]! / 255
-  assert.ok(row(2) > 0.55, `the sky: ${row(2)}`)
-  assert.ok(row(height - 3) < 0.25, `the wood: ${row(height - 3)}`)
 })
 
 test('ground: as light as the photo lets it be, the full one on white', () => {

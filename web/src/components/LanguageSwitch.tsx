@@ -27,7 +27,7 @@ export function LanguageSwitch({ target, label }: { target: Locale; label: strin
       lang={target}
       aria-label={label}
       title={label}
-      className="inline-flex size-11 items-center justify-center rounded-full hover:bg-surface on-photo:hover:bg-white/15"
+      className="inline-flex size-11 items-center justify-center rounded-full hover:bg-surface"
     >
       <Image
         src={FLAG[target]}
@@ -36,7 +36,7 @@ export function LanguageSwitch({ target, label }: { target: Locale; label: strin
         alt=""
         unoptimized
         loading="eager"
-        className="rounded-[3px] ring-1 ring-ink/25 on-photo:ring-white/50"
+        className="rounded-[3px] ring-1 ring-ink/25"
       />
     </Link>
   )

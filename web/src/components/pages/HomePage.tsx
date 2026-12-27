@@ -7,8 +7,8 @@ import { TripCard } from '@/components/TripCard'
 import { localePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPageContent, getSiteConfig, getUpcomingTrips } from '@/lib/content'
-import { focalPosition, hasRichText, hasText } from '@/lib/pageContent'
-import { photoInk } from '@/lib/photoInk'
+import { hasRichText, hasText } from '@/lib/pageContent'
+import { photoGround } from '@/lib/photoGround'
 import { alternates, HOME, TRIPS } from '@/lib/seo'
 
 import { PAGE_FRAME } from '../pageFrame'
@@ -30,9 +30,8 @@ const NEXT = 3
  * dates and a second button stood on the photo until 25.12.2026: Agata found
  * them a repetition of the cards right below and of the menu.
  *
- * The first screen fills the window and lies UNDER the header, whose menu
- * stands on the photo in white (23.12.2026): `data-under-header` says so, the
- * rest is in `globals.css`.
+ * The first screen fills what the white header leaves of the window. Until
+ * 27.12.2026 the photo lay under the menu: a logo in a gradient cannot stand on it.
  *
  * On a phone all of it fits what Safari leaves visible (24.12.2026).
  *
@@ -72,28 +71,19 @@ export const homePage: PageDefinition = {
     const accent = filled(page?.headingAccent)
     const lead = filled(page?.lead) ?? t.home.lead
     const photo = page?.heroImage && typeof page.heroImage === 'object' ? page.heroImage : null
-    const ink = await photoInk(photo)
+    const ground = await photoGround(photo)
 
     return (
       <main className="relative">
         <section
-          data-under-header=""
           data-road="dark"
-          className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-accent text-white [--focus:white]"
+          className="relative isolate flex min-h-[calc(100svh-var(--header-height)-1px)] flex-col justify-end overflow-hidden bg-accent text-white [--focus:white]"
           style={
-            photo && ink
-              ? ({
-                  '--photo-ink': `url("${ink.picture}")`,
-                  '--photo-ground': `${ink.ground}%`,
-                  '--photo-focus': focalPosition(photo),
-                } as CSSProperties)
-              : undefined
+            ground === null ? undefined : ({ '--photo-ground': `${ground}%` } as CSSProperties)
           }
         >
           <div className="absolute inset-0 -z-10">
             <CoverImage media={photo} size="original" sizes="100vw" priority />
-            {/* Ink behind the menu; `hero-ground` below rises behind the text. */}
-            <div className="hero-scrim absolute inset-0" />
           </div>
           <div className="relative">
             {photo && <div className="hero-ground" />}

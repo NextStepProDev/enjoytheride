@@ -999,6 +999,8 @@ measured with both icons in both languages.
   the two links, with no script. It is gone on the list, where it would do
   nothing, and on a form, which a click would lose (`bookingTargets`,
   `lib/seo.ts`).
+- **The tabs answer at once** (28.12.2026): `prefetch` also for the pages rendered on every
+  request (the gallery, contact), and the clicked tab is marked until its page arrives.
 - **Flags** instead of "English": files in `public/images/` (never emoji:
   Windows has no flags), the language's name for screen readers.
 - **Instagram and Facebook** as small marks in a new tab (`SocialIcons`), on a
@@ -1080,7 +1082,8 @@ sinks to 96% under the finger and springs back — ONE unlayered rule at the
 end of `globals.css`, never `active:scale-*` on a component. A wide row with
 its text at the left gets `origin-left` (phone menu, footer links, contents,
 the header's logo); a card whose link is its stretched title gets
-`press-card` (`TripCard`). The rule beats Tailwind's `transition-*`,
+`press-card` (`TripCard`). While pressed, an unseen
+layer keeps the full size, or a click near the edge was lost (28.12.2026). The rule beats Tailwind's `transition-*`,
 `duration-*` and `ease-*` on clickables: change timings there.
 
 **FAQ as cards** (20.12.2026, `components/pages/FaqPage.tsx`, `.faq-card` in

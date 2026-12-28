@@ -340,7 +340,7 @@ function TripContent({
                 <a
                   href={map.url}
                   aria-label={map.alt?.trim() ? undefined : t.routeMap}
-                  className="block overflow-hidden rounded-card bg-surface"
+                  className="block rounded-card bg-surface [&_img]:rounded-card"
                 >
                   <Image
                     src={map.url}
@@ -453,7 +453,7 @@ function TripContent({
                       ? undefined
                       : `${getDictionary(lang).pages.photo} ${index + 1}`
                   }
-                  className="relative block aspect-[4/3] overflow-hidden rounded-card bg-placeholder hover:opacity-90"
+                  className="relative block aspect-[4/3] rounded-card bg-placeholder hover:opacity-90 [&_img]:rounded-card"
                 >
                   <CoverImage
                     media={photo}

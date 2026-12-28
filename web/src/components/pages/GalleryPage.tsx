@@ -79,7 +79,7 @@ export const galleryPage: PageDefinition = {
                 scroll={false}
                 // A link holding only an image with `alt=""` has no name — give it one.
                 aria-label={photo.alt.trim() ? undefined : `${t.pages.photo} ${index + 1}`}
-                className="block overflow-hidden rounded-card bg-placeholder hover:opacity-90"
+                className="block rounded-card bg-placeholder hover:opacity-90 [&_img]:rounded-card"
               >
                 <Image
                   src={photo.src}

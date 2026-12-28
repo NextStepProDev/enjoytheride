@@ -987,7 +987,9 @@ or what its width allows — with a visitor's larger font the bar overflowed), a
 home page's first screen fills the rest of the window. The menu stands in
 the middle whatever is beside it (a grid) and folds below `nav` (68rem),
 measured with both icons in both languages.
-- **"Zapisz się"** is in the bar at every width. It leads to "Wyjazdy", and on a
+- **"Zapisz się"** is in the bar at every width, in the logo's whole gradient, like the
+  button to the form on a trip's page (`btn-gradient`, 28.12.2026, Mateusz; other buttons
+  stay navy). It leads to "Wyjazdy", and on a
   trip's page straight to its form. A page of its own with bare rows of dates
   (`/zapisy`) was tried and dropped the same day (Mateusz): people choose with
   the photos and details in view. An address cannot tell a finished trip, a draft

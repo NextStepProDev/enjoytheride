@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link, { useLinkStatus } from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useId, useState } from 'react'
 
@@ -44,6 +44,14 @@ function BookButton({ pathname, label }: { pathname: string; label: string }) {
 }
 
 /**
+ * Marks the tab just clicked until its page arrives (`has-data-pending:` on the link):
+ * with nothing changing on a slow connection people clicked again (28.12.2026).
+ */
+function Pending() {
+  return useLinkStatus().pending ? <span data-pending="" hidden /> : null
+}
+
+/**
  * The header's menu: a row of links on wide screens, a button with a panel
  * below `nav` (`globals.css`). "Zapisz się" stands in the bar at every width.
  * Client-side only for what depends on the page (the layout does not know which
@@ -51,6 +59,9 @@ function BookButton({ pathname, label }: { pathname: string; label: string }) {
  *
  * The phone panel is in the HTML from the start, closed with `hidden`
  * (rule 8), and closes itself on navigation and on Escape.
+ *
+ * `prefetch`: the gallery and the contact page are rendered on every request, and such
+ * pages Next fetches only on the click unless told to.
  */
 export function HeaderNav({
   links,
@@ -98,10 +109,12 @@ export function HeaderNav({
             <li key={link.href}>
               <Link
                 href={link.href}
+                prefetch
                 aria-current={link.current ? 'page' : undefined}
-                className="inline-flex min-h-11 items-center px-2.5 text-base font-medium whitespace-nowrap xl:px-3.5 xl:text-[17px] hover:text-accent-mid aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)]"
+                className="inline-flex min-h-11 items-center px-2.5 text-base font-medium whitespace-nowrap xl:px-3.5 xl:text-[17px] hover:text-accent-mid aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)] has-data-pending:shadow-[inset_0_-2px_0_var(--color-accent)]"
               >
                 {link.label}
+                <Pending />
               </Link>
             </li>
           ))}
@@ -145,10 +158,12 @@ export function HeaderNav({
             <li key={link.href}>
               <Link
                 href={link.href}
+                prefetch
                 aria-current={link.current ? 'page' : undefined}
-                className="flex min-h-14 origin-left items-center border-b border-line font-display text-[22px] leading-tight font-semibold aria-[current=page]:text-accent-mid"
+                className="flex min-h-14 origin-left items-center border-b border-line font-display text-[22px] leading-tight font-semibold aria-[current=page]:text-accent-mid has-data-pending:text-accent-mid"
               >
                 {link.label}
+                <Pending />
               </Link>
             </li>
           ))}

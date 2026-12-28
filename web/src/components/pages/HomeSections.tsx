@@ -162,7 +162,7 @@ export function GalleryStrip({
             <Link
               href={photoHref(galleryPath, lang, photo.id)}
               aria-label={photo.alt.trim() ? undefined : `${t.pages.photo} ${index + 1}`}
-              className="relative block aspect-[4/3] overflow-hidden rounded-card bg-placeholder hover:opacity-90"
+              className="relative block aspect-[4/3] rounded-card bg-placeholder hover:opacity-90 [&_img]:rounded-card"
             >
               <Image
                 src={photo.src}

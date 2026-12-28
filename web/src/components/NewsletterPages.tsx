@@ -46,7 +46,7 @@ function Shell({
       {children}
       <Link
         href={localePath(lang)}
-        className="text-accent-dark underline underline-offset-4 hover:text-ink"
+        className="text-accent-mid underline underline-offset-4 hover:text-ink"
       >
         {t.back}
       </Link>

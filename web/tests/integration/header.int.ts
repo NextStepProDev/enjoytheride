@@ -74,7 +74,7 @@ test('header: one "Zapisz się" at a time — the trip page’s mark picks it, w
 test('header: one logo, the same as in the footer', async () => {
   const { html } = await page('/kontakt')
   const logos = [...html.matchAll(/<img alt="Enjoy the Ride"[^>]*src="([^"]*)"/g)].map((l) => l[1])
-  assert.deepEqual(logos, ['/logo/gradient.svg', '/logo/gradient.svg'])
+  assert.deepEqual(logos, ['/logo/gradient.svg', '/logo/white.svg'])
 })
 
 test('header: the flag of the other language, named for screen readers', async () => {

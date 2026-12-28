@@ -514,7 +514,7 @@ export function BookingForm({
               <a
                 href={termsHref}
                 target="_blank"
-                className="text-accent-dark underline underline-offset-4"
+                className="text-accent-mid underline underline-offset-4"
               >
                 {t.termsLink}
               </a>
@@ -529,7 +529,7 @@ export function BookingForm({
               <a
                 href={sfiHref}
                 target="_blank"
-                className="text-accent-dark underline underline-offset-4"
+                className="text-accent-mid underline underline-offset-4"
               >
                 {t.sfiLink}
               </a>

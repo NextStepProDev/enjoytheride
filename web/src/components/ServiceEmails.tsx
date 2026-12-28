@@ -39,7 +39,7 @@ export function ServiceEmailsContent({ lang }: { lang: Locale }) {
       <p className="text-muted">{t.serviceEmails.cancel}</p>
       <Link
         href={localePath(lang)}
-        className="text-accent-dark underline underline-offset-4 hover:text-ink"
+        className="text-accent-mid underline underline-offset-4 hover:text-ink"
       >
         {t.serviceEmails.back}
       </Link>

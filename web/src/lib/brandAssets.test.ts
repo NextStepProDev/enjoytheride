@@ -5,7 +5,7 @@ import { test } from 'node:test'
 
 import sharp from 'sharp'
 
-import { EMAIL_LOGO, LOGO, OG_IMAGE, OG_LOGO } from './brandAssets'
+import { EMAIL_LOGO, LOGO, LOGO_WHITE, OG_IMAGE, OG_LOGO } from './brandAssets'
 
 const served = (src: string) => readFileSync(join(process.cwd(), 'public', src))
 const original = (file: string) => readFileSync(join(process.cwd(), '../design/logo', file))
@@ -14,6 +14,7 @@ const original = (file: string) => readFileSync(join(process.cwd(), '../design/l
 test("logo: the site serves the owner's own files, byte for byte", () => {
   const files = {
     [LOGO.src]: 'svg/Color logo with background.svg',
+    [LOGO_WHITE.src]: 'svg/White logo - no background.svg',
     '/logo/gradient-icon-180.png': 'Favicons/iPhone.png',
     '/logo/gradient-icon-196.png': 'Favicons/Android.png',
     '../src/app/apple-icon.png': 'Favicons/iPhone.png',
@@ -26,8 +27,10 @@ test("logo: the site serves the owner's own files, byte for byte", () => {
 })
 
 test('logo: its size is the file’s own, and the header adds nothing around it', () => {
-  const box = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(served(LOGO.src).toString())!
-  assert.deepEqual([LOGO.width, LOGO.height], [Math.round(+box[1]!), Math.round(+box[2]!)])
+  for (const logo of [LOGO, LOGO_WHITE]) {
+    const box = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(served(logo.src).toString())!
+    assert.deepEqual([logo.width, logo.height], [Math.round(+box[1]!), Math.round(+box[2]!)])
+  }
   const header = readFileSync(join(process.cwd(), 'src/components/SiteHeader.tsx'), 'utf8')
   const link = /<Link\s+href=\{localePath\(lang\)\}\s+className="([^"]*)"/.exec(header)![1]!
   assert.doesNotMatch(link, /(^|[\s:])(bg|p|px|py|pt|pr|pb|pl|rounded)-/)
@@ -55,11 +58,16 @@ test('logo: the link preview holds her file whole, on white', async () => {
   assert.ok(edge.every((value) => value === 255))
 })
 
-// Agata, 26 and 27.12.2026: the same logo everywhere.
-test('logo: the header, the footer and the panel show the one file', () => {
-  for (const file of ['SiteHeader.tsx', 'SiteFooter.tsx', 'admin/BrandGraphics.tsx']) {
+// Agata, 28.12.2026: the gradient everywhere, white letters on navy in the footer.
+test('logo: the gradient in the header and the panel, the white one only in the footer', () => {
+  const shown = {
+    'SiteHeader.tsx': 'LOGO',
+    'SiteFooter.tsx': 'LOGO_WHITE',
+    'admin/BrandGraphics.tsx': 'LOGO',
+  }
+  for (const [file, logo] of Object.entries(shown)) {
     const page = readFileSync(join(process.cwd(), 'src/components', file), 'utf8')
-    assert.equal(page.match(/src=\{LOGO\.src\}/g)?.length, 1, file)
+    assert.deepEqual(page.match(/(?<=src=\{)LOGO\w*(?=\.src\})/g), [logo], file)
   }
 })
 

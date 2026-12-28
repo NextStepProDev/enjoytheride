@@ -216,7 +216,7 @@ function TripContent({
           <li>
             <Link
               href={localePath(lang, TRIPS[lang])}
-              className="inline-flex min-h-11 items-center text-accent-dark underline underline-offset-4 hover:text-ink"
+              className="inline-flex min-h-11 items-center text-accent-mid underline underline-offset-4 hover:text-ink"
             >
               {t.heading}
             </Link>
@@ -242,7 +242,7 @@ function TripContent({
       <section aria-label={t.facts} className={`${WRAP} pt-12`}>
         <div className="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div className="flex max-w-3xl flex-col gap-3.5">
-            {eyebrow && <p className="eyebrow text-accent-dark">{eyebrow}</p>}
+            {eyebrow && <p className="eyebrow text-accent-mid">{eyebrow}</p>}
             <h1 className="text-[38px] leading-[1.04] sm:text-[60px]">
               <HandUnderlined text={trip.title} />
             </h1>
@@ -307,7 +307,7 @@ function TripContent({
                         style={{ minHeight: 124 + Math.min(day.elevationGainM ?? 0, 3000) / 26 }}
                         className="flex max-w-2xl flex-col gap-2 pb-10"
                       >
-                        <p className="eyebrow text-accent-dark">
+                        <p className="eyebrow text-accent-mid">
                           {t.day} {day.number}
                         </p>
                         <h3 className="text-[21px] leading-snug sm:text-[24px]">{day.title}</h3>
@@ -385,7 +385,7 @@ function TripContent({
                       stroke="currentColor"
                       strokeWidth="2.4"
                       aria-hidden="true"
-                      className="mt-0.5 shrink-0 text-accent-dark"
+                      className="mt-0.5 shrink-0 text-accent-mid"
                     >
                       <path d="M5 12.5l4.5 4.5L19 7.5" />
                     </svg>

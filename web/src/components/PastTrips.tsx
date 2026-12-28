@@ -77,7 +77,7 @@ function OlderTrips({ trips, lang }: { trips: Trip[]; lang: Locale }) {
 
 /**
  * A finished trip as a poster: the name and the month on an upright photo.
- * The ink lies behind the TEXT (`.poster-ink`), so it holds on any photo and
+ * The shade lies behind the TEXT (`.poster-ink`), so it holds on any photo and
  * under a name of any length. The 4:5 is a spacer sharing one cell with the
  * text, not `aspect-ratio`: a long name on a phone makes the card taller
  * instead of sticking out of it. Without a photo the card is navy. One link stretched over the card, as in `TripCard`.

@@ -1,14 +1,17 @@
 /**
  * Agata's logo: HER files, byte for byte (the originals: `design/logo/` at the
  * repository root; `brandAssets.test.ts` compares them). Since 27.12.2026 letters in a
- * gradient from navy to sky on white, ONE for the whole site, the dark footer too:
- * her wish. The white ground and its margin are part of it. Never crop, recolour or
- * pad it. `width` and `height` are the file's own, so the page never jumps.
+ * gradient from navy to sky on white, everywhere but the footer (28.12.2026: there her
+ * white one, on navy). The white ground and its margin are part of it. Never crop,
+ * recolour or pad it. `width` and `height` are the file's own, so the page never jumps.
  *
  * Files in `public/` are cached a week WITHOUT `immutable` (rule 29): a new
  * drawing gets a new file name.
  */
 export const LOGO = { src: '/logo/gradient.svg', width: 3171, height: 1691 } as const
+
+/** Her white letters, no ground of their own: the footer's navy only. */
+export const LOGO_WHITE = { src: '/logo/white.svg', width: 3171, height: 1691 } as const
 
 /** The languages' flags in the header — pictures, so their colours are their own (rule 34). */
 export const FLAG = { pl: '/images/flag-pl.svg', en: '/images/flag-gb.svg' } as const

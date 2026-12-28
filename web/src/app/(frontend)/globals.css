@@ -8,45 +8,48 @@
 @custom-variant on-bookable (body:has([data-bookable]) &);
 
 /*
- * Design tokens — the colours of Agata's logo (18.12.2026): sky #0BC0F5 and
- * navy #063989 on white, replacing the design's terracotta. The logo's own
- * files are in `design/logo/` (repo root); the served variants in
- * `public/logo/`. No component names a hex value — colours live here.
+ * Design tokens — the colours of Agata's logo and white, nothing else (her wish,
+ * 28.12.2026). The logo's file runs from navy #2D388A to sky #00AEEF; every colour
+ * here is one of the two, the point halfway between them, or one of them thinned
+ * with white. No component names a hex value — colours live here.
  *
- * NAVY (`accent`) is the colour of ACTION — buttons, links, focus: 10.7:1
- * white on it, 10.2:1 on `bg`. SKY is the brand's accent — accents ON DARK
- * (the footer's labels, the home page's words), the `btn-sky` button, the
- * contents' mark — and NEVER text on a light background (2.1:1 white on
- * sky). On sky the text is `ink` (8.2:1).
+ * NAVY is the text (`ink`) and the colour of ACTION (`accent` — buttons, links,
+ * focus): 10:1 on white. MID, halfway along the logo's gradient, is links, small
+ * labels and hover (5:1 on white). SKY is decoration and NEVER text on a light
+ * background (2.5:1), one exception: the end of a subpage's title, in the logo's
+ * gradient (`.logo-gradient`), as Agata asked.
  *
  * Every pair is checked by `src/lib/contrast.test.ts`, which reads this
  * block: change a colour, run `npm test`.
  */
 @theme {
-  --color-bg: #f5f9fc;
-  --color-surface: #e6f4fb;
-  --color-placeholder: #c4dcea;
-  --color-line: #d3e2ec;
-  --color-muted: #4a5b6c;
-  --color-ink: #0a1a2f;
-  /* Darkens the first screen's photo behind its text: no hue of its own. With
-     `ink`, a navy, the whole photo turned blue (Agata, 25.12.2026). Never a
+  /* Sky in white: 4, 10 and 20%. */
+  --color-bg: #f5fcfe;
+  --color-surface: #e6f7fd;
+  --color-placeholder: #cceffc;
+  /* Navy in white: 18 and 82%. */
+  --color-line: #d9dbea;
+  --color-muted: #535c9f;
+  --color-ink: #2d388a;
+  /* Darkens a photo behind a text and the enlarged photo's surroundings: no hue of
+     its own. With a navy the whole photo turned blue (Agata, 25.12.2026). Never a
      surface or a text colour. */
   --color-shade: #161616;
-  --color-accent: #063989;
-  --color-accent-dark: #04275f;
-  /* Accent TEXT on dark (a photo under the home page's scrim, ink, navy). */
-  --color-accent-light: #0bc0f5;
-  /* The logo's sky: surfaces and decoration only, never text on light. */
-  --color-sky: #0bc0f5;
+  --color-accent: #2d388a;
+  --color-accent-mid: #1773bd;
+  /* Sky TEXT on dark and the ground under navy text (`btn-sky`): a quarter of white in it,
+     the pure sky has only 4.1:1 with the navy. */
+  --color-accent-light: #40c2f3;
+  /* The logo's sky: decoration only, never under or as a text. */
+  --color-sky: #00aeef;
   /* Errors only — a message under a field, an invalid field's ring, the summary
      above a form (19.12.2026: a navy message read as ordinary text and a
      refused contact form looked as if nothing had happened). The logo has no
      warning colour; this is the one outside it. */
   --color-danger: #b3261e;
-  /* Text on dark (ink, navy, the home page's scrim). */
-  --color-on-ink: #eaf6fd;
-  --color-on-ink-muted: #a9cbe6;
+  /* Text on dark (navy, a darkened photo): white, and white with a quarter of navy. */
+  --color-on-ink: #ffffff;
+  --color-on-ink-muted: #cbcde2;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-archivo), var(--font-inter), ui-sans-serif, sans-serif;
@@ -123,7 +126,7 @@
   }
 
   ::selection {
-    background: var(--color-sky);
+    background: var(--color-accent-light);
     color: var(--color-ink);
   }
 
@@ -161,12 +164,12 @@
   line-height: 1;
   text-decoration: none;
   &:hover {
-    background: var(--color-accent-dark);
+    background: var(--color-accent-mid);
   }
 }
 
 /* `btn` on a dark ground (the footer, the home page's navy first screen and
-   its photo): the logo's sky with ink text, 8:1 — navy would sink into the
+   its photo): the logo's sky with navy text — a navy one would sink into the
    dark. */
 @utility btn-sky {
   display: inline-flex;
@@ -176,7 +179,7 @@
   min-height: 3.25rem;
   padding: 0 1.75rem;
   border-radius: 999px;
-  background: var(--color-sky);
+  background: var(--color-accent-light);
   color: var(--color-ink);
   font-weight: 600;
   line-height: 1;
@@ -210,12 +213,33 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--color-accent-dark);
+  color: var(--color-accent-mid);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 5px;
   &:hover {
     color: var(--color-ink);
+  }
+}
+
+/* A subpage's title in the logo's gradient (Agata, 28.12.2026), across its whole width
+   whatever the number of lines, as in the logo: `--title` is the longest line's
+   length, measured (`components/HandUnderlined.tsx`). Past it the ground is plain sky,
+   so a stale measure never leaves a letter unpainted. The padding gives the ground
+   room for "g" and "Ś", which reach out of the tight line; the margin takes it back.
+   Paper prints no backgrounds: there the title is plain navy. */
+.logo-gradient {
+  display: block;
+  margin-block: -0.2em;
+  padding-block: 0.2em;
+}
+@media screen {
+  .logo-gradient {
+    background: linear-gradient(to right, var(--color-accent), var(--color-sky)) no-repeat
+      var(--color-sky);
+    background-size: var(--title, 100%) 100%;
+    background-clip: text;
+    color: transparent;
   }
 }
 
@@ -251,7 +275,7 @@
   padding-left: 1.5em;
 }
 .rich-text a {
-  color: var(--color-accent-dark);
+  color: var(--color-accent-mid);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -369,8 +393,8 @@
 .poster-ink {
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--color-ink) 86%, transparent),
-    color-mix(in srgb, var(--color-ink) 64%, transparent) calc(100% - 3.25rem),
+    color-mix(in srgb, var(--color-shade) 86%, transparent),
+    color-mix(in srgb, var(--color-shade) 64%, transparent) calc(100% - 3.25rem),
     transparent
   );
 }
@@ -483,19 +507,19 @@
 }
 
 /* A photo behind white text (the "Ruszamy?" card): the photo keeps its own
-   colours at the edges and is darkened with ink only where the text stands,
+   colours at the edges and is darkened with `shade` only where the text stands,
    plus a soft shadow under the letters. A flat 80% navy over it hid the photo
    (20.12.2026). The text's contrast over a real photo is checked from a
    screenshot's pixels, not by the token test. */
 .photo-scrim {
   background: radial-gradient(
     ellipse 65% 75% at 50% 50%,
-    color-mix(in srgb, var(--color-ink) 62%, transparent),
-    color-mix(in srgb, var(--color-ink) 22%, transparent)
+    color-mix(in srgb, var(--color-shade) 62%, transparent),
+    color-mix(in srgb, var(--color-shade) 22%, transparent)
   );
 }
 .photo-text :is(h2, p) {
-  text-shadow: 0 1px 14px color-mix(in srgb, var(--color-ink) 55%, transparent);
+  text-shadow: 0 1px 14px color-mix(in srgb, var(--color-shade) 55%, transparent);
 }
 
 /* FAQ cards (`components/pages/FaqPage.tsx`, 20.12.2026): a native <details>

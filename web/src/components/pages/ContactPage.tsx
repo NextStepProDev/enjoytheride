@@ -101,7 +101,7 @@ export const contactPage: PageDefinition = {
                       <dd className="mt-1">
                         <a
                           href={`mailto:${site.email}`}
-                          className="break-all text-accent-dark underline underline-offset-4 hover:text-ink"
+                          className="break-all text-accent-mid underline underline-offset-4 hover:text-ink"
                         >
                           {site.email}
                         </a>
@@ -114,7 +114,7 @@ export const contactPage: PageDefinition = {
                       <dd className="mt-1">
                         <a
                           href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}
-                          className="text-accent-dark underline underline-offset-4 hover:text-ink"
+                          className="text-accent-mid underline underline-offset-4 hover:text-ink"
                         >
                           {site.phone}
                         </a>

@@ -68,7 +68,7 @@ export function Lightbox({
       {/* The backdrop: the photo itself, enlarged, blurred and darkened — each
           photo brings its own colours (19.12.2026, instead of a plain navy).
           A small file: blurred, its pixels never show. Decoration only; the
-          navy under it stands in until the first one loads. */}
+          dark grey under it stands in until the first one loads. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -80,7 +80,7 @@ export function Lightbox({
           fade
           className="scale-125 object-cover blur-3xl saturate-150"
         />
-        <div className="absolute inset-0 bg-ink/45" />
+        <div className="absolute inset-0 bg-shade/45" />
       </div>
       <div className="flex w-full items-center justify-between gap-4">
         <p className="pl-2 font-mono text-sm text-on-ink" aria-live="polite">
@@ -108,7 +108,7 @@ export function Lightbox({
           <Link
             href={previousHref}
             scroll={false}
-            className={`${control} absolute top-1/2 left-0 z-10 -translate-y-1/2 max-sm:bg-ink/60`}
+            className={`${control} absolute top-1/2 left-0 z-10 -translate-y-1/2 max-sm:bg-shade/60`}
             aria-label={t.previous}
           >
             <Icon d="M15 5l-7 7 7 7" />
@@ -118,7 +118,7 @@ export function Lightbox({
           <Link
             href={nextHref}
             scroll={false}
-            className={`${control} absolute top-1/2 right-0 z-10 -translate-y-1/2 max-sm:bg-ink/60`}
+            className={`${control} absolute top-1/2 right-0 z-10 -translate-y-1/2 max-sm:bg-shade/60`}
             aria-label={t.next}
           >
             <Icon d="M9 5l7 7-7 7" />

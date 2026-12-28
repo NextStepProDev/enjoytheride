@@ -17,7 +17,7 @@ import { BRAND } from '@/lib/site'
  * email on its sky (a PNG from our own site — Gmail shows no SVG), its `alt`
  * being the brand name in ink, so a client that blocks images still shows
  * whose email it is. Colours are the site's (`globals.css`): navy for
- * actions, sky only behind the logo.
+ * text and actions, its tints for the rest.
  *
  * Every email also carries a `text` part: without it spam filters score the
  * message worse, and some clients show only that.
@@ -55,12 +55,12 @@ export interface RenderedEmail {
   text: string
 }
 
-// The site's palette (`app/(frontend)/globals.css`): navy, ink, sky.
-export const ACCENT = '#063989'
-export const INK = '#0a1a2f'
-const SURFACE = '#e6f4fb'
-const MUTED = '#4a5b6c'
-const LINE = '#d3e2ec'
+// The site's palette (`app/(frontend)/globals.css`): the logo's navy and its tints.
+export const ACCENT = '#2d388a'
+export const INK = '#2d388a'
+const SURFACE = '#e6f7fd'
+const MUTED = '#535c9f'
+const LINE = '#d9dbea'
 
 const FOOTER: Record<Locale, string> = {
   pl: `${BRAND} · obozy i wyjazdy kolarskie`,

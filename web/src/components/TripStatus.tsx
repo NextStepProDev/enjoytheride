@@ -5,12 +5,12 @@ import type { Trip } from '@/payload-types'
 const LOOK: Record<NonNullable<Trip['bookingStatus']>, string> = {
   open: 'border border-line bg-bg text-ink',
   last_places: 'bg-accent text-white',
-  full: 'bg-ink text-bg',
+  full: 'bg-muted text-white',
 }
 
 /**
  * "Zapisy otwarte / Ostatnie miejsca / Brak miejsc". The three differ in
- * LIGHTNESS (light, mid, dark), not only in hue. Nothing for a finished trip:
+ * LIGHTNESS (light, dark, mid), not only in hue. Nothing for a finished trip:
  * "Booking open" on a trip that has ended would be wrong.
  */
 export function TripStatus({

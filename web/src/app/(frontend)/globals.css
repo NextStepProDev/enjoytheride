@@ -222,6 +222,24 @@
   }
 }
 
+/* The logo's own face for the subpages' titles: the file is NOT in the repository
+   (`lib/titleFont.ts`). Its letters are small in their square: enlarged here, not on the
+   heading, so a title without the file keeps its usual size. One weight, drawn for all,
+   or the browser would thicken it. */
+@font-face {
+  font-family: Twigs;
+  src: url('/title-font.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 50% 200%;
+  font-display: swap;
+  size-adjust: 147%;
+}
+.title-face {
+  font-family: Twigs, var(--font-display);
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
 /* A subpage's title in the logo's gradient (Agata, 28.12.2026), across its whole width
    whatever the number of lines, as in the logo: `--title` is the longest line's
    length, measured (`components/HandUnderlined.tsx`). Past it the ground is plain sky,
@@ -232,6 +250,10 @@
   display: block;
   margin-block: -0.2em;
   padding-block: 0.2em;
+}
+/* The looser lines of the title face part a title of two lines; around it they add nothing. */
+.logo-gradient.title-face {
+  margin-block: -0.29em;
 }
 @media screen {
   .logo-gradient {

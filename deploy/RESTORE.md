@@ -129,7 +129,7 @@ W healthchecks.io check powinien zrobić się zielony. Potem **sekcja 5 — ćwi
 | Co | Lokalnie (7 dni) | Zdalnie (40 dni) |
 |---|---|---|
 | Baza (co noc) | `/backups/db/<RRRR-MM-DD>.sql.gz` | `etr-crypt:db/` |
-| Pliki (`/app/uploads`: Media, Galeria) — **tylko gdy się zmieniły**, najrzadziej co 30 dni; najnowsze zostaje lokalnie zawsze | `/backups/files/<RRRR-MM-DD>.tar.gz` | `etr-crypt:files/` |
+| Pliki (`/app/uploads`: Media, Galeria, podpis do umów, czcionka tytułów `fonts/twigs.woff2`, której nie ma w repo) — **tylko gdy się zmieniły**, najrzadziej co 30 dni; najnowsze zostaje lokalnie zawsze | `/backups/files/<RRRR-MM-DD>.tar.gz` | `etr-crypt:files/` |
 | Zrzuty ręczne przed ryzykowną operacją | `/backups/milestones/` (40 dni) | `etr-crypt:milestones/` (40 dni) |
 
 - **Archiwum plików nie powstaje co noc.** Skrypt porównuje listę plików (nazwa, rozmiar,

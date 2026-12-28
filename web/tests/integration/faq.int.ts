@@ -89,6 +89,8 @@ test('faq: numbered cards, all closed, every answer in the HTML, a way to the co
     /<a[^>]*href="\/kontakt"[^>]*>Zadaj pytanie<\/a>/,
     'no way to the contact form',
   )
+  // The focus ring is navy by default: on this card's navy end nobody would see it.
+  assert.match(html, /<div class="[^"]*from-accent[^"]*\[--focus:var\(--color-on-ink\)\]/)
   assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, 'exactly one <h1> (rule 10)')
   assert.ok(html.includes(`Pytania ${tag}`), 'the heading from the panel')
 })

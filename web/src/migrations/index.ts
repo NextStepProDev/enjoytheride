@@ -21,6 +21,7 @@ import * as migration_20261221_184259_about_people from './20261221_184259_about
 import * as migration_20261224_154243_trip_extras from './20261224_154243_trip_extras';
 import * as migration_20261225_163601_deposit_percent from './20261225_163601_deposit_percent';
 import * as migration_20261227_122644_drop_trip_deposit from './20261227_122644_drop_trip_deposit';
+import * as migration_20261228_214500_page_headings from './20261228_214500_page_headings';
 
 export const migrations = [
   {
@@ -136,6 +137,11 @@ export const migrations = [
   {
     up: migration_20261227_122644_drop_trip_deposit.up,
     down: migration_20261227_122644_drop_trip_deposit.down,
-    name: '20261227_122644_drop_trip_deposit'
+    name: '20261227_122644_drop_trip_deposit',
+  },
+  {
+    up: migration_20261228_214500_page_headings.up,
+    down: migration_20261228_214500_page_headings.down,
+    name: '20261228_214500_page_headings'
   },
 ];

@@ -421,7 +421,7 @@ function TripContent({
             </div>
           )}
           {!started && (
-            <Link href={bookingHref(lang, trip.slug)} className="btn w-full">
+            <Link href={bookingHref(lang, trip.slug)} className="btn btn-gradient w-full">
               {trip.bookingStatus === 'full' ? booking.ctaWaitlist : booking.cta} →
             </Link>
           )}

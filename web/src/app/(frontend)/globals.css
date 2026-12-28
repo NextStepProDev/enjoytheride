@@ -168,6 +168,12 @@
   }
 }
 
+/* Beside `btn` on the way to a booking: the logo's whole gradient (Mateusz, 28.12.2026).
+   Only the image: under the pointer `btn` puts its plain colour back. */
+@utility btn-gradient {
+  background-image: linear-gradient(to right, var(--color-accent), var(--color-sky));
+}
+
 /* `btn` on a dark ground (the footer, the home page's navy first screen and
    its photo): the logo's sky with navy text — a navy one would sink into the
    dark. */

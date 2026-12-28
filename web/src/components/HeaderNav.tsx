@@ -26,7 +26,8 @@ function isCurrent(pathname: string, href: string): boolean {
  */
 function BookButton({ pathname, label }: { pathname: string; label: string }) {
   const { list, trip } = bookingTargets(pathname)
-  const look = 'btn min-h-11 px-[min(1rem,4vw)] text-[15px] whitespace-nowrap sm:px-6 sm:text-base'
+  const look =
+    'btn btn-gradient min-h-11 px-[min(1rem,4vw)] text-[15px] whitespace-nowrap sm:px-6 sm:text-base'
   if (!list) return null
   return (
     <>

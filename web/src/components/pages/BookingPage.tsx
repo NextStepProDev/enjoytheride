@@ -82,11 +82,11 @@ export function bookingRoute(only: Locale) {
           <div className="max-w-3xl">
             <Link
               href={localePath(lang, tripPaths(trip.slug)[lang])}
-              className="inline-flex min-h-11 items-center text-[15px] text-accent-dark underline underline-offset-4 hover:text-ink"
+              className="inline-flex min-h-11 items-center text-[15px] text-accent-mid underline underline-offset-4 hover:text-ink"
             >
               ← {t.booking.back}
             </Link>
-            <p className="eyebrow mt-6 text-accent-dark">{t.booking.title}</p>
+            <p className="eyebrow mt-6 text-accent-mid">{t.booking.title}</p>
             <h1 className="mt-3 text-[34px] leading-[1.05] sm:text-[48px]">
               <HandUnderlined text={trip.title} />
             </h1>

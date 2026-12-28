@@ -61,7 +61,7 @@ export function AboutTeaser({ lang, page }: { lang: Locale; page: AboutPage | nu
         )}
       </div>
       <div data-reveal="" className="flex max-w-2xl flex-col items-start gap-5">
-        <p className="eyebrow text-accent-dark">{t.nav.about}</p>
+        <p className="eyebrow text-accent-mid">{t.nav.about}</p>
         <h2 id="home-about" className="text-[34px] leading-tight sm:text-[44px]">
           {hasText(page.heading) ? page.heading.trim() : t.nav.about}
         </h2>
@@ -238,7 +238,7 @@ export function TrustStrip({
             data-reveal=""
             className="flex flex-col gap-1.5 lg:border-l lg:border-line lg:px-8 lg:first:border-l-0 lg:first:pl-0"
           >
-            <p className="eyebrow text-accent-dark">{content[key].title}</p>
+            <p className="eyebrow text-accent-mid">{content[key].title}</p>
             <p className="text-[15px] leading-relaxed text-muted">{content[key].body}</p>
           </li>
         ))}

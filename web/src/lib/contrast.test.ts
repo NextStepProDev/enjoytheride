@@ -44,20 +44,21 @@ test('contrast: every text colour on its background reaches 4.5:1', () => {
   const pairs: [string, string, string][] = [
     // [what, text, background]
     ['button text', WHITE, color('accent')],
-    ['button hover', WHITE, color('accent-dark')],
+    ['button hover', WHITE, color('accent-mid')],
     ['links and accent text on the page', color('accent'), color('bg')],
     ['links on a card', color('accent'), color('surface')],
-    ['accent-dark text', color('accent-dark'), color('bg')],
+    ['accent-mid text', color('accent-mid'), color('bg')],
+    ['accent-mid text on a card', color('accent-mid'), color('surface')],
     ['body text', color('ink'), color('bg')],
     ['secondary text', color('muted'), color('bg')],
     ['secondary text on a card', color('muted'), color('surface')],
-    ['text on sky (`btn-sky`)', color('ink'), color('sky')],
+    ['text on sky (`btn-sky`)', color('ink'), color('accent-light')],
     ['accent text on dark', color('accent-light'), color('ink')],
     ['light text on ink (the footer)', color('on-ink'), color('ink')],
     ['secondary light text on ink (the footer)', color('on-ink-muted'), color('ink')],
     ['light text on navy', color('on-ink'), color('accent')],
     ['secondary light text on navy', color('on-ink-muted'), color('accent')],
-    ['badge "full"', color('bg'), color('ink')],
+    ['badge "full"', WHITE, color('muted')],
     // Errors (19.12.2026): the form's messages under a field (the page, a card,
     // and the white of the inputs) and the summary box above the form.
     ['error text on the page', color('danger'), color('bg')],
@@ -68,6 +69,38 @@ test('contrast: every text colour on its background reaches 4.5:1', () => {
     const ratio = contrast(text, background)
     assert.ok(ratio >= 4.5, `${what}: ${ratio.toFixed(2)}:1 (${text} on ${background})`)
   }
+})
+
+/** Agata, 28.12.2026: the logo's colours and white, nothing else on the site. */
+test('palette: only the logo’s two colours, their middle and tints with white', () => {
+  const logo = readFileSync(join(process.cwd(), 'public/logo/gradient.svg'), 'utf8')
+  const [navy, sky] = [...new Set(logo.match(/(?<=stop-color=")#[0-9a-f]{6}/g))]
+  const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const mix = (a: string, b: string, share: number) =>
+    channels(a).map((c, i) => c * share + channels(b)[i]! * (1 - share))
+  const allowed = [mix(navy!, sky!, 0.5)]
+  for (let share = 0; share <= 100; share++)
+    allowed.push(mix(navy!, WHITE, share / 100), mix(sky!, WHITE, share / 100))
+  const outside = [...theme.matchAll(/--color-([\w-]+):\s*(#[0-9a-fA-F]{6})/g)]
+    .filter(
+      ([, , hex]) => !allowed.some((c) => channels(hex!).every((v, i) => Math.abs(v - c[i]!) <= 1)),
+    )
+    .map(([, name]) => name)
+  // `shade` darkens photos, `danger` marks errors: the two told apart on purpose.
+  assert.deepEqual(outside, ['shade', 'danger'])
+  assert.deepEqual([color('ink'), color('accent'), color('sky')], [navy, navy, sky])
+})
+
+test('palette: emails and the browser’s bar repeat the tokens', () => {
+  const file = (path: string) => readFileSync(join(process.cwd(), path), 'utf8')
+  const tokens = new Set(theme.match(/#[0-9a-f]{6}/g))
+  for (const path of [
+    'src/lib/email/layout.ts',
+    'src/app/manifest.ts',
+    'src/app/(frontend)/[lang]/layout.tsx',
+  ])
+    for (const hex of file(path).match(/#[0-9a-f]{6}/g)!)
+      assert.ok(hex === WHITE || tokens.has(hex), `${path}: ${hex}`)
 })
 
 test('contrast: sky is never a text colour on light — the reason it is decoration', () => {
@@ -101,7 +134,7 @@ test('contrast: a name on a finished trip’s photo holds on a white one', () =>
   const ink = /\.poster-ink \{([^}]*)\}/.exec(css)?.[1] ?? ''
   const weakest = Number(/(\d+)%, transparent\) calc\(100% - 3\.25rem\)/.exec(ink)?.[1]) / 100
   const channel = (at: number) =>
-    Math.round(255 - (255 - parseInt(color('ink').slice(at, at + 2), 16)) * weakest)
+    Math.round(255 - (255 - parseInt(color('shade').slice(at, at + 2), 16)) * weakest)
   const behind = `#${[1, 3, 5].map((at) => channel(at).toString(16).padStart(2, '0')).join('')}`
   const ratio = contrast(WHITE, behind)
   assert.ok(ratio >= 4.5, `${ratio.toFixed(2)}:1`)

@@ -33,7 +33,7 @@ are not in the repo.
 
 Design: **in progress** (17.12.2026) — a Claude Design project ("Enjoy the
 Ride — strona www", the owner's claude.ai account); since 18.12.2026 in the
-colours of **Agata's logo** (sky and navy — "Design tokens" below); headings in Archivo Expanded (replaced the design's Bricolage
+colours of **Agata's logo** (sky, navy and white — "Design tokens" below); headings in Archivo Expanded (replaced the design's Bricolage
 Grotesque on 18.12.2026, after the reference sites the owner picked), text in
 Inter, small labels in JetBrains Mono. Done in code: tokens
 (`app/(frontend)/globals.css`), header with the phone menu, footer, trip card,
@@ -493,7 +493,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
 34. **Colours only through the tokens** — `bg-accent`, `text-muted`,
     `border-line`, … from `@theme` in `globals.css`; never a hex value or
     Tailwind's palette (`neutral-*`) in a component. `sky` is never text on
-    a light background (2.1:1) — surfaces and decoration only. `danger` is
+    a light background (2.5:1), only decoration; the one exception is the end of a
+    subpage's title (its gradient). `danger` is
     for ERRORS only (a message under a field, an invalid field's ring, a form's
     summary): the logo has no warning colour, and a navy message read as
     ordinary text — a refused contact form looked as if nothing had happened
@@ -785,7 +786,7 @@ Carried over from `abcwspinania` (its rule number in brackets):
     - Tiles: `sizes` measured against the frame (384 px at 1440); only the
       FIRST photo eager — in columns the DOM runs down the first column.
     - The backdrop is the photo itself, enlarged, blurred and darkened
-      (`bg-ink/45` over it — the controls stay readable), not a plain colour.
+      (`bg-shade/45` over it — the controls stay readable), not a plain colour.
     - **Paging never flashes**: both images are `CrossfadeImage` — the old
       picture stays until the new one has LOADED (a remounted `<Image>` left
       the frame empty and the backdrop flashed — measured per frame: 12 empty
@@ -901,26 +902,30 @@ Carried over from `abcwspinania` (its rule number in brackets):
 ## Design tokens
 
 **Agata's logo** (her new one, 27.12.2026): "ENJOY THE RIDE!" in a gradient from navy
-to sky on white, with no tagline. **One and the same everywhere**, her wish: the
-header, the dark footer (there on its white ground), the panel, the contract, emails,
-the link preview. White letters only where she has compared both and chosen them.
+to sky on white, with no tagline. **The same everywhere** — the header, the panel, the
+contract, emails, the link preview — **but the footer**: there her white letters on
+navy (`white.svg`), chosen 28.12.2026 after seeing both.
 **It is not ours to change** (26.12.2026, Mateusz): the site serves HER files byte for
-byte — `web/public/logo/gradient*`, copies of `design/logo/`, listed in
+byte — `web/public/logo/gradient*` and `white.svg`, copies of `design/logo/`, listed in
 `lib/brandAssets.ts` and compared by `brandAssets.test.ts`. No padding, crop, corners
 or colour of ours; no faded or turned logo as a decoration. The link preview
 (`gradient-link.png`, 1200 × 630) holds it whole on white, only made smaller, or
 Facebook would cut it. A new drawing = new file names (rule 29: a week's cache);
 `email.png` and `original-color.png` stay for the emails already sent.
-The site's sky `#0BC0F5` and navy `#063989` are the first logo's; the new one's blues
-(`#00AEEF`, `#2D388A`) are close, not the same, and the palette was left as it is.
+**The site's colours are the logo's and white, nothing else** (Agata, 28.12.2026: the
+old near-black navy of the texts was too dark for her): the ends of the gradient in the
+file, navy `#2D388A` and sky `#00AEEF`, the point halfway, `#1773BD`, and tints of the
+two with white. `contrast.test.ts` reads the logo and refuses any other token. Two told
+apart on purpose: `danger` (errors) and `shade` (behind text on photos). Her pictures,
+the flags and the contract's black print are not part of it.
 
 The palette in ONE place, `@theme` in `app/(frontend)/globals.css`:
-**navy = `accent`, the colour of action** (buttons, links, focus — white on
-it 10.7:1); **sky = `sky`/`accent-light`, the brand's accent** (accent text and the
-`btn-sky` button ON DARK, the contents' mark) — never text on light; on sky
-the text is `ink`. Base: `bg` `#F5F9FC`, `surface` `#E6F4FB`, `line`
-`#D3E2EC`, `muted` `#4A5B6C`, `ink` `#0A1A2F`; `shade`
-`#161616` only darkens the first screen's photo. **Every pair is checked by
+**navy = `ink` (text) and `accent` (action)**: buttons, links, focus, 10:1 on white;
+**mid = `accent-mid`**: links in a text, small labels, hover; **sky = `sky`**: decoration
+only. Sky with a quarter of white in it, `accent-light`, is the accent text and the
+`btn-sky` button ON DARK. `muted`, `line`, `on-ink-muted` are navy with white; `bg`,
+`surface`, `placeholder` sky with white. `shade` `#161616` darkens photos behind a text
+and surrounds an enlarged photo: the navy would turn them blue. **Every pair is checked by
 `lib/contrast.test.ts`**, which reads the `@theme` block — change a colour,
 run `npm test`. Radii: 6 px photos and cards, 10 px form fields, full pills
 for buttons and labels. Utilities: `eyebrow` (the monospaced uppercase
@@ -941,16 +946,18 @@ the node object — `lib/richTextConverters.ts`, rendered through Payload in
 its test). Ids drop the number, so adding a section does not break the
 links below it.
 
-Signature touches: a dark footer (`ink`, sky only as
-accents) that the page meets with rounded corners — after b-bike and
+Signature touches: a footer in the logo's navy (sky only as an
+accent) that the page meets with rounded corners — after b-bike and
 Boneshakers, the sites Agata likes; a sky footer under a hand-drawn wave
 was tried and read as twee (18.12.2026); the home page's first screen on plain
 navy until the photo covers it; the
 heading's accent words in sky, with no underline (decided 19.12.2026) — Agata's
 own field, three words at most (`lib/headingAccent.ts`, 24.12.2026: a whole blue
 line is no accent; "the last two words" by code would cut "where the sun is");
-every other page's `<h1>` underlined by hand in navy
-(`components/HandUnderlined.tsx`, 19.12.2026): ONE thin, slightly trembling
+every other page's `<h1>` in the logo's gradient (Agata, 28.12.2026; `.logo-gradient`,
+across the longest line, so its end is the sky, pale on light, as in the logo; her
+fallback: the title in the colour of the logo's "R", the line in its "E"'s) and
+underlined by hand in the same gradient (`components/HandUnderlined.tsx`, 19.12.2026): ONE thin, slightly trembling
 pen line, as thin as the logo's lines, going across and back two or three
 times almost exactly over itself — the passes a pixel or two apart,
 crossing, a tight reversal at each end (a round loop read as a separate
@@ -1095,7 +1102,7 @@ and dropped, 20.12.2026), the description plain text:
 a blank line = a paragraph, a line starting with "- " = a point with a sky dot
 (`textBlocks`, `lib/pageContent.ts`) — no new field, no migration. The page
 ends with a card to the trips, over an optional photo (`ctaPhoto`, chosen in
-the panel) darkened with ink only where the text stands (`.photo-scrim`, a
+the panel) darkened with `shade` only where the text stands (`.photo-scrim`, a
 radial gradient, and a text shadow on the heading and line — a flat 80% navy
 hid the photo); without a photo it is plain navy. **No animation on this page** (decided
 20.12.2026, Mateusz): a sideways glide with a zoom juddered and a fade-in read
@@ -1113,7 +1120,7 @@ trip back; in one list the order would look broken. From 3 finished trips
 (fewer looked empty), 8 shown and 8 more at each click (`<details>` one inside
 another, so no script). No page
 numbers and no months on the list (Mateusz): a finished trip leaves it by
-itself. The ink hangs on the TEXT (`.poster-ink`, guarded by
+itself. The shade hangs on the TEXT (`.poster-ink`, guarded by
 `contrast.test.ts`): it holds on a white photo and under a long name, which
 makes the card taller. `data-band-end` on a page's last band gives its colour
 to the footer's rounded edge (`under-band:`). An uneven mosaic was tried in a

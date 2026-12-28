@@ -157,9 +157,12 @@ test('brand: every page has the logo, the favicon and the link preview — subpa
     )
     assert.match(head, /<link rel="icon" href="\/icon\.png[^"]*"/, path)
     assert.match(head, /<link rel="apple-touch-icon" href="\/apple-icon\.png[^"]*"/, path)
-    assert.match(head, /<meta name="theme-color" content="#0bc0f5"/, path)
+    assert.match(head, /<meta name="theme-color" content="#00aeef"/, path)
     assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/gradient\.svg"/, path)
   }
+  // A subpage's title is in the logo's gradient (Agata, 28.12.2026).
+  const faq = await (await http('/faq')).text()
+  assert.match(faq, /<h1[^>]*>(<span[^>]*>)*<span class="logo-gradient"/)
   const logo = await http('/logo/gradient.svg')
   assert.equal(logo.status, 200)
   assert.match(logo.headers.get('content-type') ?? '', /image\/svg\+xml/)

@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: { params: LangParams }): Prom
 }
 
 /** The browser's bar on phones in the site's sky. */
-export const viewport: Viewport = { themeColor: '#0bc0f5' }
+export const viewport: Viewport = { themeColor: '#00aeef' }
 
 export default async function RootLayout({
   children,

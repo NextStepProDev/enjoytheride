@@ -91,7 +91,7 @@ export const aboutPage: PageDefinition = {
                         screen readers and translators read them right. */}
                     {person.role && (
                       <p
-                        className="eyebrow text-accent-dark"
+                        className="eyebrow text-accent-mid"
                         lang={person.roleInPolish ? 'pl' : undefined}
                       >
                         {person.role}

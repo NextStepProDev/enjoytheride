@@ -6,7 +6,7 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { getSiteConfig } from '@/lib/content'
 import { newsletterConsentText, PRIVACY_LINK_TEXT } from '@/lib/consent'
 import { signUpNewsletter } from '@/lib/newsletterAction'
-import { LOGO } from '@/lib/brandAssets'
+import { LOGO_WHITE } from '@/lib/brandAssets'
 import { BRAND } from '@/lib/site'
 import {
   FINANCIAL_GUARANTEE,
@@ -36,8 +36,8 @@ const LINK = 'flex min-h-11 origin-left items-center text-[15px] hover:text-acce
  * 17.12.2026) — the privacy policy (stage 4) will describe the necessary ones.
  *
  * Dark, after the sites Agata likes (b-bike, Boneshakers — 18.12.2026; the
- * sky footer under a hand-drawn wave read as twee): `ink`, the white logo,
- * the logo's sky only as an accent (labels, the button, hover).
+ * sky footer under a hand-drawn wave read as twee): the logo's navy, Agata's white
+ * logo (28.12.2026), sky only as an accent (labels, the button, hover).
  *
  * Compact (18.12.2026, after abcwspinania's): from 1280 px ONE row — logo,
  * contact, documents, newsletter; below that the newsletter is a second row.
@@ -92,9 +92,9 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
         <div className="flex items-center gap-5 lg:flex-col lg:items-start lg:gap-3">
           <Link href={localePath(lang)} className="block w-fit shrink-0">
             <Image
-              src={LOGO.src}
-              width={LOGO.width}
-              height={LOGO.height}
+              src={LOGO_WHITE.src}
+              width={LOGO_WHITE.width}
+              height={LOGO_WHITE.height}
               alt={BRAND}
               unoptimized
               className="h-auto w-40 lg:w-[190px]"

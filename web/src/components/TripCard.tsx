@@ -66,7 +66,7 @@ export function TripCard({
       </div>
       <div className="flex flex-col">
         {eyebrow && <p className="eyebrow mb-2 text-muted">{eyebrow}</p>}
-        <Heading className="mb-4 text-[24px] leading-tight group-hover:text-accent-dark">
+        <Heading className="mb-4 text-[24px] leading-tight group-hover:text-accent-mid">
           <Link
             href={localePath(lang, tripPaths(trip.slug)[lang])}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-card focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
@@ -91,7 +91,7 @@ export function TripCard({
             </dd>
           </div>
         </dl>
-        <p aria-hidden="true" className="mt-3 font-semibold text-accent-dark">
+        <p aria-hidden="true" className="mt-3 font-semibold text-accent-mid">
           {t.details} →
         </p>
       </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { handLine } from '@/lib/handStroke'
 
@@ -10,8 +10,8 @@ import { handLine } from '@/lib/handStroke'
  * server sends the empty box (the line needs the width): decoration only,
  * `aria-hidden`, so nothing is missing without JavaScript but the stroke.
  *
- * The box's size and colour come from `className` (a height, a width,
- * `text-…`); the line is `currentColor`, as thin as the logo's lines.
+ * The box's size comes from `className` (a height, a width); the line is as thin as
+ * the logo's lines and runs through its gradient, navy to sky.
  */
 export function HandLine({
   text,
@@ -24,6 +24,7 @@ export function HandLine({
   style?: React.CSSProperties
   strokeWidth?: number
 }) {
+  const gradient = useId()
   const ref = useRef<SVGSVGElement>(null)
   const [size, setSize] = useState<[number, number] | null>(null)
 
@@ -50,14 +51,20 @@ export function HandLine({
       viewBox={size ? `0 0 ${size[0]} ${size[1]}` : undefined}
     >
       {size && (
-        <path
-          d={handLine(text, size[0], size[1])}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <>
+          <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x2={size[0]}>
+            <stop style={{ stopColor: 'var(--color-accent)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--color-sky)' }} />
+          </linearGradient>
+          <path
+            d={handLine(text, size[0], size[1])}
+            fill="none"
+            stroke={`url(#${gradient})`}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
       )}
     </svg>
   )

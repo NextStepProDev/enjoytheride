@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: BRAND,
     start_url: '/',
     display: 'browser',
-    background_color: '#f5f9fc',
-    theme_color: '#0bc0f5',
+    background_color: '#f5fcfe',
+    theme_color: '#00aeef',
     icons: [{ src: '/logo/gradient-icon-196.png', sizes: '196x196', type: 'image/png' }],
   }
 }

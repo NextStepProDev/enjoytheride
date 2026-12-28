@@ -120,7 +120,7 @@ export function LightboxBehavior({
       aria-modal="true"
       aria-label={label}
       tabIndex={-1}
-      className="fixed inset-0 z-50 isolate flex flex-col items-center bg-ink p-3 text-on-ink outline-none sm:p-6"
+      className="fixed inset-0 z-50 isolate flex flex-col items-center bg-shade p-3 text-on-ink outline-none sm:p-6"
     >
       {children}
     </div>

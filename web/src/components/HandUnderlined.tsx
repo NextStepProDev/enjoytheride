@@ -7,7 +7,8 @@ import { HandLine } from './HandLine'
 /**
  * A heading's text with its hand-drawn underline (`HandLine`): one
  * thin pen line, like the logo's letters, its own for every text, the full
- * length of the heading, in navy. Goes INSIDE the `<h1>`; decoration only.
+ * length of the heading. Goes INSIDE the `<h1>`; decoration only. Both in the logo's
+ * gradient, as Agata asked (28.12.2026).
  *
  * Full length = the longest line: the browser measures the text's lines and
  * gives the line's box that width (a box that wraps is as wide as its
@@ -44,10 +45,16 @@ export function HandUnderlined({ text }: { text: string }) {
 
   return (
     <span className="block w-fit max-w-full">
-      <span ref={textRef}>{text}</span>
+      <span
+        ref={textRef}
+        className="logo-gradient"
+        style={{ '--title': width ? `${width}px` : undefined } as React.CSSProperties}
+      >
+        {text}
+      </span>
       <HandLine
         text={text}
-        className="mt-[0.1em] block h-[0.14em] max-w-full text-accent"
+        className="mt-[0.1em] block h-[0.14em] max-w-full"
         style={{ width: width ?? '100%' }}
       />
     </span>

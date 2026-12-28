@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 export function withPolicyLink(
   text: string,
   link: { words: string; href: string },
-  className = 'text-accent-dark underline underline-offset-4',
+  className = 'text-accent-mid underline underline-offset-4',
 ): ReactNode {
   const at = text.indexOf(link.words)
   if (at < 0) return text

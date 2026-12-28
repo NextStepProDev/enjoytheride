@@ -1,6 +1,9 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState } from 'react'
+import { preload } from 'react-dom'
+
+import { inTitleFace, TITLE_FONT } from '@/lib/titleFace'
 
 import { HandLine } from './HandLine'
 
@@ -8,7 +11,8 @@ import { HandLine } from './HandLine'
  * A heading's text with its hand-drawn underline (`HandLine`): one
  * thin pen line, like the logo's letters, its own for every text, the full
  * length of the heading. Goes INSIDE the `<h1>`; decoration only. Both in the logo's
- * gradient, as Agata asked (28.12.2026).
+ * gradient, as Agata asked (28.12.2026), and the text in its face, Twigs, when that has
+ * every letter of it (`lib/titleFace.ts`).
  *
  * Full length = the longest line: the browser measures the text's lines and
  * gives the line's box that width (a box that wraps is as wide as its
@@ -17,6 +21,8 @@ import { HandLine } from './HandLine'
 export function HandUnderlined({ text }: { text: string }) {
   const textRef = useRef<HTMLSpanElement>(null)
   const [width, setWidth] = useState<number | null>(null)
+  const twigs = inTitleFace(text)
+  if (twigs) preload(TITLE_FONT, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' })
 
   useLayoutEffect(() => {
     const node = textRef.current
@@ -47,7 +53,7 @@ export function HandUnderlined({ text }: { text: string }) {
     <span className="block w-fit max-w-full">
       <span
         ref={textRef}
-        className="logo-gradient"
+        className={twigs ? 'logo-gradient title-face' : 'logo-gradient'}
         style={{ '--title': width ? `${width}px` : undefined } as React.CSSProperties}
       >
         {text}

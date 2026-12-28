@@ -60,7 +60,7 @@ const pl = {
   pages: {
     photo: 'Zdjęcie',
     empty: 'Treść tej strony jest w przygotowaniu. Zajrzyj tu wkrótce.',
-    faqTitle: 'Najczęściej zadawane pytania',
+    faqTitle: 'FAQ',
     faqAskTitle: 'Brakuje tu Twojego pytania?',
     faqAskLead: 'Napisz do nas — odpiszemy mailem.',
     faqAskButton: 'Zadaj pytanie',

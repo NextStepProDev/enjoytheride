@@ -967,6 +967,19 @@ seeded with its text (`lib/handStroke.ts`). `HandLine` draws it in the
 measured pixels after hydration, so the passes stay that close at any
 width.
 
+**The subpages' titles are in Twigs, the logo's own face** (28.12.2026: Agata saw it on
+the pages, then bought it). ⚠️ **The file never goes into git, `public/` or the image**,
+all public, and its licence forbids sharing it: it lies in the uploads volume,
+`fonts/twigs.woff2` (locally `web/uploads/fonts/`), and `/title-font.woff2` serves it
+(`lib/titleFont.ts`). `titleFont.test.ts` is red when git sees it.
+- **No Polish letters in it but "ó"**: a title with any other stays WHOLE in Archivo
+  (`inTitleFace`, `lib/titleFace.ts`), so the FAQ's title is "FAQ" and
+  "O nas" says "Hej, tu Agata" (Mateusz; a migration changed both in the panel, 28.12.2026).
+- Without the file every title is in Archivo at its usual size: the enlarging is in the
+  `@font-face` (`size-adjust`), not on the heading.
+- Only the titles over `HandUnderlined`; other headings, prices and the names on cards
+  stay in Archivo.
+
 **The header** (Agata's remarks, 25–27.12.2026; `SiteHeader`, `HeaderNav`): a white
 bar on every page, the home page too, with her logo on four fifths of its height. The
 bar's height is one variable, `--header-height` (`globals.css`; 104 px, on a phone 88
@@ -1070,7 +1083,8 @@ the header's logo); a card whose link is its stretched title gets
 `globals.css`): a native `<details>` per question (answers in the HTML, no
 script — rule 8), numbered, every card closed at the start (the first one
 open was dropped, 21.12.2026), a "+" that turns into "×";
-beside the heading a navy card leads to the contact form. `ContentPage` got an
+beside the heading a card in the logo's whole gradient (28.12.2026, Mateusz's choice
+over a darker one: white on its sky end is only 2.5:1) leads to the contact form. `ContentPage` got an
 optional `side` for it: two columns on a wide screen (the heading, intro and
 card stay in view on the left), heading → list → card on a phone. The heading
 is the SAME `<h1>` with `HandUnderlined` in every layout — it was tuned for
@@ -1139,7 +1153,8 @@ without it everything shows (covered by `home.int.ts`). Reduced motion and
 print show everything. Put `data-reveal` on the wrapping `li`, never on a
 link, a button or a `press-card`: their transition rules would replace it.
 
-Faces (`[lang]/layout.tsx`, all through `next/font` with `latin-ext`):
+Faces (`[lang]/layout.tsx`, all but the titles' Twigs through `next/font` with
+`latin-ext`):
 **Archivo with its `wdth` axis** for `h1`–`h4` and `font-display` — the base
 layer sets `font-stretch: 125%` on both; drop the axis and every heading
 silently goes back to normal width. Headings (not prices) also get

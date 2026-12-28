@@ -68,13 +68,17 @@ export const faqPage: PageDefinition = {
   },
 }
 
-/** "Your question is missing?" — a navy card with the way to the contact form. */
+/**
+ * "Your question is missing?" — a card with the way to the contact form, in the logo's
+ * whole gradient (Mateusz, 28.12.2026). All its text is white: the paler `on-ink-muted`
+ * was lost on the sky.
+ */
 function AskCard({ lang }: { lang: Locale }) {
   const t = getDictionary(lang).pages
   return (
-    <div className="rounded-card bg-accent p-6 text-on-ink">
+    <div className="rounded-card bg-linear-to-r/srgb from-accent to-sky p-6 text-on-ink [--focus:var(--color-on-ink)]">
       <h2 className="text-[22px] leading-tight text-white">{t.faqAskTitle}</h2>
-      <p className="mt-3 text-on-ink-muted">{t.faqAskLead}</p>
+      <p className="mt-3">{t.faqAskLead}</p>
       <Link href={contactHref(lang)} className="btn-sky mt-5">
         {t.faqAskButton}
       </Link>

@@ -119,7 +119,7 @@ export const whyUsPage: PageDefinition = {
           })}
         </ul>
         {reasons.length > 0 && (
-          <div className="relative mt-16 overflow-hidden rounded-card bg-accent px-6 py-14 text-center sm:mt-24 sm:px-12 sm:py-20">
+          <div className="relative mt-16 overflow-hidden rounded-card bg-accent [--focus:var(--color-on-ink)] px-6 py-14 text-center sm:mt-24 sm:px-12 sm:py-20">
             {ctaPhoto && (
               <>
                 <CoverImage

@@ -79,7 +79,7 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
   const heading = 'mb-1 eyebrow text-accent-light'
 
   return (
-    <footer className="bg-ink text-on-ink">
+    <footer className="bg-ink text-on-ink [--focus:var(--color-on-ink)]">
       {/* The page ends in rounded corners over the dark footer (Boneshakers'
           touch, one of Agata's references): a straight edge, no ornament. */}
       <div

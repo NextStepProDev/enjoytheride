@@ -25,7 +25,7 @@ export function NotFoundContent({ lang }: { lang: Locale }) {
   const t = getDictionary(lang)
   return (
     <main>
-      <section className="relative isolate overflow-hidden bg-accent text-white">
+      <section className="relative isolate overflow-hidden bg-accent text-white [--focus:var(--color-on-ink)]">
         <RouteBreaksOff />
         <div className={`${PAGE_FRAME} flex flex-col items-start gap-5 py-16 sm:py-24`}>
           <p className="eyebrow text-accent-light">{t.notFound.eyebrow}</p>

@@ -500,6 +500,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
     ordinary text — a refused contact form looked as if nothing had happened
     (19.12.2026). Places Tailwind does not reach repeat the hex with a pointer to `globals.css`:
     the emails (`lib/email/layout.ts`), the manifest and `themeColor`.
+    A dark ground with links on it sets `[--focus:var(--color-on-ink)]`: the keyboard's focus
+    ring is navy by default, so on navy nobody saw it (28.12.2026).
 35. **Headings take the display face from the base layer** (`h1`–`h4` in
     `globals.css`); a component sets only size and leading.
 36. **The header's current-page mark compares `visiblePath(usePathname())`**:

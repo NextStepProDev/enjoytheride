@@ -159,6 +159,8 @@ test('brand: every page has the logo, the favicon and the link preview — subpa
     assert.match(head, /<link rel="apple-touch-icon" href="\/apple-icon\.png[^"]*"/, path)
     assert.match(head, /<meta name="theme-color" content="#00aeef"/, path)
     assert.match(html, /<img alt="Enjoy the Ride"[^>]*src="\/logo\/gradient\.svg"/, path)
+    // The keyboard's focus ring is navy by default: on the navy footer nobody saw it.
+    assert.match(html, /<footer class="[^"]*\[--focus:var\(--color-on-ink\)\]/, path)
   }
   // A subpage's title is in the logo's gradient and its face (Agata, 28.12.2026).
   const faq = await (await http('/en/faq')).text()

@@ -85,7 +85,11 @@ export function WhyUsTeaser({ lang, page }: { lang: Locale; page: WhyUsPage | nu
   if (reasons.length === 0) return null
   const t = getDictionary(lang)
   return (
-    <section aria-labelledby="home-why-us" data-road="dark" className="bg-ink text-on-ink">
+    <section
+      aria-labelledby="home-why-us"
+      data-road="dark"
+      className="bg-ink text-on-ink [--focus:var(--color-on-ink)]"
+    >
       <div data-road="past" className={`${PAGE_FRAME} ${ROAD_GAP} pb-20`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id="home-why-us" className="text-[34px] leading-tight sm:text-[44px]">

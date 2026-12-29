@@ -267,9 +267,11 @@ test('trips: a past trip keeps its page and says it took place', async () => {
   const html = await response.text()
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
   assert.match(main, /już się odbył/)
-  // The price stays; what only somebody booking needs goes.
-  assert.match(main, /Cena/)
-  assert.doesNotMatch(main, /Zaliczka|Uczestnicy/)
+  // What only somebody booking needs goes, the price included; the way to ask stays.
+  assert.doesNotMatch(main, /Cena|zł|Zaliczka|Uczestnicy/)
+  assert.match(main, /Zapytaj o/)
+  // With no numbers to show, no empty frame for them either.
+  assert.doesNotMatch(main, /<dl/)
 })
 
 test('trips: published only with its price, places and dates — a draft may wait for them', async () => {

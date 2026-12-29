@@ -889,7 +889,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
     `createBooking` and the hook of a booking added in the panel.
     - The trip's page says "30%"; the amount, "30% (2 097 zł)", comes in the
       form's summary, the emails and the contract (`depositLabel`). A trip that
-      has started says neither the deposit nor the least participants: nobody
+      has started says neither the price, the extras (29.12.2026, Mateusz), the
+      deposit nor the least participants: nobody
       can book it, and today's percent was not its own.
     - The booking keeps the amount AND the percent of the day. An amount the
       percent does not give (corrected by hand, or from before) is shown alone.

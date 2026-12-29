@@ -42,7 +42,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       <p className="text-muted">{t.error.lead}</p>
       {digest && (
         <p className="text-sm text-muted">
-          {t.error.reference}: <span className="font-mono">{digest}</span>
+          {t.error.reference}: {digest}
         </p>
       )}
       <button type="button" onClick={() => retry()} className="btn self-start">

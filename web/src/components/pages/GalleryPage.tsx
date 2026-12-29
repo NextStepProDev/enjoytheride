@@ -65,7 +65,7 @@ export const galleryPage: PageDefinition = {
     const path = localePath(lang, GALLERY[lang])
     return (
       <ContentPage lang={lang} heading={t.nav.gallery} empty={tiles.length === 0} wide>
-        <p className="mt-4 font-mono text-sm text-muted">{formatPhotoCount(lang, tiles.length)}</p>
+        <p className="mt-4 text-sm text-muted">{formatPhotoCount(lang, tiles.length)}</p>
         <ul className="mt-8 columns-1 gap-4 sm:columns-2 lg:columns-3">
           {tiles.map((photo, index) => (
             // The gap is PADDING, inside the tile, never a margin: a margin at

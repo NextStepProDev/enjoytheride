@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo, Inter, JetBrains_Mono } from 'next/font/google'
+import { Quicksand } from 'next/font/google'
 import { notFound } from 'next/navigation'
 
 import { hasLocale, LOCALES, OG_LOCALE } from '@/i18n/config'
@@ -11,26 +11,15 @@ import { OG_IMAGE } from '@/lib/brandAssets'
 import { BRAND, SITE_URL } from '@/lib/site'
 import '../globals.css'
 
-// The site's faces: Archivo EXPANDED for headings and prices (chosen 18.12.2026
-// from three samples — wide and heavy, the look Agata liked on a reference
-// site), Inter for text, JetBrains Mono for the small uppercase labels
-// (`eyebrow`). `latin-ext` on all three, or Polish diacritics fall back to
-// another typeface mid-word (rule 9). next/font serves the files from our
-// own server — no request to Google from the visitor, so no cookie question.
-// Archivo's `wdth` axis is what makes it expanded: `font-stretch: 125%` on the
-// display face (globals.css) — without the axis the browser fakes nothing
-// and the headings come out in the normal width.
-const inter = Inter({ subsets: ['latin', 'latin-ext'], display: 'swap', variable: '--font-inter' })
-const archivo = Archivo({
+// The site's face (chosen by Agata, 29.12.2026): Quicksand for everything but the
+// subpages' titles, which are in the logo's Twigs (globals.css). `latin-ext`, or
+// Polish diacritics fall back to another typeface mid-word (rule 9). next/font
+// serves the files from our own server — no request to Google from the visitor,
+// so no cookie question. Its boldest weight is 700.
+const quicksand = Quicksand({
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
-  axes: ['wdth'],
-  variable: '--font-archivo',
-})
-const mono = JetBrains_Mono({
-  subsets: ['latin', 'latin-ext'],
-  display: 'swap',
-  variable: '--font-jetbrains',
+  variable: '--font-quicksand',
 })
 
 /**
@@ -85,7 +74,7 @@ export default async function RootLayout({
   const { lang } = await params
   if (!hasLocale(lang)) notFound()
   return (
-    <html lang={lang} className={`${inter.variable} ${archivo.variable} ${mono.variable}`}>
+    <html lang={lang} className={quicksand.variable}>
       <body>
         <SiteHeader lang={lang} />
         {children}

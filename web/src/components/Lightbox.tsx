@@ -83,7 +83,7 @@ export function Lightbox({
         <div className="absolute inset-0 bg-shade/45" />
       </div>
       <div className="flex w-full items-center justify-between gap-4">
-        <p className="pl-2 font-mono text-sm text-on-ink" aria-live="polite">
+        <p className="pl-2 text-sm text-on-ink" aria-live="polite">
           {index + 1} {t.of} {photos.length}
         </p>
         <Link href={path} scroll={false} className={control} aria-label={t.close}>

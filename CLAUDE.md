@@ -33,9 +33,8 @@ are not in the repo.
 
 Design: **in progress** (17.12.2026) — a Claude Design project ("Enjoy the
 Ride — strona www", the owner's claude.ai account); since 18.12.2026 in the
-colours of **Agata's logo** (sky, navy and white — "Design tokens" below); headings in Archivo Expanded (replaced the design's Bricolage
-Grotesque on 18.12.2026, after the reference sites the owner picked), text in
-Inter, small labels in JetBrains Mono. Done in code: tokens
+colours of **Agata's logo** (sky, navy and white — "Design tokens" below); all in
+Quicksand (Agata's choice, 29.12.2026) but the subpages' titles, in the logo's Twigs. Done in code: tokens
 (`app/(frontend)/globals.css`), header with the phone menu, footer, trip card,
 list and page, home page (18.12.2026; its photo begins under
 the white header; below the trips, glimpses of "Dlaczego z nami?", "O nas" and the
@@ -930,7 +929,7 @@ only. Sky with a quarter of white in it, `accent-light`, is the accent text and 
 and surrounds an enlarged photo: the navy would turn them blue. **Every pair is checked by
 `lib/contrast.test.ts`**, which reads the `@theme` block — change a colour,
 run `npm test`. Radii: 6 px photos and cards, 10 px form fields, full pills
-for buttons and labels. Utilities: `eyebrow` (the monospaced uppercase
+for buttons and labels. Utilities: `eyebrow` (the small uppercase
 label), `btn`, `btn-outline` (the second action beside `btn`, in the text's
 colour), `btn-sky` (`btn` on a dark ground), `link-more`.
 
@@ -974,13 +973,13 @@ the pages, then bought it). ⚠️ **The file never goes into git, `public/` or 
 all public, and its licence forbids sharing it: it lies in the uploads volume,
 `fonts/twigs.woff2` (locally `web/uploads/fonts/`), and `/title-font.woff2` serves it
 (`lib/titleFont.ts`). `titleFont.test.ts` is red when git sees it.
-- **No Polish letters in it but "ó"**: a title with any other stays WHOLE in Archivo
+- **No Polish letters in it but "ó"**: a title with any other stays WHOLE in Quicksand
   (`inTitleFace`, `lib/titleFace.ts`), so the FAQ's title is "FAQ" and
   "O nas" says "Hej, tu Agata" (Mateusz; a migration changed both in the panel, 28.12.2026).
-- Without the file every title is in Archivo at its usual size: the enlarging is in the
+- Without the file every title is in Quicksand at its usual size: the enlarging is in the
   `@font-face` (`size-adjust`), not on the heading.
 - Only the titles over `HandUnderlined`; other headings, prices and the names on cards
-  stay in Archivo.
+  stay in Quicksand.
 
 **The header** (Agata's remarks, 25–27.12.2026; `SiteHeader`, `HeaderNav`): a white
 bar on every page, the home page too, with her logo on four fifths of its height. The
@@ -1160,14 +1159,13 @@ without it everything shows (covered by `home.int.ts`). Reduced motion and
 print show everything. Put `data-reveal` on the wrapping `li`, never on a
 link, a button or a `press-card`: their transition rules would replace it.
 
-Faces (`[lang]/layout.tsx`, all but the titles' Twigs through `next/font` with
-`latin-ext`):
-**Archivo with its `wdth` axis** for `h1`–`h4` and `font-display` — the base
-layer sets `font-stretch: 125%` on both; drop the axis and every heading
-silently goes back to normal width. Headings (not prices) also get
-`overflow-wrap: anywhere`: at this width one long word in a trip's title
-pushed a 390 px phone sideways (measured 18.12.2026). Inter for text,
-JetBrains Mono for `eyebrow`.
+Face (`[lang]/layout.tsx`, through `next/font` with `latin-ext`): **Quicksand for
+everything** — headings, texts, menu, buttons, `eyebrow` (chosen by Agata from a
+comparison, 29.12.2026; before it Archivo Expanded, Inter and JetBrains Mono) — but the
+subpages' titles, in Twigs. Its boldest weight is 700. Headings (not prices) get
+`overflow-wrap: anywhere`: one long word in a trip's title pushed a 390 px phone
+sideways (measured 18.12.2026). The contract's PDF stays in Inter (rule 41), emails in
+the mail program's own.
 
 Screenshots for a look: headless Chrome's window is at least 500 px wide, so
 `--window-size=390,…` renders at 500 and crops — use the DevTools protocol

@@ -422,16 +422,6 @@ export const Trips: CollectionConfig = {
               localized: true,
               admin: { description: 'Nawierzchnia, trudność, podjazdy, dla kogo.' },
             },
-            {
-              name: 'routeMap',
-              type: 'upload',
-              relationTo: 'media',
-              label: 'Mapa trasy',
-              admin: {
-                description:
-                  'Obrazek mapy (np. zrzut z Komoot). Pokazywany w całości, bez kadrowania.',
-              },
-            },
           ],
         },
         {

@@ -1,6 +1,5 @@
 import { HandUnderlined } from '@/components/HandUnderlined'
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -173,18 +172,12 @@ function TripContent({
   const included = textLines(trip.included)
   const excluded = textLines(trip.excluded)
   const extras = offeredExtras(trip)
-  // A map shows only with its size known (next/image needs it). The SAME test
-  // decides whether the route section exists, so it never renders as a bare heading.
-  const map =
-    isMedia(trip.routeMap) && trip.routeMap.url && trip.routeMap.width && trip.routeMap.height
-      ? trip.routeMap
-      : null
   const eyebrow = tripEyebrow(trip, lang)
   // For who may still book. On a finished trip today's percent would be untrue
   // the day it changes, and "when booking" is over.
   const deposit = !started && depositPercent > 0 ? `${depositPercent}%` : null
   const hasDescription = hasText(trip.summary) || hasRichText(trip.description)
-  const hasRoute = hasRichText(trip.route) || map
+  const hasRoute = hasRichText(trip.route)
 
   // [label, value, note under it]
   const facts: [string, string, string | null][] = [
@@ -331,27 +324,7 @@ function TripContent({
               <h2 id="trip-route" className={H2}>
                 {t.route}
               </h2>
-              {trip.route && hasRichText(trip.route) && (
-                <RichText data={trip.route} className="rich-text max-w-3xl" />
-              )}
-              {map?.width && map.height && map.url && (
-                // The whole map, never cropped — a cut-off route is a wrong route.
-                // `alt ?? ''` (rule 18); the LINK takes a name when the map has no alt.
-                <a
-                  href={map.url}
-                  aria-label={map.alt?.trim() ? undefined : t.routeMap}
-                  className="block rounded-card bg-surface [&_img]:rounded-card"
-                >
-                  <Image
-                    src={map.url}
-                    alt={map.alt ?? ''}
-                    width={map.width}
-                    height={map.height}
-                    sizes="(min-width: 80rem) 50rem, 100vw"
-                    className="h-auto w-full"
-                  />
-                </a>
-              )}
+              {trip.route && <RichText data={trip.route} className="rich-text max-w-3xl" />}
             </section>
           )}
         </div>

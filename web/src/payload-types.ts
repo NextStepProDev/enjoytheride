@@ -402,10 +402,6 @@ export interface Trip {
     [k: string]: unknown;
   } | null;
   /**
-   * Obrazek mapy (np. zrzut z Komoot). Pokazywany w całości, bez kadrowania.
-   */
-  routeMap?: (number | null) | Media;
-  /**
    * Na kartę wyjazdu i na górę jego strony.
    */
   cover?: (number | null) | Media;
@@ -1016,7 +1012,6 @@ export interface TripsSelect<T extends boolean = true> {
   distanceKm?: T;
   elevationGainM?: T;
   route?: T;
-  routeMap?: T;
   cover?: T;
   gallery?: T;
   bookings?: T;

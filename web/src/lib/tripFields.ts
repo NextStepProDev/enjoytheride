@@ -55,6 +55,15 @@ export function validateMinParticipants(value: unknown, places: unknown): Valida
   return true
 }
 
+/** One of the five steps (`lib/difficulty.ts`), or none. */
+export function validateDifficulty(value: unknown): Validation {
+  if (isEmpty(value)) return true
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 5) {
+    return 'Liczba całkowita od 1 do 5.'
+  }
+  return true
+}
+
 /** Distance and climbing: optional, whole kilometres / metres, never negative. */
 export function validateWholeMeasure(value: unknown): Validation {
   if (isEmpty(value)) return true

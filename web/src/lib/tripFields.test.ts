@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 
 import {
   validateMinParticipants,
+  validateDifficulty,
   validatePlaces,
   validateWholeAmount,
   validateWholeMeasure,
@@ -29,6 +30,13 @@ test('the minimum of participants: optional, whole, never above the places', () 
   }
   assert.match(String(validateMinParticipants(13, 12)), /niż liczba miejsc/)
   assert.equal(validateMinParticipants(8, null), true, 'a draft with no places yet')
+})
+
+test('the difficulty: a whole step from 1 to 5, or none', () => {
+  for (const ok of [1, 3, 5, null, undefined, '']) assert.equal(validateDifficulty(ok), true)
+  for (const bad of [0, 6, 2.5, -1, '3', Number.NaN]) {
+    assert.equal(typeof validateDifficulty(bad), 'string', String(bad))
+  }
 })
 
 test('distance and climbing are whole and never negative', () => {

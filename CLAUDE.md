@@ -89,7 +89,7 @@ API (`/api`) are the same Next server.
 
 | Collection | Slug | Public read | What for |
 |---|---|---|---|
-| `Trips` | `trips` | published | the offer (price, places — the panel's limit, the least participants — shown on the page, booking status, kind, what is / is not included, programme with per-day numbers, route, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
+| `Trips` | `trips` | published | the offer (price, places — the panel's limit, the least participants — shown on the page, booking status, kind, difficulty — rule 48, what is / is not included, programme with per-day numbers, route, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
 | `Extras` | `extras` | **no** (seen through the trip that offers them) | "Dodatki" — the one list of extras (name, price, a choice such as sizes); a trip picks from it — rule 45 |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
 | `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off; a photo opens enlarged on the page (rule 43) |
@@ -110,6 +110,7 @@ API (`/api`) are the same Next server.
 | `ContactPage` | `contact-page` | "Kontakt" text above the contact form (rule 44); the details beside it come from `site-config`; drafts |
 | `TermsOfParticipation`, `FinancialGuarantee`, `StandardInformationForm`, `PrivacyPolicy`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `standard-information-form`, `privacy-policy`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking points at the text in force (terms and the Standard Information Form, rule 39) |
 | `ContractConfig` | `contract-config` | "Umowy" — the stamp with signature put into every contract; read by the panel only (`site-config` is public) |
+| `DifficultyScale` | `difficulty-scale` | "Stopnie trudności" (group "Ustawienia") — the names and descriptions of the five steps of difficulty, one list for every trip (rule 48) |
 | `SiteConfig` | `site-config` | contact details, social profiles (a full address, or the panel refuses it), the one deposit in percent (rule 47), company details (name, address, NIP, REGON with checksums — `lib/companyFields.ts`, tour operator register no.) — the footer, the contract, and the controller named in the forms' clauses |
 
 ⚠️ **A global's slug must not end in "s"** — Payload strips it to name the
@@ -899,6 +900,19 @@ Carried over from `abcwspinania` (its rule number in brackets):
       0.41.2 (27.12.2026). ⚠️ A rollback from there goes to 0.41.1 at the furthest: the
       versions before read the columns, and every page with trips would come up empty.
     - Covered by `lib/deposit.test.ts` and `bookings.int.ts` ("deposit: …").
+48. **A trip's difficulty** (29.12.2026, Agata's idea): `Trips.difficulty`, a step from 1
+    to 5 or none (then nothing is said); its words are the global `difficulty-scale`,
+    with texts to start from in the migration. Five fixed groups, not an array: a trip
+    stores the number. `lib/difficulty.ts` (pure), `components/Difficulty.tsx`.
+    - **Peaks, not stars**: stars read as a rating. Agata is still to choose
+      (`pytania.md`): another symbol = `SYMBOL` in one place.
+    - On the cards and among a trip's facts, a finished one's too; not on "Za nami".
+    - The legend under "i" is the browser's own `popover`: no script, Esc and a click
+      beside it close it. ONE on a page, whichever "i" opened it, which is also its
+      anchor. Never give it a `display`: closed, it would show. The CSS places it
+      (`position-try`), centred where the browser cannot. Measured in Chromium from 320
+      to 1920 px; no test sees the place, so after a change measure again.
+    - Covered by `lib/difficulty.test.ts` and `trips.int.ts` ("the difficulty").
 
 ## Design tokens
 

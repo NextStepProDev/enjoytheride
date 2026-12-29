@@ -6,6 +6,7 @@ import { exportTripHandler } from '../lib/tripExport'
 import { announceFreedPlace } from '../lib/waitlistNotice'
 import {
   REQUIRED,
+  validateDifficulty,
   validateMinParticipants,
   validatePlaces,
   validateWholeAmount,
@@ -208,6 +209,20 @@ export const Trips: CollectionConfig = {
                 { label: 'Gravel', value: 'gravel' },
               ],
               admin: { description: 'Na kartę i stronę wyjazdu, przed regionem.' },
+            },
+            {
+              // The number of a step in `globals/DifficultyScale.ts`, where its words are.
+              name: 'difficulty',
+              type: 'number',
+              label: 'Stopień trudności (1–5)',
+              min: 1,
+              max: 5,
+              validate: validateDifficulty,
+              admin: {
+                step: 1,
+                description:
+                  '1 = najłatwiejszy, 5 = najtrudniejszy. Puste = nie pokazuje się. Nazwy i opisy stopni zmienisz w „Ustawienia” → „Stopnie trudności”.',
+              },
             },
             {
               name: 'description',

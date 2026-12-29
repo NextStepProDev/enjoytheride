@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { difficultyOf, type DifficultyStep } from '@/lib/difficulty'
 import { tripPaths } from '@/lib/seo'
 import {
   formatDateRange,
@@ -13,12 +14,14 @@ import {
 import type { Trip } from '@/payload-types'
 
 import { CoverImage } from './CoverImage'
+import { DifficultyInfo, DifficultyMark } from './Difficulty'
 import { tripEyebrow, TripStatus } from './TripStatus'
 
 /**
  * A trip on a list (18.12.2026, after the reference sites Agata picked): no
  * frame or shadow — a 4:3 photo with the booking status on it, kind · region,
- * the name, then the facts as rows under hairlines (dates, route, price),
+ * the name, then the facts as rows under hairlines (dates, route,
+ * difficulty, price),
  * each with a small uppercase label, the price larger.
  *
  * The whole card is clickable, but the only link is the name (stretched over
@@ -30,14 +33,18 @@ import { tripEyebrow, TripStatus } from './TripStatus'
 export function TripCard({
   trip,
   lang,
+  steps,
   heading: Heading = 'h2',
 }: {
   trip: Trip
   lang: Locale
+  /** The steps of difficulty in words; the page also renders their `DifficultyLegend`. */
+  steps: DifficultyStep[]
   /** `h3` under a section's own `h2` (the home page); `h2` on the list. */
   heading?: 'h2' | 'h3'
 }) {
   const t = getDictionary(lang).trips
+  const difficulty = difficultyOf(trip)
   const eyebrow = tripEyebrow(trip, lang)
   const route = [
     typeof trip.distanceKm === 'number' ? formatMeasure(lang, trip.distanceKm, 'km') : null,
@@ -84,6 +91,18 @@ export function TripCard({
               <dd className="text-right text-[15px]">{value}</dd>
             </div>
           ))}
+          {difficulty && (
+            <div className="flex items-center justify-between gap-2 border-t border-line py-2.5">
+              <dt className="eyebrow shrink-0 text-muted">
+                {t.difficulty}
+                <DifficultyInfo steps={steps} lang={lang} />
+              </dt>
+              <dd className="flex flex-wrap items-center justify-end gap-x-2.5 text-right text-[15px]">
+                {steps[difficulty - 1]?.name}
+                <DifficultyMark level={difficulty} lang={lang} />
+              </dd>
+            </div>
+          )}
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line pt-3">
             <dt className="eyebrow shrink-0 text-muted">{t.pricePerPerson}</dt>
             <dd className="font-display text-[24px] font-bold whitespace-nowrap">

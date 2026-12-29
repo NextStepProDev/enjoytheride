@@ -3,6 +3,7 @@ import type { GlobalConfig } from 'payload'
 import { AboutPage } from './AboutPage'
 import { ContactPage } from './ContactPage'
 import { ContractConfig } from './ContractConfig'
+import { DifficultyScale } from './DifficultyScale'
 import { FaqPage } from './FaqPage'
 import { HomePage } from './HomePage'
 import {
@@ -31,5 +32,6 @@ export const globals: GlobalConfig[] = [
   PrivacyPolicy,
   TermsOfService,
   SiteConfig,
+  DifficultyScale,
   ContractConfig,
 ]

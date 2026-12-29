@@ -2,7 +2,13 @@ import assert from 'node:assert/strict'
 
 import sharp from 'sharp'
 
-import { getPastTrips, getPublishedTripSlugs, getTripBySlug, getUpcomingTrips } from '@/lib/content'
+import {
+  getDifficultySteps,
+  getPastTrips,
+  getPublishedTripSlugs,
+  getTripBySlug,
+  getUpcomingTrips,
+} from '@/lib/content'
 import { startOfPolishDay } from '@/lib/polishDay'
 
 import { cleanup, http, makeTrip, payload, tag, test } from './harness'
@@ -272,6 +278,64 @@ test('trips: a past trip keeps its page and says it took place', async () => {
   assert.match(main, /Zapytaj o/)
   // With no numbers to show, no empty frame for them either.
   assert.doesNotMatch(main, /<dl/)
+})
+
+test('trips: the difficulty — its step, its words from the panel, one legend; none chosen, nothing said', async () => {
+  const mainOf = async (path: string) => {
+    const response = await http(path)
+    assert.equal(response.status, 200, path)
+    // Plain spaces: the page never leaves "z" alone at the end of a line (rule 26).
+    const html = (await response.text()).replaceAll('\u00a0', ' ')
+    return html.slice(html.indexOf('<main'), html.indexOf('</main>'))
+  }
+  const count = (html: string, part: string) => html.split(part).length - 1
+  const trip = await makeTrip(true)
+  const none = await mainOf(`/wyjazdy/${trip.slug}`)
+  assert.doesNotMatch(none, /Trudność|difficulty-legend/)
+
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    data: { difficulty: 3 },
+    overrideAccess: true,
+  })
+  await payload.update({
+    collection: 'trips',
+    id: trip.id,
+    locale: 'en',
+    data: { title: `Trip ${tag}` },
+    overrideAccess: true,
+  })
+  for (const [lang, path, said] of [
+    ['pl', `/wyjazdy/${trip.slug}`, '3 z 5'],
+    ['en', `/en/trips/${trip.slug}`, '3 of 5'],
+  ] as const) {
+    const html = await mainOf(path)
+    const steps = await getDifficultySteps(lang)
+    for (const { name, description } of steps) {
+      assert.ok(name && description, `a step without words in ${lang}`)
+      assert.ok(html.includes(description), description)
+    }
+    // Beside the trip's own mark, then once more in the legend, where it is the current one.
+    assert.equal(count(html, said), 2)
+    assert.equal(count(html, `>${steps[2]!.name}</`), 2)
+    assert.match(html, /aria-current="true"[^>]*><span[^>]*><span[^>]*><span[^>]*>3 /)
+    // Every opener points at the one window there is.
+    assert.equal(count(html, 'id="difficulty-legend"'), 1)
+    assert.match(html, /<button[^>]*popoverTarget="difficulty-legend"/i)
+  }
+
+  for (const difficulty of [0, 6, 2.5]) {
+    await assert.rejects(
+      payload.update({
+        collection: 'trips',
+        id: trip.id,
+        data: { difficulty },
+        overrideAccess: true,
+      }),
+      /Stopień trudności/,
+    )
+  }
 })
 
 test('trips: published only with its price, places and dates — a draft may wait for them', async () => {

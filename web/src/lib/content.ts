@@ -6,6 +6,7 @@ import type { Locale } from '@/i18n/config'
 import { takenPlaces, waitingPeople } from '@/lib/bookingService'
 import { tripBookingStatus } from '@/lib/bookings'
 import { DEFAULT_DEPOSIT_PERCENT } from '@/lib/deposit'
+import { difficultySteps, type DifficultyStep } from '@/lib/difficulty'
 import { startOfPolishDay } from '@/lib/polishDay'
 import { hasRichText } from '@/lib/pageContent'
 import type { GalleryPhoto, SiteConfig, Trip } from '@/payload-types'
@@ -54,6 +55,23 @@ export function getSiteConfig(locale: Locale): Promise<SiteConfig> {
     (payload) =>
       payload.findGlobal({ slug: 'site-config', locale, fallbackLocale: false, depth: 0 }),
     EMPTY_SITE_CONFIG,
+  )
+}
+
+/** What the five steps of difficulty are called in `locale`; nameless without a database. */
+export function getDifficultySteps(locale: Locale): Promise<DifficultyStep[]> {
+  return withPayloadSafe(
+    'difficulty-scale',
+    async (payload) =>
+      difficultySteps(
+        await payload.findGlobal({
+          slug: 'difficulty-scale',
+          locale,
+          fallbackLocale: false,
+          depth: 0,
+        }),
+      ),
+    difficultySteps(null),
   )
 }
 

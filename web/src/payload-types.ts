@@ -124,6 +124,7 @@ export interface Config {
     'privacy-policy': PrivacyPolicy;
     'terms-of-service': TermsOfService;
     'site-config': SiteConfig;
+    'difficulty-scale': DifficultyScale;
     'contract-config': ContractConfig;
   };
   globalsSelect: {
@@ -138,6 +139,7 @@ export interface Config {
     'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
     'terms-of-service': TermsOfServiceSelect<false> | TermsOfServiceSelect<true>;
     'site-config': SiteConfigSelect<false> | SiteConfigSelect<true>;
+    'difficulty-scale': DifficultyScaleSelect<false> | DifficultyScaleSelect<true>;
     'contract-config': ContractConfigSelect<false> | ContractConfigSelect<true>;
   };
   locale: 'pl' | 'en';
@@ -317,6 +319,10 @@ export interface Trip {
    * Na kartę i stronę wyjazdu, przed regionem.
    */
   kind?: ('road' | 'gravel') | null;
+  /**
+   * 1 = najłatwiejszy, 5 = najtrudniejszy. Puste = nie pokazuje się. Nazwy i opisy stopni zmienisz w „Ustawienia” → „Stopnie trudności”.
+   */
+  difficulty?: number | null;
   description?: {
     root: {
       type: string;
@@ -986,6 +992,7 @@ export interface TripsSelect<T extends boolean = true> {
   summary?: T;
   region?: T;
   kind?: T;
+  difficulty?: T;
   description?: T;
   price?: T;
   places?: T;
@@ -1603,6 +1610,67 @@ export interface SiteConfig {
   createdAt?: string | null;
 }
 /**
+ * Nazwy i opisy pięciu stopni, wspólne dla wszystkich wyjazdów. Stopień wybierasz przy wyjeździe, w zakładce „Opis”.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "difficulty-scale".
+ */
+export interface DifficultyScale {
+  id: number;
+  level1?: {
+    /**
+     * Jedno, dwa słowa: pokazuje się przy każdym wyjeździe.
+     */
+    name?: string | null;
+    /**
+     * Jedno, dwa zdania do okienka z legendą.
+     */
+    description?: string | null;
+  };
+  level2?: {
+    /**
+     * Jedno, dwa słowa: pokazuje się przy każdym wyjeździe.
+     */
+    name?: string | null;
+    /**
+     * Jedno, dwa zdania do okienka z legendą.
+     */
+    description?: string | null;
+  };
+  level3?: {
+    /**
+     * Jedno, dwa słowa: pokazuje się przy każdym wyjeździe.
+     */
+    name?: string | null;
+    /**
+     * Jedno, dwa zdania do okienka z legendą.
+     */
+    description?: string | null;
+  };
+  level4?: {
+    /**
+     * Jedno, dwa słowa: pokazuje się przy każdym wyjeździe.
+     */
+    name?: string | null;
+    /**
+     * Jedno, dwa zdania do okienka z legendą.
+     */
+    description?: string | null;
+  };
+  level5?: {
+    /**
+     * Jedno, dwa słowa: pokazuje się przy każdym wyjeździe.
+     */
+    name?: string | null;
+    /**
+     * Jedno, dwa zdania do okienka z legendą.
+     */
+    description?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Umowa powstaje z danych zapisu i z „Ustawień serwisu” (dane firmy). Tu: pieczątka z podpisem, którą system wstawia do każdej umowy.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1785,6 +1853,45 @@ export interface SiteConfigSelect<T extends boolean = true> {
         nip?: T;
         regon?: T;
         tourismRegister?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "difficulty-scale_select".
+ */
+export interface DifficultyScaleSelect<T extends boolean = true> {
+  level1?:
+    | T
+    | {
+        name?: T;
+        description?: T;
+      };
+  level2?:
+    | T
+    | {
+        name?: T;
+        description?: T;
+      };
+  level3?:
+    | T
+    | {
+        name?: T;
+        description?: T;
+      };
+  level4?:
+    | T
+    | {
+        name?: T;
+        description?: T;
+      };
+  level5?:
+    | T
+    | {
+        name?: T;
+        description?: T;
       };
   updatedAt?: T;
   createdAt?: T;

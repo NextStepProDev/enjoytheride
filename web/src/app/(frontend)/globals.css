@@ -383,6 +383,69 @@
   }
 }
 
+/* The legend of the difficulty steps (`components/Difficulty.tsx`): beside its "i"
+   where the browser can place it, in the middle of the screen where it cannot. The
+   "i" that opened it is its anchor by itself. Under it or above it; with room for
+   neither, at its side, and on a phone in the middle: never past the window's edge. */
+.difficulty-legend {
+  /* The middle, for a browser without the placing below: Tailwind resets the margins. */
+  margin: auto;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  padding: 0.625rem 0.75rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: white;
+  color: var(--color-ink);
+  box-shadow: 0 14px 44px color-mix(in srgb, var(--color-accent) 24%, transparent);
+}
+@supports (position-area: bottom) {
+  .difficulty-legend {
+    inset: auto;
+    /* On a trip's own page the peaks stand between the "i" and the window (`--gap`). */
+    margin: var(--gap, 0.5rem) 1rem 0.5rem;
+    position-area: bottom span-all;
+    justify-self: center;
+    position-try-fallbacks: --legend-above, --legend-middle;
+  }
+  @media (width >= 40rem) {
+    .difficulty-legend {
+      margin-inline: 0;
+      position-area: bottom span-right;
+      justify-self: auto;
+      position-try-fallbacks:
+        flip-inline, --legend-above-right, --legend-above-left, --legend-left, --legend-right;
+    }
+  }
+}
+@position-try --legend-above {
+  margin-block: 0.5rem;
+  position-area: top span-all;
+}
+@position-try --legend-middle {
+  margin-block: 0.5rem;
+  position-area: span-all;
+  place-self: center;
+}
+@position-try --legend-above-right {
+  margin-block: 0.5rem;
+  position-area: top span-right;
+}
+@position-try --legend-above-left {
+  margin-block: 0.5rem;
+  position-area: top span-left;
+}
+@position-try --legend-left {
+  /* The peaks begin some way to the left of the "i". */
+  margin: 0.5rem calc(var(--gap, 0.5rem) * 1.4) 0.5rem 0.5rem;
+  position-area: left span-all;
+}
+@position-try --legend-right {
+  margin: 0.5rem;
+  position-area: right span-all;
+}
+
 /* Letters that already stand on ink: a finished trip's name. */
 @utility on-hero {
   text-shadow:

@@ -22,6 +22,7 @@ import * as migration_20261224_154243_trip_extras from './20261224_154243_trip_e
 import * as migration_20261225_163601_deposit_percent from './20261225_163601_deposit_percent';
 import * as migration_20261227_122644_drop_trip_deposit from './20261227_122644_drop_trip_deposit';
 import * as migration_20261228_214500_page_headings from './20261228_214500_page_headings';
+import * as migration_20261229_132716_trip_difficulty from './20261229_132716_trip_difficulty';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261228_214500_page_headings.up,
     down: migration_20261228_214500_page_headings.down,
-    name: '20261228_214500_page_headings'
+    name: '20261228_214500_page_headings',
+  },
+  {
+    up: migration_20261229_132716_trip_difficulty.up,
+    down: migration_20261229_132716_trip_difficulty.down,
+    name: '20261229_132716_trip_difficulty'
   },
 ];

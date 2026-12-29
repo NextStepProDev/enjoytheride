@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { hasLocale, LOCALES, localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { CoverImage } from '@/components/CoverImage'
+import { DifficultyInfo, DifficultyLegend, DifficultyMark } from '@/components/Difficulty'
 import { Lightbox, type Query } from '@/components/Lightbox'
 import { PreviewBanner } from '@/components/PreviewBanner'
 import { ProgrammeRoad } from '@/components/ProgrammeRoad'
@@ -13,7 +14,8 @@ import { tripEyebrow, TripStatus } from '@/components/TripStatus'
 import { RichText } from '@/components/RichText'
 import { bookingHref } from '@/components/pages/BookingPage'
 import { contactHref } from '@/lib/contactForm'
-import { getSiteConfig, getTripBySlug } from '@/lib/content'
+import { getDifficultySteps, getSiteConfig, getTripBySlug } from '@/lib/content'
+import { difficultyOf, type DifficultyStep } from '@/lib/difficulty'
 import { offeredExtras } from '@/lib/extras'
 import { photoHref, tileDomId } from '@/lib/gallery'
 import { isPreviewRequest } from '@/lib/preview'
@@ -92,6 +94,7 @@ export function tripRoute(only: Locale) {
           <TripContent
             trip={trip}
             depositPercent={depositPercent}
+            steps={await getDifficultySteps(lang)}
             lang={lang}
             query={await searchParams}
             preview={preview}
@@ -132,6 +135,7 @@ const H2 = 'text-[30px] leading-[1.1] sm:text-[40px]'
 function TripContent({
   trip,
   depositPercent,
+  steps,
   lang,
   query,
   preview,
@@ -139,6 +143,8 @@ function TripContent({
   trip: Trip
   /** One for every trip (`lib/deposit.ts`); 0 = none, and nothing is said. */
   depositPercent: number
+  /** The steps of difficulty in words, for the legend and this trip's own. */
+  steps: DifficultyStep[]
   lang: Locale
   query: Query
   preview: boolean
@@ -175,6 +181,7 @@ function TripContent({
   // (29.12.2026): the page keeps what it was like, not what it cost.
   const extras = started ? [] : offeredExtras(trip)
   const eyebrow = tripEyebrow(trip, lang)
+  const difficulty = difficultyOf(trip)
   // For who may still book. On a finished trip today's percent would be untrue
   // the day it changes, and "when booking" is over.
   const deposit = !started && depositPercent > 0 ? `${depositPercent}%` : null
@@ -255,7 +262,7 @@ function TripContent({
             {t.past}
           </p>
         )}
-        {facts.length > 0 && (
+        {(facts.length > 0 || difficulty) && (
           <dl className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-6 gap-y-7 border-t border-b border-t-ink border-b-line py-7">
             {facts.map(([label, value, note]) => (
               <div key={label} className="@container flex flex-col gap-1">
@@ -268,8 +275,23 @@ function TripContent({
                 {note && <dd className="text-sm text-muted">{note}</dd>}
               </div>
             ))}
+            {difficulty && (
+              <div className="flex flex-col gap-1">
+                <dt className="eyebrow text-muted">
+                  {t.difficulty}
+                  <DifficultyInfo steps={steps} lang={lang} />
+                </dt>
+                <dd className="flex h-10 items-center">
+                  <DifficultyMark level={difficulty} lang={lang} size="large" />
+                </dd>
+                {steps[difficulty - 1]?.name && (
+                  <dd className="text-sm text-muted">{steps[difficulty - 1]?.name}</dd>
+                )}
+              </div>
+            )}
           </dl>
         )}
+        {difficulty && <DifficultyLegend steps={steps} lang={lang} current={difficulty} />}
       </section>
 
       <div className={`${WRAP} flex flex-wrap items-start gap-16 pt-20`}>

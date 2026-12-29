@@ -2,11 +2,13 @@ import Link from 'next/link'
 import type { CSSProperties } from 'react'
 
 import { CoverImage } from '@/components/CoverImage'
+import { DifficultyLegend } from '@/components/Difficulty'
 import { HomeRoad } from '@/components/HomeRoad'
 import { TripCard } from '@/components/TripCard'
 import { localePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
-import { getPageContent, getSiteConfig, getUpcomingTrips } from '@/lib/content'
+import { getDifficultySteps, getPageContent, getSiteConfig, getUpcomingTrips } from '@/lib/content'
+import { difficultyOf } from '@/lib/difficulty'
 import { hasRichText, hasText } from '@/lib/pageContent'
 import { photoGround } from '@/lib/photoGround'
 import { alternates, HOME, TRIPS } from '@/lib/seo'
@@ -56,7 +58,7 @@ export const homePage: PageDefinition = {
   async render(lang, draft) {
     const t = getDictionary(lang)
     // The glimpses read the PUBLISHED pages: the preview is of this page only.
-    const [page, upcoming, about, whyUs, tiles, config, guarantee] = await Promise.all([
+    const [page, upcoming, about, whyUs, tiles, config, guarantee, steps] = await Promise.all([
       getPageContent('home-page', lang, draft),
       getUpcomingTrips(lang),
       getPageContent('about-page', lang),
@@ -64,6 +66,7 @@ export const homePage: PageDefinition = {
       getTiles(lang),
       getSiteConfig(lang),
       getPageContent('financial-guarantee', lang),
+      getDifficultySteps(lang),
     ])
     const trips = upcoming.filter((trip) => hasText(trip.title)).slice(0, NEXT)
     const filled = (value: string | null | undefined) => (hasText(value) ? value.trim() : null)
@@ -127,10 +130,11 @@ export const homePage: PageDefinition = {
             <ul className="mt-10 grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-x-8 gap-y-12">
               {trips.map((trip) => (
                 <li key={trip.id} data-reveal="">
-                  <TripCard trip={trip} lang={lang} heading="h3" />
+                  <TripCard trip={trip} lang={lang} steps={steps} heading="h3" />
                 </li>
               ))}
             </ul>
+            {trips.some(difficultyOf) && <DifficultyLegend steps={steps} lang={lang} />}
           </section>
         )}
 

@@ -118,6 +118,7 @@ const pl = {
       required: 'To pole jest wymagane.',
       tooLong: 'Za długie.',
       tooShort: 'Napisz trochę więcej — choć jedno zdanie.',
+      link: 'Usuń adresy stron (linki) i wyślij jeszcze raz.',
       email: 'Wpisz adres e-mail, np. imie@example.com.',
       phone: 'Wpisz numer telefonu, np. +48 600 100 200.',
       consent: 'Bez tego potwierdzenia nie możemy przyjąć wiadomości.',

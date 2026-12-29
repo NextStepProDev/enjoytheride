@@ -114,6 +114,7 @@ const en: Dictionary = {
       required: 'This field is required.',
       tooLong: 'Too long.',
       tooShort: 'Please write a little more — a sentence at least.',
+      link: 'Please remove web addresses (links) and send again.',
       email: 'Enter an email address, e.g. name@example.com.',
       phone: 'Enter a phone number, e.g. +48 600 100 200.',
       consent: 'We cannot accept the message without this confirmation.',

@@ -171,7 +171,9 @@ function TripContent({
   const tripPath = localePath(lang, tripPaths(trip.slug)[lang])
   const included = textLines(trip.included)
   const excluded = textLines(trip.excluded)
-  const extras = offeredExtras(trip)
+  // Nobody can book a trip that has started, and its price is not the next one's
+  // (29.12.2026): the page keeps what it was like, not what it cost.
+  const extras = started ? [] : offeredExtras(trip)
   const eyebrow = tripEyebrow(trip, lang)
   // For who may still book. On a finished trip today's percent would be untrue
   // the day it changes, and "when booking" is over.
@@ -181,7 +183,9 @@ function TripContent({
 
   // [label, value, note under it]
   const facts: [string, string, string | null][] = [
-    [t.price, formatPrice(lang, trip.price), t.perPerson],
+    ...(!started
+      ? [[t.price, formatPrice(lang, trip.price), t.perPerson] as [string, string, string]]
+      : []),
     ...(deposit ? [[t.deposit, deposit, t.onBooking] as [string, string, string]] : []),
     ...(!started && typeof trip.minParticipants === 'number'
       ? [[t.participants, `${t.minimum} ${trip.minParticipants}`, null] as [string, string, null]]
@@ -251,19 +255,21 @@ function TripContent({
             {t.past}
           </p>
         )}
-        <dl className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-6 gap-y-7 border-t border-b border-t-ink border-b-line py-7">
-          {facts.map(([label, value, note]) => (
-            <div key={label} className="@container flex flex-col gap-1">
-              <dt className="eyebrow text-muted">{label}</dt>
-              {/* Sized by its column: "PLN 12,990" cannot break, and at a fixed
+        {facts.length > 0 && (
+          <dl className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-6 gap-y-7 border-t border-b border-t-ink border-b-line py-7">
+            {facts.map(([label, value, note]) => (
+              <div key={label} className="@container flex flex-col gap-1">
+                <dt className="eyebrow text-muted">{label}</dt>
+                {/* Sized by its column: "PLN 12,990" cannot break, and at a fixed
                   size it pushed a phone's page sideways (24.12.2026). */}
-              <dd className="font-display text-[min(32px,14.5cqw)] leading-tight font-semibold">
-                {value}
-              </dd>
-              {note && <dd className="text-sm text-muted">{note}</dd>}
-            </div>
-          ))}
-        </dl>
+                <dd className="font-display text-[min(32px,14.5cqw)] leading-tight font-semibold">
+                  {value}
+                </dd>
+                {note && <dd className="text-sm text-muted">{note}</dd>}
+              </div>
+            ))}
+          </dl>
+        )}
       </section>
 
       <div className={`${WRAP} flex flex-wrap items-start gap-16 pt-20`}>
@@ -330,20 +336,22 @@ function TripContent({
         </div>
 
         <aside
-          aria-label={t.pricePerPerson}
+          aria-label={started ? t.ask : t.pricePerPerson}
           className="flex min-w-0 max-w-[420px] flex-[1_1_320px] flex-col gap-5 rounded-card bg-surface p-8 lg:sticky lg:top-6"
         >
-          <div>
-            <p className="eyebrow text-muted">{t.pricePerPerson}</p>
-            <p className="mt-1 font-display text-[40px] leading-tight font-semibold">
-              {formatPrice(lang, trip.price)}
-            </p>
-            {deposit && (
-              <p className="mt-1 text-[15px] text-muted">
-                {t.deposit} {deposit} {t.onBooking}
+          {!started && (
+            <div>
+              <p className="eyebrow text-muted">{t.pricePerPerson}</p>
+              <p className="mt-1 font-display text-[40px] leading-tight font-semibold">
+                {formatPrice(lang, trip.price)}
               </p>
-            )}
-          </div>
+              {deposit && (
+                <p className="mt-1 text-[15px] text-muted">
+                  {t.deposit} {deposit} {t.onBooking}
+                </p>
+              )}
+            </div>
+          )}
           {included.length > 0 && (
             <div>
               <h2 className="mb-3 text-xl">{t.included}</h2>

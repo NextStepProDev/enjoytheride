@@ -198,7 +198,7 @@ test('trips: a link around a photo without alt text still has a name', async () 
     collection: 'trips',
     id: trip.id,
     locale: 'pl',
-    data: { routeMap: photo.id, gallery: [photo.id] },
+    data: { gallery: [photo.id] },
     overrideAccess: true,
   })
   const html = await (await http(`/wyjazdy/${trip.slug}`)).text()

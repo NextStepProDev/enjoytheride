@@ -48,7 +48,6 @@ const en: Dictionary = {
     extras: 'Extras',
     free: 'no extra charge',
     about: 'About the trip',
-    routeMap: 'Route map',
     ask: 'Ask about this trip',
     breadcrumb: 'Breadcrumb',
     kind: { road: 'Road', gravel: 'Gravel' },

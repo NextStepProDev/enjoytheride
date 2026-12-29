@@ -90,7 +90,7 @@ API (`/api`) are the same Next server.
 
 | Collection | Slug | Public read | What for |
 |---|---|---|---|
-| `Trips` | `trips` | published | the offer (price, places — the panel's limit, the least participants — shown on the page, booking status, kind, what is / is not included, programme with per-day numbers, route and its map, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
+| `Trips` | `trips` | published | the offer (price, places — the panel's limit, the least participants — shown on the page, booking status, kind, what is / is not included, programme with per-day numbers, route, photos) — `/wyjazdy` ↔ `/en/trips`, a trip at `/wyjazdy/<slug>` ↔ `/en/trips/<slug>` |
 | `Extras` | `extras` | **no** (seen through the trip that offers them) | "Dodatki" — the one list of extras (name, price, a choice such as sizes); a trip picks from it — rule 45 |
 | `Media` | `media` | yes | photos; `alt` optional and localised |
 | `GalleryPhotos` | `gallery-photos` | yes | photos on `/galeria` — a separate collection, not a flag in Media *(ABC rule 22)*; crop on, focal point off; a photo opens enlarged on the page (rule 43) |
@@ -799,7 +799,6 @@ Carried over from `abcwspinania` (its rule number in brackets):
       with the same `sizes`, so the arrow finds them cached. The photo fills
       its band with `object-contain` (no layout jump between shapes), hence
       no rounded corners on it.
-    - The route map still opens the file: a map wants the browser's zoom.
     - Covered by `tests/integration/gallery.int.ts` (server HTML) and
       `lib/gallery.test.ts`.
 

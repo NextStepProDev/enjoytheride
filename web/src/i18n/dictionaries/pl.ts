@@ -51,7 +51,6 @@ const pl = {
     extras: 'Dodatki',
     free: 'bez dopłaty',
     about: 'O wyjeździe',
-    routeMap: 'Mapa trasy',
     ask: 'Zapytaj o ten wyjazd',
     breadcrumb: 'Ścieżka',
     kind: { road: 'Szosa', gravel: 'Gravel' },

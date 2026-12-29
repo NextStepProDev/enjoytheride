@@ -19,7 +19,7 @@ import { tripEyebrow, TripStatus } from './TripStatus'
  * A trip on a list (18.12.2026, after the reference sites Agata picked): no
  * frame or shadow — a 4:3 photo with the booking status on it, kind · region,
  * the name, then the facts as rows under hairlines (dates, route, price),
- * each with a monospaced label, the price in the display face.
+ * each with a small uppercase label, the price larger.
  *
  * The whole card is clickable, but the only link is the name (stretched over
  * the card with `after:`), so a screen reader hears one link with the trip's

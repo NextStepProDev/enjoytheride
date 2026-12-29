@@ -51,9 +51,9 @@
   --color-on-ink: #ffffff;
   --color-on-ink-muted: #cbcde2;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), var(--font-inter), ui-sans-serif, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  /* One face for the whole site (Agata, 29.12.2026); `display` for headings and prices. */
+  --font-sans: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
 
   --radius-card: 6px;
   --radius-field: 10px;
@@ -96,18 +96,7 @@
     text-wrap: balance;
   }
 
-  /* The display face is Archivo EXPANDED: the width comes from its `wdth`
-     axis, so every use of the face (headings and `font-display` — prices,
-     the logo) asks for it. */
-  h1,
-  h2,
-  h3,
-  h4,
-  .font-display {
-    font-stretch: 125%;
-  }
-
-  /* A long Polish word is wide at this stretch: a heading longer than the
+  /* A long Polish word is wide at a heading's size: one longer than the
      screen breaks rather than pushing the page sideways (a 19-letter word in
      a trip's title made a 390 px phone 473 px wide). `anywhere`, not
      `break-word`: only it lowers the min-content width, and headings sit in
@@ -139,9 +128,9 @@
 }
 
 /* The small uppercase label ("Szosa · Dolomity", "Termin", a booking status):
-   the monospaced face with wide tracking. */
+   wide tracking. */
 @utility eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -236,7 +225,6 @@
   font-family: Twigs;
   src: url('/title-font.woff2') format('woff2');
   font-weight: 100 900;
-  font-stretch: 50% 200%;
   font-display: swap;
   size-adjust: 147%;
 }

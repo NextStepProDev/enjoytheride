@@ -41,7 +41,15 @@ export const CONTACT_TOPIC_OPTIONS: { label: string; value: ContactTopic }[] = [
   { label: 'Inna sprawa', value: 'other' },
 ]
 
-export type ContactFieldError = 'required' | 'tooLong' | 'tooShort' | 'email' | 'phone' | 'consent'
+export type ContactFieldError =
+  'required' | 'tooLong' | 'tooShort' | 'link' | 'email' | 'phone' | 'consent'
+
+/**
+ * A web address: what spam through the form carries (abcwspinania, 29.12.2026).
+ * The visitor is told to remove it, never silently dropped — a person may
+ * paste a link. A bare domain ("rowery.pl") passes.
+ */
+const LINK = /https?:\/\/|\bwww\./i
 
 export type ContactValues = Record<ContactTextField, string> & {
   topic: ContactTopic | ''
@@ -102,6 +110,9 @@ export function checkContact(read: (name: string) => unknown): ContactCheck {
     } else if (value.length > CONTACT_MAX_LENGTH[name]) {
       errors[name] = 'tooLong'
     }
+  }
+  for (const name of ['name', 'message'] as const) {
+    if (!errors[name] && LINK.test(values[name])) errors[name] = 'link'
   }
   if (!errors.email && !looksLikeEmail(values.email)) errors.email = 'email'
   if (!errors.phone && values.phone && !looksLikePhone(values.phone)) errors.phone = 'phone'

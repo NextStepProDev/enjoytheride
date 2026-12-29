@@ -69,3 +69,12 @@ test('a contact name may carry a company: it goes to the owner only', () => {
   }
   assert.equal(checkContact((name) => values[name]).errors.name, undefined)
 })
+
+test('contact: a web address is refused, an email or a bare domain is not', () => {
+  for (const message of ['see https://spam.example now', 'wejdź na WWW.spam.example teraz']) {
+    assert.equal(checkContact(read({ ...good, message })).errors.message, 'link', message)
+  }
+  assert.equal(checkContact(read({ ...good, name: 'www.spam.example' })).errors.name, 'link')
+  const fine = 'Piszcie na jan@wp.pl, rower z rowery.pl'
+  assert.deepEqual(checkContact(read({ ...good, message: fine })).errors, {})
+})

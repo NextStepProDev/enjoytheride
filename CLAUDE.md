@@ -815,6 +815,10 @@ Carried over from `abcwspinania` (its rule number in brackets):
       `usesQuery`, so dynamic — the signed render time is per request), the
       checks, `contactAllowed()` (5 messages per address, one back every 10
       min), then saves with `overrideAccess`.
+    - **A web address in the name or message is refused** with a note to
+      remove it (29.12.2026, from abcwspinania, where every spam message
+      carried one; no spam here yet). A visible error, not a fake thank-you:
+      a person may paste a link.
     - **The clause is an acknowledgement** of the privacy policy (art.
       6(1)(b)/(f)), TEXT + version (`CONTACT_CONSENT_VERSION`) + language,
       like a booking's.

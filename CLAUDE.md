@@ -908,8 +908,8 @@ Carried over from `abcwspinania` (its rule number in brackets):
     to 5 or none (then nothing is said); its words are the global `difficulty-scale`,
     with texts to start from in the migration. Five fixed groups, not an array: a trip
     stores the number. `lib/difficulty.ts` (pure), `components/Difficulty.tsx`.
-    - **Peaks, not stars**: stars read as a rating. Agata is still to choose
-      (`pytania.md`): another symbol = `SYMBOL` in one place.
+    - **Peaks, not stars**: stars read as a rating (Agata chose them, 29.12.2026). The
+      symbol is `SYMBOL`, in one place.
     - On the cards and among a trip's facts, a finished one's too; not on "Za nami".
     - The legend under "i" is the browser's own `popover`: no script, Esc and a click
       beside it close it. ONE on a page, whichever "i" opened it, which is also its
@@ -996,6 +996,9 @@ all public, and its licence forbids sharing it: it lies in the uploads volume,
   "O nas" says "Hej, tu Agata" (Mateusz; a migration changed both in the panel, 28.12.2026).
 - Without the file every title is in Quicksand at its usual size: the enlarging is in the
   `@font-face` (`size-adjust`), not on the heading.
+- A trip's name is smaller than the other pages' titles (Agata, 30.12.2026: "far too
+  large"): 36 px, on a phone 28, on its page and over its form. The page's section
+  headings went down with it (32 and 24): they must stay below it.
 - Only the titles over `HandUnderlined`; other headings, prices and the names on cards
   stay in Quicksand.
 

@@ -120,7 +120,7 @@ function dayNumbers(
 
 // The site's frame — the heading on the logo's line.
 const WRAP = PAGE_FRAME
-const H2 = 'text-[30px] leading-[1.1] sm:text-[40px]'
+const H2 = 'text-[24px] leading-[1.15] sm:text-[32px]'
 
 /**
  * The trip's page (design 17.12.2026): cover, name and a strip of the main
@@ -245,9 +245,9 @@ function TripContent({
 
       <section aria-label={t.facts} className={`${WRAP} pt-12`}>
         <div className="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
-          <div className="flex max-w-3xl flex-col gap-3.5">
+          <div className="flex max-w-4xl flex-col gap-3.5">
             {eyebrow && <p className="eyebrow text-accent-mid">{eyebrow}</p>}
-            <h1 className="text-[38px] leading-[1.04] sm:text-[60px]">
+            <h1 className="text-[28px] leading-[1.1] sm:text-[36px]">
               <HandUnderlined text={trip.title} />
             </h1>
             <p className="text-xl font-medium">

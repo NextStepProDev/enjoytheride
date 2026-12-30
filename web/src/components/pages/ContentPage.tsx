@@ -53,7 +53,7 @@ export function ContentPage({
   const showToc = !empty && (toc?.length ?? 0) >= MIN_TOC
   const head = (
     <>
-      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">
+      <h1 className="text-[32px] leading-[1.05] sm:text-[44px]">
         <HandUnderlined text={heading} />
       </h1>
       {hasText(intro) &&

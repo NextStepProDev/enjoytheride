@@ -87,7 +87,7 @@ export function bookingRoute(only: Locale) {
               ← {t.booking.back}
             </Link>
             <p className="eyebrow mt-6 text-accent-mid">{t.booking.title}</p>
-            <h1 className="mt-3 text-[34px] leading-[1.05] sm:text-[48px]">
+            <h1 className="mt-3 text-[28px] leading-[1.1] sm:text-[36px]">
               <HandUnderlined text={trip.title} />
             </h1>
             <p className="mt-4 text-lg font-medium">

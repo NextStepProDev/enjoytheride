@@ -99,6 +99,13 @@ export function HeaderNav({
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
 
+  // The icons and the flag stand halfway between the menu's last word and "Zapisz się"
+  // (Agata, 30.12.2026), however many networks there are. The padding is the menu
+  // link's own, on the other side; the box begins right at that link (`-ml-4`, the bar's
+  // gap), or two icons pushed the menu off the middle. No button = at the edge.
+  const { list: hasBookButton } = bookingTargets(pathname)
+  const iconsPlace = hasBookButton ? 'mx-auto pr-2.5 xl:pr-3.5' : 'ml-auto'
+
   const items = links.map((link) => ({ ...link, current: isCurrent(pathname, link.href) }))
 
   return (
@@ -120,8 +127,8 @@ export function HeaderNav({
           ))}
         </ul>
       </nav>
-      <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
-        <div className="hidden items-center gap-1 nav:flex">
+      <div className="ml-auto flex items-center gap-1.5 sm:gap-3 nav:-ml-4 nav:gap-0">
+        <div className={`hidden items-center gap-1 nav:flex ${iconsPlace}`}>
           {social}
           {languageSwitch}
         </div>

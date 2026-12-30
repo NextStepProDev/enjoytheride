@@ -1023,6 +1023,9 @@ measured with both icons in both languages.
   request (the gallery, contact), and the clicked tab is marked until its page arrives.
 - **Flags** instead of "English": files in `public/images/` (never emoji:
   Windows has no flags), the language's name for screen readers.
+- **The icons and the flag stand halfway** between the menu's last word and "Zapisz
+  się" (Agata, 30.12.2026), with one network or two: 60 or 39 px on each side at
+  1366 px, 37 or 20 in the narrowest window with a menu. On the list, with no button, they are at the edge.
 - **Instagram and Facebook** as small marks in a new tab (`SocialIcons`), on a
   phone in the open menu; an empty field in "Ustawienia serwisu" = no icon.
 - Covered by `tests/integration/header.int.ts` and `lib/seo.test.ts`.

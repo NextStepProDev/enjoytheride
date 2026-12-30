@@ -66,7 +66,7 @@ const pl = {
     empty: 'Treść tej strony jest w przygotowaniu. Zajrzyj tu wkrótce.',
     faqTitle: 'FAQ',
     faqAskTitle: 'Brakuje tu Twojego pytania?',
-    faqAskLead: 'Napisz do nas — odpiszemy mailem.',
+    faqAskLead: 'Napisz do nas.',
     faqAskButton: 'Zadaj pytanie',
     whyUsCtaTitle: 'Ruszamy?',
     whyUsCtaLead: 'Zobacz najbliższe terminy i wybierz swój wyjazd.',
@@ -89,7 +89,7 @@ const pl = {
   },
   contactForm: {
     heading: 'Napisz do nas',
-    lead: 'Pytanie o wyjazd, termin, rower albo coś zupełnie innego — odpiszemy mailem.',
+    lead: 'Pytanie o wyjazd, termin, rower albo coś zupełnie innego.',
     fields: {
       name: 'Imię i nazwisko',
       email: 'E-mail',

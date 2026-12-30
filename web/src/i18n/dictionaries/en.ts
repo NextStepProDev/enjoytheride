@@ -63,7 +63,7 @@ const en: Dictionary = {
     empty: 'This page is being prepared. Please check back soon.',
     faqTitle: 'Frequently asked questions',
     faqAskTitle: 'Is your question missing?',
-    faqAskLead: 'Write to us — we will reply by email.',
+    faqAskLead: 'Write to us.',
     faqAskButton: 'Ask a question',
     whyUsCtaTitle: 'Ready to ride?',
     whyUsCtaLead: 'See the next dates and pick your trip.',
@@ -86,7 +86,7 @@ const en: Dictionary = {
   },
   contactForm: {
     heading: 'Write to us',
-    lead: 'A question about a trip, a date, a bike or anything else — we will answer by email.',
+    lead: 'A question about a trip, a date, a bike or anything else.',
     fields: {
       name: 'Name',
       email: 'Email',

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
+import sharp from 'sharp'
+
 import {
   cleanup,
   dropVersionsSince,
@@ -200,4 +202,74 @@ test('reveal on scroll: the server HTML marks cards but hides nothing (works wit
   const htmlTag = html.match(/<html[^>]*>/)?.[0] ?? ''
   assert.ok(!htmlTag.includes('reveal-ready'), `hidden before any script ran: ${htmlTag}`)
   assert.ok(!/data-revealed/.test(html), 'the server cannot know what is on screen')
+})
+
+// Agata, 30.12.2026. Between the gallery and the footer, only when there is one.
+test('home: the partners’ logos — the panel’s order, a link only when given, nothing when empty', async () => {
+  const original = await payload.findGlobal({ slug: 'partner-list', depth: 0 })
+  const save = (partners: NonNullable<typeof original.partners>) =>
+    payload.updateGlobal({ slug: 'partner-list', data: { partners }, overrideAccess: true })
+  cleanup(async () => {
+    await save(original.partners ?? [])
+  })
+  const png = await sharp({
+    create: { width: 600, height: 150, channels: 3, background: '#123456' },
+  })
+    .png()
+    .toBuffer()
+  const logos = []
+  for (const name of ['a', 'b']) {
+    const logo = await payload.create({
+      collection: 'media',
+      data: {},
+      file: { data: png, mimetype: 'image/png', name: `${tag}-${name}.png`, size: png.length },
+      overrideAccess: true,
+    })
+    cleanup(async () => {
+      await payload.delete({
+        collection: 'media',
+        where: { id: { equals: logo.id } },
+        overrideAccess: true,
+      })
+    })
+    logos.push(logo)
+  }
+
+  await save([])
+  assert.doesNotMatch(await previewHtml('pl'), /home-partners/)
+
+  await save([
+    { name: `Linked ${tag}`, logo: logos[0]!.id, url: 'https://example.com/partner' },
+    { name: `Plain ${tag}`, logo: logos[1]!.id },
+  ])
+  for (const [locale, heading, tab] of [
+    ['pl', 'Nasi partnerzy', 'otwiera się w nowej karcie'],
+    ['en', 'Our partners', 'opens in a new tab'],
+  ] as const) {
+    const html = (await previewHtml(locale)).replaceAll('\u00a0', ' ')
+    const at = html.indexOf('<section aria-labelledby="home-partners"')
+    assert.notEqual(at, -1, `no partners in ${locale}`)
+    const section = html.slice(at, html.indexOf('</section>', at))
+    assert.ok(section.includes(heading), heading)
+    // The road goes around it (`road.test.ts`).
+    assert.match(section, /data-road="past"/)
+    assert.deepEqual(
+      [...section.matchAll(/<img [^>]*alt="([^"]*)"/g)].map((match) => match[1]),
+      [`Linked ${tag}`, `Plain ${tag}`],
+    )
+    assert.equal(section.match(/<a /g)?.length, 1, 'only the first is a link')
+    assert.match(section, /<a href="https:\/\/example\.com\/partner" target="_blank"/)
+    assert.ok(section.includes(`aria-label="Linked ${tag} (${tab})"`), tab)
+  }
+
+  // A file deleted from Media takes its partner off the page, not the page down.
+  await payload.delete({ collection: 'media', id: logos[0]!.id, overrideAccess: true })
+  const html = await previewHtml('pl')
+  assert.ok(html.includes(`Plain ${tag}`) && !html.includes(`Linked ${tag}`))
+
+  await assert.rejects(save([{ name: 'No logo' }]), /Logo/)
+  await assert.rejects(
+    save([{ name: 'Bad address', logo: logos[1]!.id, url: 'example.com' }]),
+    /Strona partnera/,
+  )
 })

@@ -5,6 +5,7 @@ import { localePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { photoHref } from '@/lib/gallery'
 import { filledRows, hasText } from '@/lib/pageContent'
+import { logoSize, type Partner } from '@/lib/partners'
 import { trustItems, type TrustItem } from '@/lib/trustStrip'
 import { ABOUT, CONTACT, FINANCIAL_GUARANTEE, GALLERY, WHY_US } from '@/lib/seo'
 import type { AboutPage, SiteConfig, WhyUsPage } from '@/payload-types'
@@ -174,6 +175,59 @@ export function GalleryStrip({
             </Link>
           </li>
         ))}
+      </ul>
+    </section>
+  )
+}
+
+/**
+ * The partners' logos (Agata, 30.12.2026), in their own colours, each on a white tile:
+ * a file with a white ground of its own would show as a box on the page's pale sky.
+ */
+export function PartnerLogos({ lang, partners }: { lang: Locale; partners: Partner[] }) {
+  if (partners.length === 0) return null
+  const t = getDictionary(lang)
+  const tile =
+    'flex h-28 items-center justify-center rounded-card border border-line bg-white px-4 sm:h-32'
+  return (
+    <section
+      aria-labelledby="home-partners"
+      data-road="past"
+      className={`${PAGE_FRAME} ${ROAD_GAP} pb-20`}
+    >
+      <h2 id="home-partners" className="text-[28px] leading-tight sm:text-[34px]">
+        {t.home.partners}
+      </h2>
+      <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+        {partners.map(({ id, name, logo, url }) => {
+          const size = logoSize(logo)
+          const image = (
+            <Image
+              src={logo.url!}
+              alt={name}
+              {...size}
+              style={{ width: size.width, height: size.height }}
+              className="max-w-full object-contain"
+            />
+          )
+          return (
+            <li key={id} data-reveal="">
+              {url ? (
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`${name} (${t.nav.newTab})`}
+                  className={`${tile} hover:border-accent-mid`}
+                >
+                  {image}
+                </a>
+              ) : (
+                <div className={tile}>{image}</div>
+              )}
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

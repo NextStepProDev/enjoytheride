@@ -118,6 +118,7 @@ export interface Config {
     'faq-page': FaqPage;
     'about-page': AboutPage;
     'contact-page': ContactPage;
+    'partner-list': PartnerList;
     'terms-of-participation': TermsOfParticipation;
     'financial-guarantee': FinancialGuarantee;
     'standard-information-form': StandardInformationForm;
@@ -133,6 +134,7 @@ export interface Config {
     'faq-page': FaqPageSelect<false> | FaqPageSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
     'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
+    'partner-list': PartnerListSelect<false> | PartnerListSelect<true>;
     'terms-of-participation': TermsOfParticipationSelect<false> | TermsOfParticipationSelect<true>;
     'financial-guarantee': FinancialGuaranteeSelect<false> | FinancialGuaranteeSelect<true>;
     'standard-information-form': StandardInformationFormSelect<false> | StandardInformationFormSelect<true>;
@@ -1405,6 +1407,34 @@ export interface ContactPage {
   createdAt?: string | null;
 }
 /**
+ * Loga na dole strony głównej, w tej kolejności (przeciągnij, żeby ją zmienić). Pusta lista = sekcji nie widać. Zmiana pojawia się na stronie do 5 minut.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partner-list".
+ */
+export interface PartnerList {
+  id: number;
+  partners?:
+    | {
+        /**
+         * Nie widać jej obok logo: czytają ją Google i czytniki ekranu.
+         */
+        name: string;
+        /**
+         * Najlepiej SVG albo PNG. Logo stoi na białym tle, więc biała wersja byłaby niewidoczna: wgraj kolorową albo ciemną.
+         */
+        logo?: (number | null) | Media;
+        /**
+         * Puste = logo nie jest linkiem.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Warunki, które uczestnik akceptuje przy zapisie.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1774,6 +1804,23 @@ export interface ContactPageSelect<T extends boolean = true> {
   content?: T;
   metaDescription?: T;
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partner-list_select".
+ */
+export interface PartnerListSelect<T extends boolean = true> {
+  partners?:
+    | T
+    | {
+        name?: T;
+        logo?: T;
+        url?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -108,6 +108,7 @@ API (`/api`) are the same Next server.
 | `FaqPage` | `faq-page` | FAQ — questions as an array (order by dragging); drafts |
 | `AboutPage` | `about-page` | "O nas" — heading, intro, then PEOPLE (21.12.2026; Agata first): each a band, light blue and white in turn, with a role, a bio and one photo (cropped to a portrait, `.photo-lift`) or two (turned and overlapping, `components/TiltedPhotos.tsx`); an untranslated person shows in Polish on the English page (`lib/aboutPeople.ts`); drafts |
 | `ContactPage` | `contact-page` | "Kontakt" text above the contact form (rule 44); the details beside it come from `site-config`; drafts |
+| `PartnerList` | `partner-list` | "Partnerzy" — the partners' logos (name, file from Media, optional address), at the end of the home page (rule 49) |
 | `TermsOfParticipation`, `FinancialGuarantee`, `StandardInformationForm`, `PrivacyPolicy`, `TermsOfService` | `terms-of-participation`, `financial-guarantee`, `standard-information-form`, `privacy-policy`, `terms-of-service` | the footer's documents (group "Dokumenty"); **every version kept** (`versions.max: 0`, history panel-only) — a booking points at the text in force (terms and the Standard Information Form, rule 39) |
 | `ContractConfig` | `contract-config` | "Umowy" — the stamp with signature put into every contract; read by the panel only (`site-config` is public) |
 | `DifficultyScale` | `difficulty-scale` | "Stopnie trudności" (group "Ustawienia") — the names and descriptions of the five steps of difficulty, one list for every trip (rule 48) |
@@ -917,6 +918,17 @@ Carried over from `abcwspinania` (its rule number in brackets):
       (`position-try`), centred where the browser cannot. Measured in Chromium from 320
       to 1920 px; no test sees the place, so after a change measure again.
     - Covered by `lib/difficulty.test.ts` and `trips.int.ts` ("the difficulty").
+49. **The partners' logos** (30.12.2026, Agata's wish; how many, and whether a contract
+    wants them on every page, she has yet to say — `pytania.md`): `partner-list`,
+    `lib/partners.ts` (pure), `PartnerLogos` in `HomeSections.tsx`, between the gallery
+    and the trust strip; an empty list shows nothing.
+    - Every logo in its own colours on a WHITE tile: a JPG with a white ground showed as
+      a box on the page's pale sky. A white logo cannot be seen there; the panel says so.
+    - Every logo covers the same area (`logoSize`), so a long one is not tiny beside a
+      round one.
+    - `logo` is not `required` but checked by `validate`: a NOT NULL column made the file
+      impossible to delete from Media. A deleted file takes its partner off the page.
+    - Covered by `lib/partners.test.ts` and `home.int.ts` ("the partners' logos").
 
 ## Design tokens
 

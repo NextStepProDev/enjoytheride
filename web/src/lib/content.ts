@@ -7,6 +7,7 @@ import { takenPlaces, waitingPeople } from '@/lib/bookingService'
 import { tripBookingStatus } from '@/lib/bookings'
 import { DEFAULT_DEPOSIT_PERCENT } from '@/lib/deposit'
 import { difficultySteps, type DifficultyStep } from '@/lib/difficulty'
+import { partnersOf, type Partner } from '@/lib/partners'
 import { startOfPolishDay } from '@/lib/polishDay'
 import { hasRichText } from '@/lib/pageContent'
 import type { GalleryPhoto, SiteConfig, Trip } from '@/payload-types'
@@ -72,6 +73,15 @@ export function getDifficultySteps(locale: Locale): Promise<DifficultyStep[]> {
         }),
       ),
     difficultySteps(null),
+  )
+}
+
+/** The partners' logos; the same in both languages. */
+export function getPartners(): Promise<Partner[]> {
+  return withPayloadSafe(
+    'partner-list',
+    async (payload) => partnersOf(await payload.findGlobal({ slug: 'partner-list', depth: 1 })),
+    [],
   )
 }
 

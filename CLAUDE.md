@@ -996,9 +996,10 @@ all public, and its licence forbids sharing it: it lies in the uploads volume,
   "O nas" says "Hej, tu Agata" (Mateusz; a migration changed both in the panel, 28.12.2026).
 - Without the file every title is in Quicksand at its usual size: the enlarging is in the
   `@font-face` (`size-adjust`), not on the heading.
-- A trip's name is smaller than the other pages' titles (Agata, 30.12.2026: "far too
-  large"): 36 px, on a phone 28, on its page and over its form. The page's section
-  headings went down with it (32 and 24): they must stay below it.
+- The subpages' titles are 44 px, on a phone 32 (Agata, 30.12.2026: "a little too large"
+  at 56 and 38). A trip's name is smaller still ("far too large"): 36 px,
+  on a phone 28, on its page and over its form. That page's section headings went down
+  with it (32 and 24): they must stay below it.
 - Only the titles over `HandUnderlined`; other headings, prices and the names on cards
   stay in Quicksand.
 

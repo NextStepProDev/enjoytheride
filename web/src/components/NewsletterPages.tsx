@@ -40,7 +40,7 @@ function Shell({
   const t = getDictionary(lang).newsletter
   return (
     <main className={`${PAGE_FRAME} flex min-h-dvh flex-col justify-center gap-5 *:max-w-2xl`}>
-      <h1 className="text-[38px] leading-[1.05] sm:text-[52px]">
+      <h1 className="text-[32px] leading-[1.05] sm:text-[44px]">
         <HandUnderlined text={title} />
       </h1>
       {children}

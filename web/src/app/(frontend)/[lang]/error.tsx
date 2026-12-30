@@ -36,7 +36,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
 
   return (
     <main className={`${PAGE_FRAME} flex min-h-dvh flex-col justify-center gap-4 *:max-w-2xl`}>
-      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">
+      <h1 className="text-[32px] leading-[1.05] sm:text-[44px]">
         <HandUnderlined text={t.error.heading} />
       </h1>
       <p className="text-muted">{t.error.lead}</p>

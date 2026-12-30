@@ -32,7 +32,7 @@ export function ServiceEmailsContent({ lang }: { lang: Locale }) {
   const t = getDictionary(lang)
   return (
     <main className={`${PAGE_FRAME} flex min-h-dvh flex-col justify-center gap-4 *:max-w-2xl`}>
-      <h1 className="text-[38px] leading-[1.05] sm:text-[56px]">
+      <h1 className="text-[32px] leading-[1.05] sm:text-[44px]">
         <HandUnderlined text={t.serviceEmails.heading} />
       </h1>
       <p className="text-muted">{t.serviceEmails.lead}</p>

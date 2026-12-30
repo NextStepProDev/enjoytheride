@@ -13,6 +13,7 @@ import {
   TermsOfParticipation,
   TermsOfService,
 } from './legalDocuments'
+import { PartnerList } from './PartnerList'
 import { SiteConfig } from './SiteConfig'
 import { WhyUsPage } from './WhyUsPage'
 
@@ -26,6 +27,7 @@ export const globals: GlobalConfig[] = [
   FaqPage,
   AboutPage,
   ContactPage,
+  PartnerList,
   TermsOfParticipation,
   FinancialGuarantee,
   StandardInformationForm,

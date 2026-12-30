@@ -140,6 +140,7 @@ const en: Dictionary = {
     whyUsMore: 'All the reasons',
     gallery: 'From our trips',
     galleryMore: 'The whole gallery',
+    partners: 'Our partners',
     trust: {
       label: 'Who organises',
       organiser: 'Tour operator',

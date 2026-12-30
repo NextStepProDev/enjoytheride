@@ -7,7 +7,13 @@ import { HomeRoad } from '@/components/HomeRoad'
 import { TripCard } from '@/components/TripCard'
 import { localePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
-import { getDifficultySteps, getPageContent, getSiteConfig, getUpcomingTrips } from '@/lib/content'
+import {
+  getDifficultySteps,
+  getPageContent,
+  getPartners,
+  getSiteConfig,
+  getUpcomingTrips,
+} from '@/lib/content'
 import { difficultyOf } from '@/lib/difficulty'
 import { hasRichText, hasText } from '@/lib/pageContent'
 import { photoGround } from '@/lib/photoGround'
@@ -16,7 +22,14 @@ import { alternates, HOME, TRIPS } from '@/lib/seo'
 import { PAGE_FRAME } from '../pageFrame'
 
 import { getTiles } from './GalleryPage'
-import { AboutTeaser, GalleryStrip, ROAD_FIRST_GAP, TrustStrip, WhyUsTeaser } from './HomeSections'
+import {
+  AboutTeaser,
+  GalleryStrip,
+  PartnerLogos,
+  ROAD_FIRST_GAP,
+  TrustStrip,
+  WhyUsTeaser,
+} from './HomeSections'
 import type { PageDefinition } from './pageRoute'
 
 // The site's frame — the heading on the logo's line.
@@ -28,7 +41,7 @@ const NEXT = 3
  * The home page (18.12.2026, slide 4 of the reference-sites deck): a first
  * screen with the photo, the heading whose ending is in the accent colour and
  * one action; below it the coming trips as cards, then glimpses of "Dlaczego z
- * nami?", "O nas" and the gallery, and who organises (`HomeSections`). The next
+ * nami?", "O nas" and the gallery, the partners' logos, and who organises (`HomeSections`). The next
  * dates and a second button stood on the photo until 25.12.2026: Agata found
  * them a repetition of the cards right below and of the menu.
  *
@@ -58,16 +71,18 @@ export const homePage: PageDefinition = {
   async render(lang, draft) {
     const t = getDictionary(lang)
     // The glimpses read the PUBLISHED pages: the preview is of this page only.
-    const [page, upcoming, about, whyUs, tiles, config, guarantee, steps] = await Promise.all([
-      getPageContent('home-page', lang, draft),
-      getUpcomingTrips(lang),
-      getPageContent('about-page', lang),
-      getPageContent('why-us-page', lang),
-      getTiles(lang),
-      getSiteConfig(lang),
-      getPageContent('financial-guarantee', lang),
-      getDifficultySteps(lang),
-    ])
+    const [page, upcoming, about, whyUs, tiles, config, guarantee, steps, partners] =
+      await Promise.all([
+        getPageContent('home-page', lang, draft),
+        getUpcomingTrips(lang),
+        getPageContent('about-page', lang),
+        getPageContent('why-us-page', lang),
+        getTiles(lang),
+        getSiteConfig(lang),
+        getPageContent('financial-guarantee', lang),
+        getDifficultySteps(lang),
+        getPartners(),
+      ])
     const trips = upcoming.filter((trip) => hasText(trip.title)).slice(0, NEXT)
     const filled = (value: string | null | undefined) => (hasText(value) ? value.trim() : null)
     const heading = filled(page?.heading)
@@ -141,6 +156,7 @@ export const homePage: PageDefinition = {
         <WhyUsTeaser lang={lang} page={whyUs} />
         <AboutTeaser lang={lang} page={about} />
         <GalleryStrip lang={lang} tiles={tiles} />
+        <PartnerLogos lang={lang} partners={partners} />
         <TrustStrip lang={lang} config={config} guarantee={hasRichText(guarantee?.content)} />
         <HomeRoad />
       </main>

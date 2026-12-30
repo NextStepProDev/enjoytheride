@@ -144,6 +144,7 @@ const pl = {
     whyUsMore: 'Wszystkie powody',
     gallery: 'Z naszych wyjazdów',
     galleryMore: 'Cała galeria',
+    partners: 'Nasi partnerzy',
     trust: {
       label: 'Kto organizuje',
       organiser: 'Organizator turystyki',

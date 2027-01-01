@@ -301,6 +301,9 @@ version running.
   group. Manual bump with ERESOLVE: drop `node_modules/payload` and
   `node_modules/@payloadcms/*` from the lock file, then `npm install`.
 - **Next 16, graphql 16** — Payload's peers; majors blocked.
+- **Next's upgrade reminders for AI tools are off** (`experimental.agentUpgrade:
+  false`, 01.01.2027): `next dev` wrote them into `web/AGENTS.md`. The audit
+  gate and Dependabot report holes in Next.
 - **Node 26**: `FROM node:26-alpine` in `web/Dockerfile` AND `node-version: 26`
   in `ci.yml` (three places: two CI jobs + `migrate.yml`). Major blocked in
   Dependabot. Payload 3.96 wants **≥ 26.13.1** locally (`nvm install 26`).

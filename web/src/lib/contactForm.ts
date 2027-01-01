@@ -2,6 +2,7 @@ import { localePath, type Locale } from '@/i18n/config'
 import { looksLikeEmail, looksLikePhone } from '@/lib/bookingForm'
 import { normalizeEmail } from '@/lib/bookings'
 import { CONTACT } from '@/lib/seo'
+import { hasWebAddress } from '@/lib/webAddress'
 
 /**
  * The contact form's fields and their check (19.12.2026, from abcwspinania's
@@ -45,11 +46,11 @@ export type ContactFieldError =
   'required' | 'tooLong' | 'tooShort' | 'link' | 'email' | 'phone' | 'consent'
 
 /**
- * A web address: what spam through the form carries (abcwspinania, 29.12.2026).
- * The visitor is told to remove it, never silently dropped — a person may
- * paste a link. A bare domain ("rowery.pl") passes.
+ * A web address in the NAME: only an outright link. A bare domain passes here,
+ * because people sign with a company ("Anna, rowery.pl"). The message is
+ * judged by `hasWebAddress`, which refuses a bare domain too.
  */
-const LINK = /https?:\/\/|\bwww\./i
+const LINK_IN_NAME = /https?:\/\/|\bwww\./i
 
 export type ContactValues = Record<ContactTextField, string> & {
   topic: ContactTopic | ''
@@ -111,9 +112,10 @@ export function checkContact(read: (name: string) => unknown): ContactCheck {
       errors[name] = 'tooLong'
     }
   }
-  for (const name of ['name', 'message'] as const) {
-    if (!errors[name] && LINK.test(values[name])) errors[name] = 'link'
-  }
+  // What spam through the form carries (abcwspinania, 29.12.2026). The visitor
+  // is told to remove it, never silently dropped — a person may paste a link.
+  if (!errors.name && LINK_IN_NAME.test(values.name)) errors.name = 'link'
+  if (!errors.message && hasWebAddress(values.message)) errors.message = 'link'
   if (!errors.email && !looksLikeEmail(values.email)) errors.email = 'email'
   if (!errors.phone && values.phone && !looksLikePhone(values.phone)) errors.phone = 'phone'
   if (!errors.message && values.message.length < MIN_MESSAGE_LENGTH) errors.message = 'tooShort'

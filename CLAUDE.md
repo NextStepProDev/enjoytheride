@@ -819,7 +819,10 @@ Carried over from `abcwspinania` (its rule number in brackets):
     - **A web address in the name or message is refused** with a note to
       remove it (29.12.2026, from abcwspinania, where every spam message
       carried one; no spam here yet). A visible error, not a fake thank-you:
-      a person may paste a link.
+      a person may paste a link. In the MESSAGE a bare domain counts too
+      (`lib/webAddress.ts`, 1.01.2027: spam got past `https://`/`www.`);
+      an email address passes. The same rule lives in climbing and
+      abcwspinania, so change all three.
     - **The clause is an acknowledgement** of the privacy policy (art.
       6(1)(b)/(f)), TEXT + version (`CONTACT_CONSENT_VERSION`) + language,
       like a booking's.

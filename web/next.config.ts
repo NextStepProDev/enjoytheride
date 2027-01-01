@@ -53,7 +53,12 @@ const nextConfig: NextConfig = {
   // requesting their Polish pair for as long as they stayed open (found
   // 23.12.2026, Next 16.5.3). On every Next upgrade: open /en/trips with the
   // network tab — some 50 requests, then silence.
-  experimental: { optimisticRouting: false },
+  experimental: {
+    optimisticRouting: false,
+    // No upgrade reminders for AI tools: `next dev` wrote them into AGENTS.md.
+    // Holes in Next are caught by `npm run audit` and Dependabot.
+    agentUpgrade: false,
+  },
   async headers() {
     return [
       { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: STATIC_MEDIA_CACHE }] },

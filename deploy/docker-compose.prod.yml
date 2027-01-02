@@ -17,15 +17,14 @@
 # the "half machine" profile in .env.example — the limits AND the Postgres/Node
 # tuning together.
 
-# Log rotation for every container. Docker's default json-file driver keeps
-# logs without limit: the disk fills slowly, and nginx's access log keeps
-# every visitor's IP address forever, which the privacy policy cannot promise.
-# 3 files × 10 MB per container; the oldest entries are overwritten.
+# Every container logs to the host's journald: a json-file log dies with its
+# container, so each deploy wiped the trace of whatever had just failed.
+# ⚠️ Size and age limits are NOT set here but on the server (README, "Server
+# logs"). nginx's access log holds visitor IP addresses, so the age limit has
+# to be in place: without it they stay until the size limit pushes them out,
+# and the privacy policy cannot promise that.
 x-logging: &logging
-  driver: json-file
-  options:
-    max-size: '10m'
-    max-file: '3'
+  driver: journald
 
 # No process in a container may gain privileges it did not start with
 # (setuid binaries, file capabilities) — a cheap belt in case one is taken

@@ -142,3 +142,22 @@ You need Node ≥ 26.13.1 (`.nvmrc`) and Docker.
 *Built for the joy of the ride.*
 
 </div>
+
+## Server logs
+
+Every container logs to the host's journald, so logs survive a deploy. The size and age limits are set **once on the server** (not in compose), and again on any new machine:
+
+```bash
+sudo mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nStorage=persistent\nSystemMaxUse=500M\nMaxRetentionSec=30day\nMaxFileSec=1day\n' | sudo tee /etc/systemd/journald.conf.d/app-logs.conf
+sudo systemctl restart systemd-journald
+journalctl --disk-usage
+```
+
+Errors from the last two days, including before a deploy:
+
+```bash
+sudo journalctl CONTAINER_NAME=enjoytheride-app-prod --since "2 days ago" | grep -i -A 20 error
+```
+
+The limit covers the server's whole journal, not only the app. Ubuntu may keep a second copy in `/var/log/syslog` (rsyslog), rotated by `/etc/logrotate.d/rsyslog`.
